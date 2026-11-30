@@ -58,3 +58,8 @@ a.b-c { transition: transform .15s ease, box-shadow .15s ease; } a.b-c:hover { t
 @media (max-width: 620px) { .bento { grid-template-columns: minmax(0, 1fr); } .b-hero, .b-ancho { grid-column: auto; } }
 body:has(aside.lat) #ctp-dock-nav { display: none !important; }
 body:has(aside.lat) #volver-plataforma { display: none !important; }
+.lat-det > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+.lat-det > summary::-webkit-details-marker { display: none; }
+.lat-det > summary::after { content: "▾"; font-size: 12px; transition: transform .2s; }
+.lat-det:not([open]) > summary::after { transform: rotate(-90deg); }
+.lat-det > summary:hover { color: #fff; }
