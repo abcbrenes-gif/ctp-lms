@@ -9,7 +9,7 @@ const CONFIG = ["portal_padres", "plan_2027", "plan_practica", "encargados", "iv
 const TABLAS = [
   ["docentes"], ["materias"], ["estudiantes"], ["estudiante_materias"], ["programa"], ["resultados_aprendizaje"],
   ["publicaciones"], ["subtemas"], ["materiales"], ["materia_cuadros"], ["rubrica_categorias"], ["periodos"],
-  ["plantilla_lecciones"], ["lecciones"], ["asistencia_red_config"], ["aula_conta_modulos"], ["aula_conta_empresas"],
+  ["plantilla_lecciones"], ["lecciones"], ["aula_conta_modulos"], ["aula_conta_empresas"],
   ["trabajos_cotidianos", "contenido_actividad->>estrategia=in.(" + CONFIG.join(",") + ")"]
 ];
 async function leer(t, filtro) {
