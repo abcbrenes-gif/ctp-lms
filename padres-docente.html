@@ -36,7 +36,8 @@ const SECCIONES=[
   ["notas","📊 Calificaciones","Nota de 0 a 100 y lo obtenido en cada componente, la nota del período en curso, la del I Período si usted la hizo visible, y la boleta para imprimir."],
   ["trabajos","🎓 Aula y trabajos","Tareas y proyectos por entregar (pendiente, entregada, sin entregar, calificada) y los puntos de cada indicador."],
   ["calendario","🗓️ Agenda","Pruebas con fecha, fechas límite de entregas y las actividades que usted agregue abajo."],
-  ["avisos","💬 Comunicación","Los avisos que usted escriba abajo, para todas las familias, una sección o un estudiante."]];
+  ["avisos","💬 Comunicación","Los avisos que usted escriba abajo, para todas las familias, una sección o un estudiante. Para mandarlos también al celular use «📱 Avisos al celular» en la plataforma."],
+  ["portafolio","🏅 Portafolio y logros","Las insignias del estudiante y las evidencias de su portafolio marcadas como visibles para la familia."]];
 let REG=null,C={mostrar:{},avisos:[],eventos:[]},EST=[];
 async function cargar(){
   const [{data},{data:es}]=await Promise.all([sb.from("trabajos_cotidianos").select("id, contenido_actividad").eq("contenido_actividad->>estrategia","portal_padres").order("id").limit(1),

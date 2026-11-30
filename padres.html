@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
+<link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#5b5bf0"><link rel="apple-touch-icon" href="/img/icono-192.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Portal de familias · CTP Mercedes Norte</title>
@@ -10,6 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;800&family=Inter:wght@400;500;600;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js?v=20261130b"></script>
+<script src="js/portal-2027.js?v=20261130a"></script>
 <style>
 :root{--bg:#f4f7fb;--card:#fff;--ink:#14213d;--mut:#5b6b80;--line:#dbe3ee;--pri:#1d63e8;--pri2:#e7efff;--ok:#1f8f55;--okbg:#e5f6ec;--bad:#c2410c;--badbg:#fdeee5;--warnbg:#fff6dc}
 *{box-sizing:border-box}
@@ -125,7 +127,7 @@ async function vPortal(okMsg){
    ${d.solicitudes.length?`<div class="card"><h2 style="margin-top:0">Solicitudes enviadas</h2>${d.solicitudes.map(s=>`<div class="reg" style="cursor:default"><span class="pill" style="background:${s.estado==="aprobada"?"var(--okbg);color:var(--ok)":s.estado==="rechazada"?"var(--badbg);color:var(--bad)":"var(--warnbg);color:#8a6100"}">${s.estado==="aprobada"?"Aprobada":s.estado==="rechazada"?"Rechazada":"Pendiente"}</span><span>${esc(s.motivo)}<small>${s.registros.length} registro(s) · enviada el ${esc(new Date(s.enviado).toLocaleDateString("es-CR"))}${s.respuesta?" · Docente: "+esc(s.respuesta):""}</small></span></div>`).join("")}</div>`:""}
    </div>${seccionesHTML(R,d)}
    <p><button class="sec" id="salir">Salir</button></p>`;
-  activarTabs(R,d,okMsg?"asistencia":null);document.querySelector(".wrap").classList.toggle("ancho",!!document.getElementById("home"));
+  activarTabs(R,d,okMsg?"asistencia":null);if(window.portal2027)portal2027(R,d);document.querySelector(".wrap").classList.toggle("ancho",!!document.getElementById("home"));
   $("#salir").onclick=()=>{try{sessionStorage.removeItem("padres_t")}catch(e){}TOKEN=null;vIngreso()};
   const vr=$("#ver-reg");if(vr)vr.onclick=e=>{e.preventDefault();avisoReglamento(()=>{})};
   const b=$("#enviar");if(!b)return;
@@ -147,13 +149,13 @@ async function vPortal(okMsg){
 }
 
 // ───── Notas, trabajos, calendario y avisos (2027). El docente decide qué se muestra. ─────
-const TABS=[["asistencia","📅 Asistencia"],["notas","📊 Notas"],["trabajos","📚 Trabajos"],["calendario","🗓️ Calendario"],["avisos","📣 Avisos"]];
+const TABS=[["asistencia","📅 Asistencia"],["notas","📊 Notas"],["trabajos","📚 Trabajos"],["calendario","🗓️ Calendario"],["avisos","📣 Avisos"],["portafolio","🏅 Logros"]];
 const fCorta=f=>{if(!f)return"";const d=new Date(String(f).slice(0,10)+"T12:00:00");return d.toLocaleDateString("es-CR",{day:"numeric",month:"short",year:"numeric"})};
 const num=n=>n==null?"—":Number(n).toLocaleString("es-CR",{maximumFractionDigits:2});
-const TILES={notas:["📊","Calificaciones","Notas por componente, nota del período y la boleta.","#cfe0ff","#e3edff","#eef4ff"],trabajos:["🎓","Aula y trabajos","Tareas, proyectos y trabajos calificados.","#ffd1d1","#ffe3e3","#fff1f1"],
+const TILES={portafolio:["🏅","Logros y portafolio","Insignias y las mejores evidencias de su trabajo.","#ffd3e6","#ffe6f0","#fff2f7"],notas:["📊","Calificaciones","Notas por componente, nota del período y la boleta.","#cfe0ff","#e3edff","#eef4ff"],trabajos:["🎓","Aula y trabajos","Tareas, proyectos y trabajos calificados.","#ffd1d1","#ffe3e3","#fff1f1"],
   calendario:["🗓️","Agenda","Pruebas, entregas y actividades próximas.","#ffd9a8","#ffe7c9","#fff4e6"],avisos:["💬","Comunicación","Avisos y mensajes del docente.","#c5f0d2","#dcf7e5","#eefbf2"],asistencia:["📅","Asistencia","Ausencias y tardías, y justificarlas.","#e2d4ff","#ece2ff","#f6f1ff"]};
 function tabsHTML(R){const on=TABS.filter(([k])=>k==="asistencia"||R.mostrar[k]).map(([k])=>k);if(on.length<2)return"";
-  const orden=["notas","trabajos","calendario","avisos","asistencia"].filter(k=>on.includes(k));
+  const orden=["notas","trabajos","calendario","avisos","portafolio","asistencia"].filter(k=>on.includes(k));
   const hoy=new Date().toISOString().slice(0,10),prox=(R.calendario||[]).filter(e=>e.fecha&&e.fecha>=hoy).slice(0,4);
   const tile=k=>{const t=TILES[k];return `<button class="tile" data-tb="${k}" style="--c1:${t[3]};--c2:${t[4]};--c3:${t[5]}"><span><h3>${t[1]}</h3><p>${t[2]}</p></span><span class="ico">${t[0]}</span></button>`};
   const side=R.calendario?`<div class="side"><h3>Próximos eventos</h3>${prox.length?prox.map((e,i)=>{const c=[["#ffd3e6","#fff0f6"],["#e4d6ff","#f6f1ff"],["#cfe0ff","#eef4ff"],["#ffd9a8","#fff4e6"]][i%4],d=new Date(e.fecha+"T12:00:00");
@@ -189,6 +191,9 @@ function seccionesHTML(R,d){let h="";
     const item=e=>{const d=new Date(e.fecha+"T12:00:00");return `<div class="ev"><div class="d">${d.getDate()}<small>${d.toLocaleDateString("es-CR",{month:"short"})}</small></div><div><b>${esc(e.tipo)}</b>${e.seccion?` <span class="muted">· ${esc(e.seccion)}</span>`:""}<br>${esc(e.titulo)}${e.detalle?`<br><small class="muted">${esc(e.detalle)}</small>`:""}</div></div>`};
     h+=`<div data-tab="calendario" hidden><div class="card"><h2 style="margin-top:0">Próximas fechas</h2>${prox.length?prox.map(item).join(""):'<p class="muted">No hay fechas próximas.</p>'}</div>${pas.length?`<div class="card"><h2 style="margin-top:0">Fechas recientes</h2>${pas.map(item).join("")}</div>`:""}</div>`}
   if(R.avisos){h+=`<div data-tab="avisos" hidden><div class="card"><h2 style="margin-top:0">Avisos del docente</h2>${R.avisos.length?R.avisos.map(a=>`<div class="aviso"><small class="muted">${esc(fCorta(a.fecha))} · ${esc(a.para)}</small><br><b>${esc(a.titulo)}</b>${a.texto?`<div style="white-space:pre-wrap">${esc(a.texto)}</div>`:""}</div>`).join(""):'<p class="muted">No hay avisos.</p>'}</div></div>`}
+  if(R.portafolio){const P=R.portafolio,TE={conocimiento:"🧠 Conocimiento",desempeno:"🛠️ Desempeño",producto:"📦 Producto"};
+    h+=`<div data-tab="portafolio" hidden><div class="card"><h2 style="margin-top:0">🏅 Insignias</h2>${P.insignias.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${P.insignias.map(i=>`<div style="text-align:center;background:linear-gradient(160deg,#fff8e1,#fdf2ff);border-radius:16px;padding:12px"><div style="font-size:32px">${esc(i.icono||"🏅")}</div><b>${esc(i.titulo)}</b><br><small class="muted">${esc(i.motivo||"")}</small></div>`).join("")}</div>`:'<p class="muted">Todavía no tiene insignias.</p>'}</div>
+    <div class="card"><h2 style="margin-top:0">📂 Portafolio</h2>${P.evidencias.length?P.evidencias.map(x=>`<div class="aviso"><small class="muted">${esc(TE[x.tipo]||"")} · ${esc(fCorta(x.fecha))}</small><br><b>${x.destacado?"⭐ ":""}${esc(x.titulo)}</b>${x.descripcion?`<div>${esc(x.descripcion)}</div>`:""}${x.enlace?`<div><a href="${esc(x.enlace)}" target="_blank" rel="noopener">Abrir evidencia ↗</a></div>`:""}${x.comentario_docente?`<div style="background:#f0fdf4;color:#14532d;border-radius:10px;padding:6px 9px;margin-top:4px">💬 ${esc(x.comentario_docente)}</div>`:""}</div>`).join(""):'<p class="muted">Todavía no hay evidencias.</p>'}</div></div>`}
   return h}
 // Reglamento de justificaciones (Decreto 45509-MEP, REAC 2026, arts. 36 y 37). El encargado lo lee
 // y acepta antes de ver o enviar justificaciones; cada aceptación queda en la bitácora.

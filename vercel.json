@@ -32,6 +32,14 @@
     {
       "source": "/api/asistencia-red",
       "destination": "/api/ia?fn=asistencia-red"
+    },
+    {
+      "source": "/api/profe-ia",
+      "destination": "/api/ia?fn=profe-ia"
+    },
+    {
+      "source": "/api/push",
+      "destination": "/api/ia?fn=push"
     }
   ]
 }

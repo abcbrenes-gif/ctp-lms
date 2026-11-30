@@ -75,7 +75,7 @@ async function atender(req, res) {
   if (!f) { res.statusCode = 404; res.setHeader("Content-Type", "text/html; charset=utf-8"); return res.end('<h1>Página no encontrada</h1><p><a href="/">Ir a la plataforma</a></p>'); }
   const ext = path.extname(f).toLowerCase();
   res.setHeader("Content-Type", TIPOS[ext] || "application/octet-stream");
-  res.setHeader("Cache-Control", ext === ".html" ? "no-cache" : "public, max-age=3600");
+  res.setHeader("Cache-Control", ext === ".html" || ruta === "/sw.js" || ruta === "/manifest.json" ? "no-cache" : "public, max-age=3600");
   if (req.method === "HEAD") return res.end();
   fs.createReadStream(f).pipe(res);
 }

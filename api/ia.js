@@ -9,7 +9,9 @@ const FN = {
   "plan-practica-ia": require("../lib/plan-practica-ia.js"),
   "padres": require("../lib/padres.js"),
   "taller-facturas-ia": require("../lib/taller-facturas-ia.js"),
-  "asistencia-red": require("../lib/asistencia-red.js")
+  "asistencia-red": require("../lib/asistencia-red.js"),
+  "profe-ia": require("../lib/profe-ia.js"),
+  "push": require("../lib/push.js")
 };
 module.exports = async (req, res) => {
   const fn = String((req.query && req.query.fn) || "");
