@@ -1244,3 +1244,18 @@ a.est-card { text-decoration: none; }
   #bn-print .bn-cajas{grid-template-columns:repeat(3,minmax(0,1fr))}
   #bn-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* Tarjeta especial de convocatoria (solo estudiantes convocados) */
+.conv-banner { display: flex; align-items: center; gap: 18px; margin: 0 0 16px; padding: 20px 22px; border-radius: 24px; text-decoration: none; color: #fff;
+  background: linear-gradient(130deg, #f43f5e, #f97316 55%, #facc15); box-shadow: 0 14px 34px rgba(244,63,94,.28); position: relative; overflow: hidden; transition: transform .15s; }
+.conv-banner:hover { transform: translateY(-2px); }
+.conv-banner::after { content: ""; position: absolute; right: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; border: 28px solid rgba(255,255,255,.14); }
+.conv-ic { font-size: 40px; width: 72px; height: 72px; flex: none; display: grid; place-items: center; background: rgba(255,255,255,.22); border-radius: 20px; transform: rotate(-6deg); }
+.conv-tx { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; z-index: 1; }
+.conv-et { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
+.conv-tx b { font-family: "Lexend", var(--serif); font-size: clamp(1.5rem, 3.4vw, 2rem); line-height: 1.1; }
+.conv-tx > span:not(.conv-et):not(.conv-prog) { font-size: .93rem; opacity: .95; }
+.conv-prog { display: flex; align-items: center; gap: 10px; font-size: .85rem; font-weight: 700; margin-top: 4px; flex-wrap: wrap; }
+.conv-bar { width: 160px; height: 9px; border-radius: 99px; background: rgba(255,255,255,.3); overflow: hidden; } .conv-bar i { display: block; height: 100%; background: #fff; border-radius: 99px; }
+.conv-go { background: #fff; color: #e11d48; font-weight: 800; padding: 10px 16px; border-radius: 14px; white-space: nowrap; z-index: 1; }
+@media (max-width: 620px) { .conv-banner { flex-wrap: wrap; } .conv-go { width: 100%; text-align: center; } .conv-ic { width: 56px; height: 56px; font-size: 30px; } }
