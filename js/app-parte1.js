@@ -89,7 +89,7 @@ function topbar() {
   const role = session?.role;
   const nombre = session?.nombre || "";
   const esDocenteSinPreview = role === "docente" && !previewEstudianteId;
-  return `
+  if (esDocenteSinPreview) return menuLateralDocente(nombre) + `
   <div class="topbar">
     <div class="brand">${INSTITUCION.nombre}<small>Especialidad de ${INSTITUCION.especialidad} — Plataforma de aula</small></div>
     <div>
@@ -102,6 +102,31 @@ function topbar() {
       </nav>
     </div>
   </div>`;
+}
+
+// Menú lateral del profesor (diseño 2027). Los enlaces son los mismos de antes, ordenados por grupos.
+function menuLateralDocente(nombre) {
+  const h = location.hash || "#/", pg = location.pathname.split("/").pop();
+  const G = [
+    ["Principal", [["#/", "🏠", "Inicio"], ["#/materias", "📚", "Materias"], ["#/programa", "🗂️", "Programa"], ["planeamiento.html", "📘", "Planeamiento"]]],
+    ["Evaluación", [["#/evaluaciones", "📊", "Rúbrica y evaluaciones"], ["examen.html", "📝", "Exámenes"], ["#/evaluacion", "📑", "Evaluación por sección"], ["#/notas-periodo", "📄", "Notas por período"], ["#/boleta-notas", "🎓", "Boleta de notas"], ["#/puntos-extra", "➕", "Puntos extra"], ["#/periodos", "🗓️", "Períodos"]]],
+    ["Asistencia", [["#/asistencia", "✋", "Asistencia"], ["#/justificaciones", "🧾", "Justificaciones"]]],
+    ["Clase", [["#/estrategias", "🧪", "Estrategias de evaluación"], ["#/mediacion", "🎓", "Estrategias de mediación"], ["tiradera.html", "⚡", "La Tiradera"], ["practicas-convocatoria.html", "🎯", "Convocatoria 10-1"]]],
+    ["Familias", [["padres-docente.html#vista", "👪", "Lo que ven los padres"], ["padres-docente.html#avisos", "💬", "Avisos"], ["padres-docente.html#fechas", "📅", "Fechas"], ["#/bitacora", "🕓", "Ingresos"], ["#/ver-como", "🎒", "Ver como alumno"]]]
+  ];
+  const on = href => (href.startsWith("#") ? (href === "#/" ? (h === "#/" || h === "#" || h === "") : h.startsWith(href)) : pg && href.startsWith(pg)) ? ' class="on"' : "";
+  return `<button type="button" class="lat-menu-btn" onclick="document.querySelector('aside.lat').classList.toggle('abierto')"><span>☰</span> ${INSTITUCION.nombre}</button>
+  <aside class="lat" onclick="if(event.target.closest('a'))this.classList.remove('abierto')">
+    <div class="lat-logo"><i>📘</i><span>${INSTITUCION.nombre}<small>${INSTITUCION.especialidad} · Plataforma de aula</small></span></div>
+    ${G.map(([g, L]) => `<div class="lat-g">${g}</div>${L.map(([href, ic, t]) => `<a href="${href}"${on(href)}>${ic} ${t}</a>`).join("")}`).join("")}
+    <a href="#/2027" class="lat-2027${h.startsWith("#/2027") ? " on" : ""}"><b>📅 Curso lectivo 2027</b>${diasPara2027()}</a>
+    <div class="lat-pie"><div class="lat-yo">Prof. ${nombre}</div>
+      <a href="respaldo.html">💾 Respaldo</a><a href="#" onclick="cambiarMiPin();return false">🔑 Mi PIN</a><a href="#" id="logout-link">🚪 Salir</a></div>
+  </aside>`;
+}
+function diasPara2027() {
+  const d = Math.ceil((new Date("2027-02-01T00:00:00-06:00") - new Date()) / 864e5);
+  return d > 0 ? `Faltan ${d} día${d === 1 ? "" : "s"} para iniciar` : "¡El curso ya empezó!";
 }
 
 function bindTopbar() {
@@ -326,21 +351,60 @@ async function renderHome() {
     </div>`;
   }).join("")}</div>`;
 
+  // ── Inicio «bento» (diseño 2027): secciones, números del día, entregas y fechas ──
+  const [{ data: jus }, { data: conv }, { data: cfgP }] = await Promise.all([
+    sb.from("trabajos_cotidianos").select("contenido_actividad").eq("contenido_actividad->>estrategia", "justificacion_asistencia").limit(300),
+    sb.from("convocatoria_practicas").select("estudiante_id"),
+    sb.from("trabajos_cotidianos").select("contenido_actividad").eq("contenido_actividad->>estrategia", "portal_padres").order("id").limit(1)
+  ]);
+  const nJus = (jus || []).filter(x => (x.contenido_actividad || {}).estado === "pendiente").length;
+  const nConv = new Set((conv || []).map(x => x.estudiante_id)).size;
+  const hoyCR = new Date().toLocaleDateString("es-CR", { timeZone: "America/Costa_Rica" });
+  const nHoy = (entregas || []).filter(e => e.actualizado_en && new Date(e.actualizado_en).toLocaleDateString("es-CR", { timeZone: "America/Costa_Rica" }) === hoyCR).length;
+  const totalEst = (estudiantes || []).length;
+  const MATERIA_SEC = { "10-1": "Gestión Contable", "11-3": "Gestión Tributaria" };
+  const hora = Number(new Date().toLocaleString("en-US", { timeZone: "America/Costa_Rica", hour: "numeric", hour12: false }));
+  const saludo = hora < 12 ? "¡Buenos días" : hora < 18 ? "¡Buenas tardes" : "¡Buenas noches";
+  const fechaLarga = new Date().toLocaleDateString("es-CR", { timeZone: "America/Costa_Rica", weekday: "long", day: "numeric", month: "long" });
+  const hoyISO = new Date().toLocaleDateString("en-CA", { timeZone: "America/Costa_Rica" });
+  const eventos = (((cfgP || [])[0] || {}).contenido_actividad?.eventos || []).filter(e => e.fecha >= hoyISO).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 4);
+  const fCorta = f => new Date(f + "T12:00:00").toLocaleDateString("es-CR", { day: "numeric", month: "short" });
+  const kpi = (href, ic, bg, t, n, sub) => `<a class="b-c" href="${href}"><div class="b-ic" style="background:${bg}">${ic}</div><div class="b-m">${t}</div><div class="b-n">${n}</div><div class="b-m">${sub}</div></a>`;
+  const entregasBento = (entregas || []).slice(0, 5).map(e => {
+    const est = e.estudiantes || {}, tr = e.trabajos_cotidianos || {};
+    const pct = typeof e.porcentaje === "number" ? Math.ceil(e.porcentaje) + " %" : "—";
+    return `<div><span><b>${est.nombre ? est.nombre.split(" ")[0] + " " + (est.apellido1 || "") : "Estudiante"}</b> <small>${est.seccion || ""} · ${tr.titulo || "Prueba"}</small></span><span class="b-pill">${pct}</span></div>`;
+  }).join("");
+
   app.innerHTML = `
     ${topbar()}
     <div class="wrap">
-      <h1>Secciones</h1>
-      <div class="section-grid">${tiles || '<p class="empty">No hay secciones todavía.</p>'}</div>
+      <div class="b-top"><div><h1>${saludo}, profe ${(session.nombre || "").split(" ")[0]}! 👋</h1><p>${fechaLarga.charAt(0).toUpperCase() + fechaLarga.slice(1)} · ${INSTITUCION.nombre} · ${INSTITUCION.especialidad}</p></div>
+        <input class="b-buscar" id="b-buscar" placeholder="🔎 Buscar estudiante por nombre…" list="b-est"><datalist id="b-est"></datalist></div>
+      <div class="bento">
+        <div class="b-c b-hero"><h2>Mis secciones</h2><p>${totalEst} estudiantes en ${secciones.length} sección${secciones.length === 1 ? "" : "es"}</p>
+          <div class="b-secs">${secciones.map(sec => `<a href="#/seccion/${encodeURIComponent(sec)}"><b>${sec}</b><span>${MATERIA_SEC[sec] ? MATERIA_SEC[sec] + " · " : ""}${counts[sec]} estudiante${counts[sec] === 1 ? "" : "s"}</span></a>`).join("") || '<span>No hay secciones todavía.</span>'}</div>
+          <p style="margin:18px 0 0;font-size:13px;opacity:.85">Toque una sección para ver estudiantes, notas y asistencia.</p></div>
+        ${kpi("#/", "📥", "#e8e7ff", "Pruebas entregadas", nHoy, "hoy")}
+        ${kpi("#/justificaciones", "🧾", "#ffe9d6", "Justificaciones", nJus, "por revisar")}
+        ${kpi("#/bitacora", "🎒", "#dcf7e5", "Estudiantes", totalEst, "ver ingresos")}
+        ${kpi("practicas-convocatoria.html", "🎯", "#ffe3e3", "Convocatoria", nConv + "/4", "con prácticas hechas")}
+        <div class="b-c b-ancho b-lista"><h3>📥 Entregas recientes de pruebas</h3>${entregasBento || '<p class="b-vacio">Todavía no hay entregas de pruebas.</p>'}</div>
+        <div class="b-c b-ancho b-lista"><h3>🗓️ Próximas fechas</h3>${eventos.map(e => `<div><span>${e.titulo}${e.seccion ? ` <small>${e.seccion}</small>` : ""}</span><b>${fCorta(e.fecha)}</b></div>`).join("") || '<p class="b-vacio">No hay fechas próximas. Agréguelas en <a href="padres-docente.html#fechas">Familias → Fechas</a>.</p>'}</div>
+      </div>
 
       <h2 style="margin-top:2.2rem;">Accesos rápidos</h2>
       ${accesosHTML}
 
-      <h2 style="margin-top:2.2rem;">📥 Entregas recientes de pruebas</h2>
-      <p style="font-size:0.82rem; color:var(--text-muted); margin-top:-0.4rem; margin-bottom:0.4rem;">Apenas un estudiante termina una prueba, aparece aquí para que sepa que ya le llegaron las respuestas.</p>
-      ${entregasHTML}
-
       <p class="footer-note">Datos guardados en la base de datos — visibles desde cualquier dispositivo.</p>
     </div>`;
+  // Buscador de estudiantes: sugiere nombres y abre el perfil.
+  sb.from("estudiantes").select("id,nombre,apellido1,apellido2,seccion").order("apellido1").then(({ data }) => {
+    const L = data || [], dl = document.getElementById("b-est"), inp = document.getElementById("b-buscar"); if (!dl || !inp) return;
+    const et = e => `${e.apellido1} ${e.apellido2 || ""}, ${e.nombre} (${e.seccion})`.replace(/\s+/g, " ");
+    dl.innerHTML = L.map(e => `<option value="${et(e).replace(/"/g, "&quot;")}">`).join("");
+    inp.addEventListener("change", () => { const e = L.find(x => et(x) === inp.value); if (e) { previewEstudianteId = null; renderPerfil(e.id, false); } });
+  });
   bindTopbar();
   document.querySelectorAll("[data-grupo]").forEach(b => b.addEventListener("click", () => {
     const k = b.dataset.grupo, abrir = !b.closest(".acceso-fila").classList.contains("abierta");

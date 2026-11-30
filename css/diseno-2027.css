@@ -1,0 +1,60 @@
+/* Diseño 2027 · menú lateral del profesor e inicio tipo «bento».
+   Solo afecta al profesor (aside.lat); el estudiante conserva su diseño. */
+:root { --lat-w: 252px; --b-r: 22px; --b-line: color-mix(in srgb, var(--ink) 12%, transparent); --b-card: color-mix(in srgb, var(--ink) 4%, var(--paper)); --b-mut: var(--text-muted); }
+:root[data-theme="light"] { --b-card: #fff; }
+
+/* ── Menú lateral ── */
+body:has(aside.lat) { padding-left: var(--lat-w); }
+body:has(aside.lat) .topbar { display: none; }
+aside.lat { position: fixed; inset: 0 auto 0 0; width: var(--lat-w); z-index: 60; background: #11152b; color: #c9cdf0;
+  padding: 20px 12px 16px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; scrollbar-width: thin; }
+.lat-logo { display: flex; gap: 10px; align-items: center; color: #fff; font-weight: 800; font-size: 16px; padding: 0 8px 14px; line-height: 1.15; }
+.lat-logo i { width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, #7c5cff, #22c1ee); display: grid; place-items: center; font-style: normal; flex: none; }
+.lat-logo small { display: block; font-weight: 600; font-size: 11px; color: #8d93bd; }
+aside.lat .lat-g { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #7a80aa; padding: 12px 10px 4px; font-weight: 700; }
+aside.lat a { display: flex; gap: 10px; align-items: center; padding: 8px 11px; border-radius: 11px; color: inherit; text-decoration: none; font-weight: 600; font-size: 13.6px; }
+aside.lat a:hover { background: #1c2145; color: #fff; }
+aside.lat a.on { background: #272d58; color: #fff; box-shadow: inset 3px 0 0 #7c5cff; }
+.lat-2027 { margin-top: 12px; background: linear-gradient(135deg, #7c5cff, #22c1ee); color: #fff !important; border-radius: 16px !important; padding: 12px 14px !important; display: block !important; font-size: 12.5px !important; }
+.lat-2027 b { display: block; font-size: 14.5px; }
+.lat-pie { margin-top: 10px; border-top: 1px solid #262b4d; padding-top: 10px; }
+.lat-pie .lat-yo { padding: 4px 11px 8px; font-size: 12.5px; color: #8d93bd; }
+.lat-menu-btn { display: none; }
+@media (max-width: 900px) {
+  body:has(aside.lat) { padding-left: 0; padding-top: 58px; }
+  aside.lat { transform: translateX(-100%); transition: transform .25s ease; box-shadow: 0 0 40px #0008; }
+  aside.lat.abierto { transform: none; }
+  .lat-menu-btn { display: flex; position: fixed; top: 0; left: 0; right: 0; height: 56px; z-index: 55; align-items: center; gap: 12px; padding: 0 14px;
+    background: #11152b; color: #fff; font-weight: 800; border: 0; width: 100%; text-align: left; font-size: 16px; }
+  .lat-menu-btn span { font-size: 22px; }
+}
+
+/* ── Inicio bento ── */
+.b-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin: .2rem 0 1.3rem; }
+.b-top h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -.02em; }
+.b-top p { margin: .2rem 0 0; color: var(--b-mut); }
+.b-buscar { background: var(--b-card); border: 1px solid var(--b-line); border-radius: 14px; padding: .65rem .9rem; min-width: 260px; color: inherit; font: inherit; }
+.bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.b-c { background: var(--b-card); border: 1px solid var(--b-line); border-radius: var(--b-r); padding: 18px; position: relative; overflow: hidden; color: inherit; text-decoration: none; }
+a.b-c { transition: transform .15s ease, box-shadow .15s ease; } a.b-c:hover { transform: translateY(-2px); box-shadow: 0 10px 26px #0f173014; }
+.b-c h3 { margin: 0 0 .5rem; font-size: 15px; color: var(--ink); }
+.b-lista b { color: var(--ink); }
+.b-m { color: var(--b-mut); font-size: 13px; }
+.b-n { color: var(--ink); font-size: 32px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; margin: 4px 0 2px; }
+.b-ic { position: absolute; right: 16px; top: 16px; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 19px; }
+.b-hero { grid-column: span 2; grid-row: span 2; background: linear-gradient(140deg, #5b5bf0, #7c5cff 55%, #22c1ee); color: #fff; border: 0; padding: 24px; }
+.b-hero h2 { font-size: 24px; margin: 0 0 4px; color: #fff; } .b-hero > p { opacity: .9; margin: 0 0 16px; }
+.b-secs { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+.b-secs a { background: rgba(255,255,255,.16); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.28); border-radius: 16px; padding: 14px; color: #fff; text-decoration: none; transition: background .15s; }
+.b-secs a:hover { background: rgba(255,255,255,.26); }
+.b-secs b { font-size: 24px; display: block; } .b-secs span { font-size: 13px; opacity: .92; }
+.b-ancho { grid-column: span 2; }
+.b-lista > div { display: flex; justify-content: space-between; align-items: center; gap: .6rem; padding: 9px 0; border-bottom: 1px solid var(--b-line); font-size: 14px; }
+.b-lista > div:last-child { border: 0; }
+.b-lista small { color: var(--b-mut); }
+.b-pill { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: #e8e7ff; color: #4338ca; white-space: nowrap; }
+.b-vacio { color: var(--b-mut); font-size: 14px; }
+@media (max-width: 1100px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .bento { grid-template-columns: minmax(0, 1fr); } .b-hero, .b-ancho { grid-column: auto; } }
+body:has(aside.lat) #ctp-dock-nav { display: none !important; }
+body:has(aside.lat) #volver-plataforma { display: none !important; }
