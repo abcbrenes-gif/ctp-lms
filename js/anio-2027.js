@@ -125,6 +125,7 @@ function nivelDeSeccion(sec) { const n = String(sec || "").split("-")[0]; return
 function panelEstudiante2027HTML(seccion, usos, previa) {
   const esc = escAC, niv = nivelDeSeccion(seccion);
   const de = h => usos[h] || (HERRAMIENTAS_2027.find(x => x[0] === h) || [])[3] || [];
+  // (Las estrategias y simuladores ya salen más abajo en el perfil; aquí no se repiten.)
   const mias = HERRAMIENTAS_2027.filter(([h, , tipo]) => tipo !== "Apoyo" && (de(h).includes(niv) || de(h).includes(seccion)));
   const tarjeta = (href, ico, t, d, c) => `<a href="${esc(href)}" style="display:flex;gap:.8rem;align-items:center;text-decoration:none;color:inherit;border:1px solid var(--paper-line);border-radius:14px;padding:.8rem;background:var(--paper,#fff)">
     <span style="width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:1.4rem;background:${c};flex:none">${ico}</span><span><b>${esc(t)}</b><br><small style="color:var(--text-muted)">${esc(d)}</small></span></a>`;
@@ -136,9 +137,6 @@ function panelEstudiante2027HTML(seccion, usos, previa) {
       tarjeta("registro.html", "📋", "Registro de inicio", "Tus datos y los de tu familia (una sola vez, al empezar).", "#e3edff") +
       tarjeta("asistencia-red.html", "✋", "Marcar asistencia", "Conéctate al Wi-Fi del aula y confirma con el PIN de tu correo MEP.", "#ffe7c9") +
       tarjeta("entregas.html", "📤", "Mis entregas", "Tareas y proyectos: instrucciones, material, entrega por OneDrive y tu nota.", "#dcf7e5"))}
-    <h3 style="margin:1rem 0 .4rem">Mis estrategias y simuladores</h3>
-    ${mias.length ? grid(mias.map(([h, t, tipo]) => { const m = t.match(/^(\S+)\s+(.*)$/) || [, "🎯", t]; return tarjeta(PAG_ESTUDIANTE_2027[h] || h, m[1], m[2], tipo === "Simulador" ? "Simulador" : "Estrategia de clase", tipo === "Simulador" ? "#ece2ff" : "#ffe3e3"); }).join(""))
-      : '<p style="color:var(--text-muted)">Tu profe todavía no ha asignado estrategias ni simuladores para tu grupo.</p>'}
   </div>`;
 }
 async function planDatos2027() {
