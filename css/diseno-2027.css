@@ -63,3 +63,11 @@ body:has(aside.lat) #volver-plataforma { display: none !important; }
 .lat-det > summary::after { content: "▾"; font-size: 12px; transition: transform .2s; }
 .lat-det:not([open]) > summary::after { transform: rotate(-90deg); }
 .lat-det > summary:hover { color: #fff; }
+
+/* Grupos del menú como botones: cerrados hasta que se toquen */
+aside.lat .lat-det { margin: 3px 0; }
+aside.lat .lat-det > summary.lat-g { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 700; color: #e4e6ff;
+  padding: 10px 12px; border-radius: 12px; background: #1a1f40; border: 1px solid #262c55; }
+aside.lat .lat-det > summary.lat-g:hover { background: #222851; }
+aside.lat .lat-det[open] > summary.lat-g { background: #272d58; color: #fff; margin-bottom: 4px; }
+aside.lat .lat-det > a { margin-left: 10px; font-size: 13.2px; }

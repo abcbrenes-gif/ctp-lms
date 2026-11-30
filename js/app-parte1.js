@@ -108,19 +108,19 @@ function topbar() {
 function menuLateralDocente(nombre) {
   const h = location.hash || "#/", pg = location.pathname.split("/").pop();
   const G = [
-    ["Principal", [["#/", "🏠", "Inicio"], ["#/materias", "📚", "Materias"], ["#/programa", "🗂️", "Programa"], ["planeamiento.html", "📘", "Planeamiento"]]],
-    ["Evaluación", [["#/evaluaciones", "📊", "Rúbrica y evaluaciones"], ["examen.html", "📝", "Exámenes"], ["#/evaluacion", "📑", "Evaluación por sección"], ["#/notas-periodo", "📄", "Notas por período"], ["#/boleta-notas", "🎓", "Boleta de notas"], ["#/puntos-extra", "➕", "Puntos extra"], ["#/periodos", "🗓️", "Períodos"]]],
-    ["Asistencia", [["#/asistencia", "✋", "Asistencia"], ["#/justificaciones", "🧾", "Justificaciones"]]],
-    ["Clase", [["#/estrategias", "🧪", "Estrategias de evaluación"], ["#/mediacion", "🎓", "Estrategias de mediación"], ["tiradera.html", "⚡", "La Tiradera"], ["practicas-convocatoria.html", "🎯", "Convocatoria 10-1"]]],
-    ["Juegos y simuladores", [[AULA_CONTABLE_URL, "🧮", "Aula de Conta"], ["liquidaciones.html", "📑", "Liquidaciones laborales"], ["laboral.html", "⚖️", "Ruta Laboral CR"], ["seguros.html", "🛡️", "Misión Seguros"], ["taller-contable.html", "🧮", "Taller del Ciclo Contable"], ["contabilidad-basica.html", "🧭", "Ruta Contable Básica"], ["iva-150.html", "🧾", "Declaración del IVA"], ["planilla-opoly.html", "🎲", "Planilla Opoly"], [SIMULADOR_B2B_URL, "🏆", "ContaRed"], ["tiradera.html?historial=1", "📚", "Resultados de La Tiradera"]]],
-    ["Familias", [["padres-docente.html#vista", "👪", "Lo que ven los padres"], ["padres-docente.html#avisos", "💬", "Avisos"], ["padres-docente.html#fechas", "📅", "Fechas"], ["#/bitacora", "🕓", "Ingresos"], ["#/ver-como", "🎒", "Ver como alumno"]]]
+    ["🏠 Principal", [["#/", "🏠", "Inicio"], ["#/materias", "📚", "Materias"], ["#/programa", "🗂️", "Programa"], ["planeamiento.html", "📘", "Planeamiento"]]],
+    ["📊 Evaluación", [["#/evaluaciones", "📊", "Rúbrica y evaluaciones"], ["examen.html", "📝", "Exámenes"], ["#/evaluacion", "📑", "Evaluación por sección"], ["#/notas-periodo", "📄", "Notas por período"], ["#/boleta-notas", "🎓", "Boleta de notas"], ["#/puntos-extra", "➕", "Puntos extra"], ["#/periodos", "🗓️", "Períodos"]]],
+    ["✋ Asistencia", [["#/asistencia", "✋", "Asistencia"], ["#/justificaciones", "🧾", "Justificaciones"]]],
+    ["🧪 Clase", [["#/estrategias", "🧪", "Estrategias de evaluación"], ["#/mediacion", "🎓", "Estrategias de mediación"], ["tiradera.html", "⚡", "La Tiradera"], ["practicas-convocatoria.html", "🎯", "Convocatoria 10-1"]]],
+    ["🎮 Juegos y simuladores", [[AULA_CONTABLE_URL, "🧮", "Aula de Conta"], ["liquidaciones.html", "📑", "Liquidaciones laborales"], ["laboral.html", "⚖️", "Ruta Laboral CR"], ["seguros.html", "🛡️", "Misión Seguros"], ["taller-contable.html", "🧮", "Taller del Ciclo Contable"], ["contabilidad-basica.html", "🧭", "Ruta Contable Básica"], ["iva-150.html", "🧾", "Declaración del IVA"], ["planilla-opoly.html", "🎲", "Planilla Opoly"], [SIMULADOR_B2B_URL, "🏆", "ContaRed"], ["tiradera.html?historial=1", "📚", "Resultados de La Tiradera"]]],
+    ["👪 Familias", [["padres-docente.html#vista", "👪", "Lo que ven los padres"], ["padres-docente.html#avisos", "💬", "Avisos"], ["padres-docente.html#fechas", "📅", "Fechas"], ["#/bitacora", "🕓", "Ingresos"], ["#/ver-como", "🎒", "Ver como alumno"]]]
   ];
   const on = href => (href.startsWith("#") ? (href === "#/" ? (h === "#/" || h === "#" || h === "") : h.startsWith(href)) : pg && href.startsWith(pg)) ? ' class="on"' : "";
   return `<button type="button" class="lat-menu-btn" onclick="document.querySelector('aside.lat').classList.toggle('abierto')"><span>☰</span> ${INSTITUCION.nombre}</button>
-  <aside class="lat" onclick="if(event.target.closest('a'))this.classList.remove('abierto')" ontoggle="if(event.target.matches('.lat-det')){let c={};try{c=JSON.parse(localStorage.getItem('lat_cerrados')||'{}')}catch(e){}c[event.target.dataset.g]=!event.target.open;try{localStorage.setItem('lat_cerrados',JSON.stringify(c))}catch(e){}}">
+  <aside class="lat" onclick="if(event.target.closest('a'))this.classList.remove('abierto')" ontoggle="if(event.target.matches('.lat-det')){let c={};try{c=JSON.parse(localStorage.getItem('lat_abiertos')||'{}')}catch(e){}c[event.target.dataset.g]=event.target.open;try{localStorage.setItem('lat_abiertos',JSON.stringify(c))}catch(e){}}">
     <div class="lat-logo"><i>📘</i><span>${INSTITUCION.nombre}<small>${INSTITUCION.especialidad} · Plataforma de aula</small></span></div>
-    ${G.map(([g, L], gi) => { let cerr = {}; try { cerr = JSON.parse(localStorage.getItem("lat_cerrados") || "{}"); } catch (e) {}
-      const abierto = gi === 0 || L.some(([href]) => on(href)) || !cerr[g];
+    ${G.map(([g, L]) => { let ab = {}; try { ab = JSON.parse(localStorage.getItem("lat_abiertos") || "{}"); } catch (e) {}
+      const abierto = !!ab[g];
       return `<details class="lat-det" data-g="${g}"${abierto ? " open" : ""}><summary class="lat-g">${g}</summary>${L.map(([href, ic, t]) => `<a href="${href}"${on(href)}>${ic} ${t}</a>`).join("")}</details>`; }).join("")}
     <a href="#/2027" class="lat-2027${h.startsWith("#/2027") ? " on" : ""}"><b>📅 Curso lectivo 2027</b>${diasPara2027()}</a>
     <div class="lat-pie"><div class="lat-yo">Prof. ${nombre}</div>
