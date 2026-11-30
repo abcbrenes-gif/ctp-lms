@@ -41,6 +41,7 @@ NOMBRE="${DOMINIO:-_} $WWW"
 cat > /etc/nginx/sites-available/ctp-lms <<NG
 server {
   listen 80;
+  listen [::]:80;
   server_name $NOMBRE;
   client_max_body_size 25m;
   location / {
