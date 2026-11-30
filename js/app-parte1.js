@@ -2985,6 +2985,23 @@ function gruposMenuEstudiante(s) {
 // se esconden las demás tarjetas y los paneles de arriba, y queda «← Volver» para regresar.
 // Así el botón Atrás del navegador o del celular regresa a las tarjetas sin salir de la plataforma.
 function grupoEstDeHash() { const m = location.hash.match(/^#\/g\/([a-z]+)/); return m ? m[1] : null; }
+// Tarjeta especial «Convocatoria» solo para los estudiantes convocados de la 10-1.
+const CONVOCADOS_10_1 = ["4-0288-0526", "4-0287-0846", "4-0285-0003", "4-0286-0372"];
+function convocatoriaBannerHTML(s) {
+  if (!s || !CONVOCADOS_10_1.includes(s.id)) return "";
+  setTimeout(async () => {
+    const el = document.getElementById("conv-prog"); if (!el) return;
+    const { data } = await sb.from("convocatoria_practicas").select("practica, aciertos, total").eq("estudiante_id", s.id);
+    const L = data || [], n = L.length, a = L.reduce((x, r) => x + (r.aciertos || 0), 0), t = L.reduce((x, r) => x + (r.total || 0), 0);
+    el.innerHTML = `<div class="conv-bar"><i style="width:${Math.round(100 * n / 21)}%"></i></div><span>${n} de 21 prácticas hechas${t ? ` · ${Math.round(100 * a / t)} % de aciertos` : ""}</span>`;
+  }, 0);
+  return `<a class="conv-banner" href="practicas-convocatoria.html">
+    <span class="conv-ic">🎯</span>
+    <span class="conv-tx"><span class="conv-et">Especial para vos</span><b>Convocatoria</b>
+      <span>Tus 21 prácticas para la prueba: planilla, liquidaciones, caja chica, conciliación bancaria, inventarios y marque con X. Al revisar cada una ves tu nota y las respuestas.</span>
+      <span id="conv-prog" class="conv-prog"><span>Cargando tu avance…</span></span></span>
+    <span class="conv-go">Practicar ▶</span></a>`;
+}
 function menuEstudianteHTML(s, activeTab) {
   const act = activeTab === "tareas" ? "notas" : activeTab;
   const G = gruposMenuEstudiante(s);
@@ -2994,6 +3011,7 @@ function menuEstudianteHTML(s, activeTab) {
     ? `<a class="tab-btn tab-enlace" href="${tab.slice(5)}"><span class="tab-icon">${ic}</span><span class="tab-label">${t}</span></a>`
     : `<button class="tab-btn ${tab === act ? "active" : ""}" data-tab="${tab}"><span class="tab-icon">${ic}</span><span class="tab-label">${t}</span></button>`;
   if (!g) return `<div class="menu-est menu-est-v2" data-est-vista="tarjetas">
+    ${convocatoriaBannerHTML(s)}
     <div class="est-cards">${G.map(x => `<a class="est-card" href="#/g/${x.k}" style="--c:${x.color}">
       <span class="est-card-deco" aria-hidden="true"></span><span class="est-card-dot" aria-hidden="true"></span>
       <span class="est-card-t">${x.t}</span><span class="est-card-s">${x.sub}</span>
