@@ -59,20 +59,20 @@ async function guardar(){
 const secs=()=>[...new Set(EST.map(e=>e.seccion).filter(Boolean))];
 const paraTxt=p=>!p||p==="todos"?"Todas las familias":secs().includes(p)?"Sección "+p:(e=>e?`${e.nombre} ${e.apellido1} (${e.seccion})`:p)(EST.find(e=>e.id===p));
 function pintar(m){
-  app.innerHTML=`${m||""}<section class="card"><h2>Qué ven los encargados</h2><p class="mut">«Asistencia» (justificar ausencias y tardías) siempre está. Active lo demás cuando quiera que lo vean; si apaga algo, desaparece del portal al instante.</p>
+  app.innerHTML=`${m||""}<section class="card" id="ver"><h2>Qué ven los encargados</h2><p class="mut">«Asistencia» (justificar ausencias y tardías) siempre está. Active lo demás cuando quiera que lo vean; si apaga algo, desaparece del portal al instante.</p>
    ${SECCIONES.map(([k,t,d])=>`<label class="sw"><input type="checkbox" data-sw="${k}" ${C.mostrar[k]?"checked":""}><span><b>${t}</b><br><span class="mut">${d}</span></span></label>`).join("")}</section>
-   <section class="card"><h2>💬 Avisos</h2>
+   <section class="card" id="avisos"><h2>💬 Avisos</h2>
     <div class="row"><input id="av-t" placeholder="Título (ej. Reunión de padres)"><select id="av-p"><option value="todos">Todas las familias</option>${secs().map(s=>`<option value="${esc(s)}">Sección ${esc(s)}</option>`).join("")}<optgroup label="Un estudiante">${EST.map(e=>`<option value="${esc(e.id)}">${esc(e.apellido1+" "+e.nombre)} (${esc(e.seccion)})</option>`).join("")}</optgroup></select></div>
     <textarea id="av-x" placeholder="Mensaje"></textarea><button class="btn" id="av-add">＋ Publicar aviso</button>
     ${C.avisos.length?[...C.avisos].reverse().map(a=>`<div class="it"><div><small class="mut">${fC(a.fecha)} · ${esc(paraTxt(a.para))}</small><br><b>${esc(a.titulo)}</b><div style="white-space:pre-wrap">${esc(a.texto||"")}</div></div><button class="btn sec small" data-avd="${esc(a.id)}">Quitar</button></div>`).join(""):'<p class="mut">Todavía no hay avisos.</p>'}</section>
-   <section class="card"><h2>🗓️ Fechas de la agenda</h2><p class="mut">Las pruebas con fecha y las fechas límite de las entregas aparecen solas. Aquí agrega otras: feriados, giras, reuniones, convocatorias.</p>
+   <section class="card" id="fechas"><h2>🗓️ Fechas de la agenda</h2><p class="mut">Las pruebas con fecha y las fechas límite de las entregas aparecen solas. Aquí agrega otras: feriados, giras, reuniones, convocatorias.</p>
     <div class="row"><input id="ev-f" type="date"><select id="ev-s"><option value="">Todas las secciones</option>${secs().map(s=>`<option>${esc(s)}</option>`).join("")}</select></div>
     <div class="row"><select id="ev-ti"><option>Actividad</option><option>Feriado</option><option>Reunión</option><option>Gira</option><option>Convocatoria</option><option>Prueba</option><option>Entrega</option></select><input id="ev-t" placeholder="Qué es (ej. Feria vocacional)"></div>
     <input id="ev-d" placeholder="Detalle (opcional)"><p><button class="btn" id="ev-add">＋ Agregar fecha</button></p>
     ${C.eventos.length?[...C.eventos].sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(e=>`<div class="it"><div><b>${fC(e.fecha)}</b> · ${esc(e.tipo)} · ${esc(e.titulo)}${e.seccion?` <span class="mut">(${esc(e.seccion)})</span>`:""}${e.detalle?`<br><span class="mut">${esc(e.detalle)}</span>`:""}</div><button class="btn sec small" data-evd="${esc(e.id)}">Quitar</button></div>`).join(""):'<p class="mut">Todavía no hay fechas agregadas.</p>'}</section>
-   <section class="card"><h2>📈 Ingresos de las familias</h2><p class="mut">Cuántas veces entró cada familia al portal y cuántas veces abrió Calificaciones (después de aceptar el aviso). Las vistas previas suyas no cuentan.</p>
+   <section class="card" id="ingresos"><h2>📈 Ingresos de las familias</h2><p class="mut">Cuántas veces entró cada familia al portal y cuántas veces abrió Calificaciones (después de aceptar el aviso). Las vistas previas suyas no cuentan.</p>
     ${bitHTML()}</section>
-   <section class="card"><h2>👀 Ver el portal como una familia</h2><p class="mut">Elija un estudiante y escriba su PIN de docente: se abre el portal tal como lo ve su encargado (por 1 hora, sin poder enviar justificaciones).</p>
+   <section class="card" id="vista"><h2>👀 Ver el portal como una familia</h2><p class="mut">Elija un estudiante y escriba su PIN de docente: se abre el portal tal como lo ve su encargado (por 1 hora, sin poder enviar justificaciones).</p>
     <div class="row"><select id="pv-e">${EST.map(e=>`<option value="${esc(e.id)}">${esc(e.apellido1+" "+e.nombre)} (${esc(e.seccion)})</option>`).join("")}</select><input id="pv-p" type="password" inputmode="numeric" placeholder="PIN de docente" autocomplete="current-password"></div>
     <button class="btn" id="pv-go">👀 Abrir vista previa</button><span id="pv-m" class="mut"></span></section>
    <p><a class="btn sec" href="/#/2027">← Volver a 2027</a><a class="btn sec" href="/padres" target="_blank" rel="noopener">👀 Abrir el portal</a></p>`;
@@ -87,7 +87,7 @@ function pintar(m){
   app.querySelectorAll("[data-evd]").forEach(b=>b.onclick=()=>{if(confirm("¿Quitar esta fecha de la agenda?"))hacer(()=>C.eventos=C.eventos.filter(e=>e.id!==b.dataset.evd),"Fecha quitada.")});
 }
 (async()=>{if(!SES||SES.role!=="docente"){app.innerHTML='<section class="card"><h2>🔒 Solo para el docente</h2><a class="btn" href="/">Ir a la plataforma</a></section>';return}
-  await cargar();pintar()})();
+  await cargar();pintar();const ir=location.hash&&document.getElementById(location.hash.slice(1));if(ir){ir.scrollIntoView({behavior:"smooth",block:"start"});ir.style.outline="3px solid #f59e0b";setTimeout(()=>ir.style.outline="",2500)}})();
 </script>
 </body>
 </html>

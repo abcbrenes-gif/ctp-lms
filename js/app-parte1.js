@@ -75,6 +75,7 @@ async function render() {
   if (hash === "#/2027") return renderAnio2027();
   if (hash === "#/2027/familias") return renderRegistroFamilias();
   if (hash === "#/bitacora") return renderBitacora();
+  if (hash === "#/ver-como") return renderVerComo();
   if (hash === "#/evaluacion") return renderEvaluacionInforme();
   const progUnidadMatch = hash.match(/^#\/programa\/(.+)$/);
   if (progUnidadMatch) return renderProgramaUnidad(decodeURIComponent(progUnidadMatch[1]));
@@ -284,7 +285,11 @@ async function renderHome() {
     { grupo: "estrategias", href: "#/justificaciones", icono: "👪", titulo: "Justificaciones", sub: "Los encargados justifican ausencias y tardías (con un código a su correo); usted aprueba", cta: "Revisar →" },
     { grupo: "estrategias", href: "#/puntos-extra", icono: "➕", titulo: "Puntos extra", sub: "Suba puntos por estudiante en Trabajo cotidiano, Tareas o Proyectos, con su motivo", cta: "Dar puntos →" },
     { grupo: "estrategias", href: "#/boleta-notas", icono: "🎓", titulo: "Boleta de notas", sub: "Revise y emita la nota del II Período y la anual; el estudiante abre su boleta con el sello Aprobado o Aplazado", cta: "Ver boleta →" },
-    { grupo: "estrategias", href: "#/bitacora", icono: "🕓", titulo: "Bitácora de ingresos", sub: "Quién entró a la plataforma, cuándo, a qué módulo y desde qué dispositivo", cta: "Ver bitácora →" },
+    { grupo: "familias", href: "padres-docente.html#vista", icono: "👪", titulo: "Lo que ven los padres", sub: "Abra el portal de familias tal como lo ve el encargado de un estudiante, y escoja qué partes ven", cta: "Ver portal →" },
+    { grupo: "familias", href: "padres-docente.html#avisos", icono: "💬", titulo: "Avisos", sub: "Publique avisos para todas las familias, una sección o un estudiante", cta: "Escribir aviso →" },
+    { grupo: "familias", href: "padres-docente.html#fechas", icono: "🗓️", titulo: "Fechas", sub: "Agenda: feriados, giras, reuniones y convocatorias (las pruebas y entregas salen solas)", cta: "Ver fechas →" },
+    { grupo: "familias", href: "#/bitacora", icono: "🕓", titulo: "Ingresos a la plataforma", sub: "Quién entró, cuándo, a qué módulo y desde qué dispositivo (y los ingresos de las familias al portal)", cta: "Ver ingresos →" },
+    { grupo: "familias", href: "#/ver-como", icono: "🎒", titulo: "Ver la plataforma como alumno", sub: "Escoja un estudiante y vea su plataforma exactamente como la ve él", cta: "Ver como alumno →" },
     { grupo: "juegos", href: AULA_CONTABLE_URL, icono: "🧮", titulo: "Aula de Conta", sub: "Simulador del ciclo contable (NIC/NIIF)", cta: "Abrir aula →" },
     { grupo: "juegos", href: "liquidaciones.html", icono: "📑", titulo: "Liquidaciones laborales", sub: "Preaviso, cesantía, vacaciones y aguinaldo: calculadora paso a paso y práctica", cta: "Abrir →" },
     { grupo: "juegos", href: SIMULADOR_B2B_URL, icono: "🏆", titulo: "ContaRed", sub: "Simulador B2B de firmas contables (gamificado)", cta: "Abrir ContaRed →" },
@@ -311,7 +316,7 @@ async function renderHome() {
       </div>
     </a>`;
   // Tres botones en vertical; al tocar uno se abren sus accesos en horizontal.
-  const GRUPOS_ACCESO = [["estrategias", "🧪", "Estrategias", "Evaluación, mediación, rúbrica y bitácora"], ["juegos", "🎮", "Juegos de clase", "Aula de Conta, Liquidaciones, La Tiradera, Planilla Opoly y ContaRed"], ["material", "📚", "Material de clase", "Materias y programa"], ["2027", "📅", "2027", "Preparación del curso lectivo 2027 (solo docente)"]];
+  const GRUPOS_ACCESO = [["familias", "👪", "Familias y vistas", "Lo que ven los padres, avisos, fechas, ingresos y ver como alumno"], ["estrategias", "🧪", "Estrategias", "Evaluación, mediación, rúbrica y evaluaciones"], ["juegos", "🎮", "Juegos de clase", "Aula de Conta, Liquidaciones, La Tiradera, Planilla Opoly y ContaRed"], ["material", "📚", "Material de clase", "Materias y programa"], ["2027", "📅", "2027", "Preparación del curso lectivo 2027 (solo docente)"]];
   let grupoAbierto = null; try { grupoAbierto = localStorage.getItem("accesos_grupo"); } catch (e) {}
   const accesosHTML = `<div class="accesos-grupos">${GRUPOS_ACCESO.map(([k, ic, t, sub]) => {
     const lista = accesos.filter(a => a.grupo === k), abierto = grupoAbierto === k;
@@ -3047,3 +3052,19 @@ window.cambiarMiPin = async function () {
     d.querySelector("#ok").onclick = () => d.remove();
   };
 };
+
+// Ver la plataforma como un alumno: escoge el estudiante y abre su perfil en modo vista previa.
+async function renderVerComo() {
+  const { data } = await sb.from("estudiantes").select("id,nombre,apellido1,apellido2,seccion").order("seccion").order("apellido1");
+  const est = data || [], secs = [...new Set(est.map(e => e.seccion))];
+  const esc2 = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  app.innerHTML = `${topbar()}<div class="wrap"><p><a href="#/">&larr; Secciones</a></p><h1>🎒 Ver la plataforma como alumno</h1>
+    <p style="color:var(--text-muted)">Toque un estudiante: verá su plataforma tal como él la ve (sus materias, trabajos, notas publicadas y 2027 si está abierto). Para salir use «← Volver a modo profesor».</p>
+    <input id="vc-b" placeholder="🔎 Buscar por nombre" style="width:100%;max-width:420px;padding:.6rem;margin:.5rem 0 1rem;border-radius:10px;border:1px solid var(--border,#ccc)">
+    ${secs.map(sc => `<h2 data-vc-sec>Sección ${esc2(sc)}</h2><div class="section-grid">${est.filter(e => e.seccion === sc).map(e => `<a href="#" class="section-tile" data-vc="${esc2(e.id)}" data-nom="${esc2((e.nombre + " " + e.apellido1 + " " + (e.apellido2 || "")).toLowerCase())}"><div class="num" style="font-size:1.05rem">${esc2(e.apellido1 + " " + (e.apellido2 || "") + ", " + e.nombre)}</div><div class="count">${esc2(e.id)}</div></a>`).join("")}</div>`).join("") || '<p class="empty">No hay estudiantes.</p>'}
+  </div>`;
+  bindTopbar();
+  app.querySelectorAll("[data-vc]").forEach(a => a.addEventListener("click", ev => { ev.preventDefault(); previewEstudianteId = a.dataset.vc; renderPerfil(a.dataset.vc, true); scrollTo(0, 0); }));
+  const b = document.getElementById("vc-b");
+  b.addEventListener("input", () => { const q = b.value.trim().toLowerCase(); app.querySelectorAll("[data-vc]").forEach(a => { a.style.display = !q || a.dataset.nom.includes(q) ? "" : "none"; }); });
+}
