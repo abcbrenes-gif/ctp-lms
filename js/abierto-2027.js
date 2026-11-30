@@ -4,8 +4,8 @@
 async function abierto2027() {
   try { if (new Date().toLocaleDateString("sv-SE", { timeZone: "America/Costa_Rica" }) >= "2027-02-01") return true; } catch (e) { }
   try {
-    const K = "sb_publishable_WXHTshzfy4vMITGIHbfY3g_ra1U3mBd";
-    const r = await fetch("https://dyulfowcvvmdmwbjhubq.supabase.co/rest/v1/trabajos_cotidianos?select=contenido_actividad&contenido_actividad->>estrategia=eq.plan_2027&order=id.asc&limit=1", { headers: { apikey: K, Authorization: "Bearer " + K } });
+    const K = "sb_publishable_JnqrIvUVDPOGEQTQYVbrlw_L8FoCaqU";
+    const r = await fetch("https://ixhjwsysennbboqpfweg.supabase.co/rest/v1/trabajos_cotidianos?select=contenido_actividad&contenido_actividad->>estrategia=eq.plan_2027&order=id.asc&limit=1", { headers: { apikey: K, Authorization: "Bearer " + K } });
     const d = await r.json();
     return !!(((d || [])[0] || {}).contenido_actividad || {}).abierto_estudiantes;
   } catch (e) { return false; }

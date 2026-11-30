@@ -1,8 +1,9 @@
-// Conexión a la base de datos (Supabase).
+// Conexión a la base de datos (Supabase) · PLATAFORMA 2027 (proyecto ctp-lms-2027).
+// La plataforma 2026 (rama main, ctp-lms.vercel.app) sigue en el proyecto ctp-lms.
 // La "publishable key" es segura para usar en el navegador: no da acceso
 // administrativo, solo lo que las políticas de la base de datos permitan.
-const SUPABASE_URL = "https://dyulfowcvvmdmwbjhubq.supabase.co";
-const SUPABASE_KEY = "sb_publishable_WXHTshzfy4vMITGIHbfY3g_ra1U3mBd";
+const SUPABASE_URL = "https://ixhjwsysennbboqpfweg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_JnqrIvUVDPOGEQTQYVbrlw_L8FoCaqU";
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 

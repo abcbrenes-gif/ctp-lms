@@ -85,7 +85,7 @@ module.exports = async (req, res) => {
   //    la imagen directo desde el enlace, y un Word se descarga acá.
   //  - archivo.datosBase64: el archivo completo (respaldo, solo archivos chicos).
   const archivo = body.archivo || {};
-  const PREFIJO_ALMACENAMIENTO = "https://dyulfowcvvmdmwbjhubq.supabase.co/storage/v1/object/public/";
+  const PREFIJO_ALMACENAMIENTO = "https://ixhjwsysennbboqpfweg.supabase.co/storage/v1/object/public/";
   const url = String(archivo.url || "");
   if (url && !url.startsWith(PREFIJO_ALMACENAMIENTO)) {
     res.status(400).json({ error: "El enlace del archivo no es del almacenamiento de la plataforma." });
