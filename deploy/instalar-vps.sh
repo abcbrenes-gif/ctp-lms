@@ -14,7 +14,7 @@ if ! command -v node >/dev/null || [ "$(node -v | cut -c2- | cut -d. -f1)" -lt 2
 fi
 npm install -g pm2
 echo "▶ 2/6 Descargando la plataforma..."
-if [ -d "$DIR/.git" ]; then git -C "$DIR" pull --ff-only; else git clone https://github.com/abcbrenes-gif/ctp-lms.git "$DIR"; fi
+if [ -d "$DIR/.git" ]; then git -C "$DIR" fetch -q origin && git -C "$DIR" checkout -q 2027 2>/dev/null || git -C "$DIR" checkout -q -b 2027 origin/2027; git -C "$DIR" pull -q --ff-only origin 2027; else git clone -b 2027 https://github.com/abcbrenes-gif/ctp-lms.git "$DIR"; fi
 cd "$DIR" && npm install --omit=dev
 echo "▶ 3/6 Archivo de claves (.env)..."
 if [ ! -f .env ]; then
