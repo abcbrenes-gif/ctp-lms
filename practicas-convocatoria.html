@@ -12,6 +12,7 @@
 <script src="js/liquidacion-calculo.js?v=20261112a"></script>
 <script src="js/convocatoria-casos.js?v=20261124a"></script>
 <script src="js/convocatoria-marque.js?v=20261124a"></script>
+<script src="js/bitacora.js?v=20261130a"></script>
 <style>
 :root{--bg:#F5F7FB;--sf:#fff;--ink:#0F172A;--mut:#5B6B80;--line:#DCE3EE;--pri:#1F3864;--acc:#1d63e8;--ok:#1f8a4c;--okS:#DDF1DC;--bad:#c0392b;--badS:#FDE2E2;--wa:#FFF2D6}
 @media (prefers-color-scheme:dark){:root{--bg:#0B1020;--sf:#121A30;--ink:#E8EDFB;--mut:#9AA9CC;--line:#26324F;--pri:#9DB7F5;--okS:#173A28;--badS:#4a1616;--wa:#3A2E10}}
@@ -194,7 +195,7 @@ async function inicio(){
   if(!SES){app.innerHTML='<section class="card"><h2>Entre primero a la plataforma</h2><a class="btn" href="/">Ir a la plataforma</a></section>';return}
   if(SES.role==="docente") return vistaDocente();
   if(!CONVOCADOS[SES.id]){app.innerHTML='<section class="card"><h2>Este apartado no está asignado a su usuario</h2><a class="btn sec" href="/">← Volver</a></section>';return}
-  EST=SES.id;await cargar(EST);lista();
+  EST=SES.id;if(typeof bitacoraRegistrar==="function")bitacoraRegistrar("convocatoria",true);await cargar(EST);lista();
 }
 function lista(){
   const hechas=PRACTICAS.filter(p=>GUARD[p.n]).length;
