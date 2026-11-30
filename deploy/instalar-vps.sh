@@ -33,7 +33,7 @@ ENV
   chmod 600 .env
 fi
 echo "▶ 4/6 Iniciando el servidor (se reinicia solo si el VPS se reinicia)..."
-pm2 startOrRestart server.js --name ctp-lms --update-env
+pm2 describe ctp-lms >/dev/null 2>&1 && pm2 restart ctp-lms --update-env || pm2 start server.js --name ctp-lms
 pm2 save && pm2 startup systemd -u root --hp /root >/dev/null
 echo "▶ 5/6 Configurando nginx..."
 WWW=""; case "$DOMINIO" in ""|*.hstgr.cloud) ;; *) WWW="www.$DOMINIO";; esac
