@@ -71,3 +71,22 @@ aside.lat .lat-det > summary.lat-g { text-transform: none; letter-spacing: 0; fo
 aside.lat .lat-det > summary.lat-g:hover { background: #222851; }
 aside.lat .lat-det[open] > summary.lat-g { background: #272d58; color: #fff; margin-bottom: 4px; }
 aside.lat .lat-det > a { margin-left: 10px; font-size: 13.2px; }
+
+/* Letra más grande en el inicio (pedido del profe) */
+.b-top h1 { font-size: clamp(1.8rem, 3.4vw, 2.4rem); }
+.b-top p { font-size: 1.12rem; }
+.b-buscar { font-size: 1.05rem; padding: .8rem 1rem; min-width: 300px; }
+.b-c { padding: 22px; }
+.b-c h3 { font-size: 19px; margin-bottom: .7rem; }
+.b-m { font-size: 15.5px; }
+.b-n { font-size: 42px; }
+.b-ic { width: 46px; height: 46px; font-size: 22px; }
+.b-hero h2 { font-size: 30px; }
+.b-hero > p { font-size: 17px; }
+.b-hero p:last-child { font-size: 15px !important; }
+.b-secs b { font-size: 32px; }
+.b-secs span { font-size: 15.5px; }
+.b-lista > div { font-size: 16px; padding: 11px 0; }
+.b-lista small { font-size: 14px; }
+.b-pill { font-size: 14.5px; padding: 4px 11px; }
+.b-vacio { font-size: 16px; }
