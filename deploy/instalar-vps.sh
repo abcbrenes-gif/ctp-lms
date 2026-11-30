@@ -36,7 +36,8 @@ echo "▶ 4/6 Iniciando el servidor (se reinicia solo si el VPS se reinicia)..."
 pm2 startOrRestart server.js --name ctp-lms --update-env
 pm2 save && pm2 startup systemd -u root --hp /root >/dev/null
 echo "▶ 5/6 Configurando nginx..."
-NOMBRE="${DOMINIO:-_}"; [ -n "$DOMINIO" ] && NOMBRE="$DOMINIO www.$DOMINIO"
+WWW=""; case "$DOMINIO" in ""|*.hstgr.cloud) ;; *) WWW="www.$DOMINIO";; esac
+NOMBRE="${DOMINIO:-_} $WWW"
 cat > /etc/nginx/sites-available/ctp-lms <<NG
 server {
   listen 80;
@@ -60,6 +61,6 @@ ufw allow OpenSSH >/dev/null; ufw allow 'Nginx Full' >/dev/null; ufw --force ena
 echo "▶ 6/6 Certificado HTTPS..."
 if [ -n "$DOMINIO" ]; then
   apt-get install -y certbot python3-certbot-nginx
-  certbot --nginx -d "$DOMINIO" -d "www.$DOMINIO" --non-interactive --agree-tos --register-unsafely-without-email --redirect || echo "⚠ El certificado falló: revise que el dominio apunte a este VPS y corra: certbot --nginx -d $DOMINIO"
+  certbot --nginx -d "$DOMINIO" ${WWW:+-d "$WWW"} --non-interactive --agree-tos --register-unsafely-without-email --redirect || echo "⚠ El certificado falló: revise que el dominio apunte a este VPS y corra: certbot --nginx -d $DOMINIO"
 fi
 echo "✅ Listo. Falta llenar las claves: nano $DIR/.env   y luego: pm2 restart ctp-lms --update-env"
