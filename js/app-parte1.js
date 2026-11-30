@@ -94,7 +94,7 @@ function topbar() {
     <div>
       <span class="docente">${role === "docente" ? "Prof. " + nombre : nombre}</span>
       <nav style="display:inline">
-        ${esDocenteSinPreview ? `<a href="#/">Secciones</a><a href="#/materias">Materias</a><a href="#/programa">Programa</a><a href="#/evaluaciones">Rúbrica y Evaluaciones</a><a href="#/asistencia">Asistencia</a><a href="#/periodos">Períodos</a><a href="respaldo.html">💾 Respaldo</a><a href="practicas-convocatoria.html">🎯 Convocatoria 10-1</a>` : ""}
+        ${esDocenteSinPreview ? `<a href="#/">Secciones</a><a href="#/materias">Materias</a><a href="#/programa">Programa</a><a href="#/evaluaciones">Rúbrica y Evaluaciones</a><a href="#/asistencia">Asistencia</a><a href="#/periodos">Períodos</a><a href="respaldo.html">💾 Respaldo</a><a href="#" onclick="cambiarMiPin();return false">🔑 Mi PIN</a><a href="practicas-convocatoria.html">🎯 Convocatoria 10-1</a>` : ""}
         ${role === "estudiante" && ["4-0288-0526","4-0287-0846","4-0285-0003","4-0286-0372"].includes(session?.id) ? `<a href="practicas-convocatoria.html">🎯 Prácticas de convocatoria</a>` : ""}
         ${previewEstudianteId ? `<a href="#" id="salir-preview-topbar">&larr; Volver a modo profesor</a>` : ""}
         <a href="#" id="logout-link">Salir</a>
@@ -3014,3 +3014,36 @@ function ligarMenuEstudiante() {
     window.scrollTo({ top: Math.max(0, menu.getBoundingClientRect().top + window.scrollY - 12) });
   }
 }
+
+// Cambiar el PIN del docente: pide el PIN actual y el nuevo dos veces.
+window.cambiarMiPin = async function () {
+  let ses = null; try { ses = JSON.parse(sessionStorage.getItem("ctp_lms_session_v2") || "null"); } catch (e) {}
+  if (!ses || ses.role !== "docente") return;
+  const d = document.createElement("div");
+  d.style.cssText = "position:fixed;inset:0;background:#0008;z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
+  d.innerHTML = '<form style="background:#fff;color:#111;border-radius:16px;padding:20px;max-width:340px;width:100%;font:15px system-ui">' +
+    '<h3 style="margin:0 0 10px">🔑 Cambiar mi PIN</h3>' +
+    '<label>PIN actual<br><input type="password" inputmode="numeric" autocomplete="current-password" id="pa" style="width:100%;padding:8px;margin:4px 0 10px"></label>' +
+    '<label>PIN nuevo (mínimo 4 dígitos)<br><input type="password" inputmode="numeric" autocomplete="new-password" id="pn" style="width:100%;padding:8px;margin:4px 0 10px"></label>' +
+    '<label>Repita el PIN nuevo<br><input type="password" inputmode="numeric" autocomplete="new-password" id="pr" style="width:100%;padding:8px;margin:4px 0 10px"></label>' +
+    '<p id="pm" style="color:#b00;min-height:1.2em;margin:4px 0"></p>' +
+    '<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" id="pc">Cancelar</button><button type="submit" style="background:#1F3864;color:#fff;border:0;border-radius:8px;padding:8px 14px">Guardar</button></div></form>';
+  document.body.appendChild(d);
+  const $ = id => d.querySelector("#" + id), msg = t => { $("pm").textContent = t; };
+  $("pc").onclick = () => d.remove();
+  $("pa").focus();
+  d.querySelector("form").onsubmit = async e => {
+    e.preventDefault();
+    const pa = $("pa").value.trim(), pn = $("pn").value.trim(), pr = $("pr").value.trim();
+    if (!/^\d{4,}$/.test(pn)) return msg("El PIN nuevo debe tener al menos 4 números.");
+    if (pn !== pr) return msg("Los dos PIN nuevos no coinciden.");
+    if (pn === pa) return msg("El PIN nuevo es igual al actual.");
+    const { data: otro } = await sb.from("docentes").select("id").eq("pin", pn).maybeSingle();
+    if (otro) return msg("Ese PIN no se puede usar. Escoja otro.");
+    const { data, error } = await sb.from("docentes").update({ pin: pn }).eq("id", ses.id).eq("pin", pa).select("id");
+    if (error) return msg("No se pudo guardar: " + error.message);
+    if (!data || !data.length) return msg("El PIN actual no es correcto.");
+    d.innerHTML = '<div style="background:#fff;color:#111;border-radius:16px;padding:20px;max-width:340px;font:15px system-ui;text-align:center"><h3>✅ PIN cambiado</h3><p>La próxima vez entre con su PIN nuevo.</p><button id="ok" style="background:#1F3864;color:#fff;border:0;border-radius:8px;padding:8px 14px">Listo</button></div>';
+    d.querySelector("#ok").onclick = () => d.remove();
+  };
+};
