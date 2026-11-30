@@ -22,7 +22,7 @@ async function leer(t, filtro) {
 }
 async function escribir(t, filas) {
   for (let i = 0; i < filas.length; i += 200) {
-    const r = await fetch(`${N.url}/rest/v1/${t}`, { method: "POST", headers: { ...H(N.key), "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(filas.slice(i, i + 200)) });
+    const r = await fetch(`${N.url}/rest/v1/${t}`, { method: "POST", headers: { ...H(N.key), "Content-Type": "application/json", Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify(filas.slice(i, i + 200)) });
     if (!r.ok) throw new Error(`escribir ${t}: ${r.status} ${await r.text()}`);
   }
 }
