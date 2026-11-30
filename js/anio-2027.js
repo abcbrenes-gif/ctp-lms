@@ -133,10 +133,12 @@ function panelEstudiante2027HTML(seccion, usos, previa) {
   return `<div class="card" style="padding:1rem;margin-bottom:1rem;border-left:4px solid #1d63e8">
     ${previa ? `<p style="margin:0 0 .5rem;color:#8a6100;background:#fff6dc;border-radius:8px;padding:.4rem .6rem;font-size:.85rem">👀 Vista previa: así ve este apartado un estudiante de ${esc(seccion || "esa sección")}.</p>` : ""}
     <h2 style="margin:0 0 .2rem">🎒 Mi curso 2027</h2><p style="color:var(--text-muted);margin:0 0 .8rem">Sección ${esc(seccion)}${niv ? " · " + niv : ""}</p>
-    <h3 style="margin:.4rem 0">Primeros pasos</h3>${grid(
-      tarjeta("registro.html", "📋", "Registro de inicio", "Tus datos y los de tu familia (una sola vez, al empezar).", "#e3edff") +
-      tarjeta("asistencia-red.html", "✋", "Marcar asistencia", "Conéctate al Wi-Fi del aula y confirma con el PIN de tu correo MEP.", "#ffe7c9") +
-      tarjeta("entregas.html", "📤", "Mis entregas", "Tareas y proyectos: instrucciones, material, entrega por OneDrive y tu nota.", "#dcf7e5"))}
+    <h3 style="margin:.4rem 0 .6rem">Primeros pasos</h3>
+    <div class="est-cards" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">${[
+      ["registro.html", "#5b8def", "Registro de inicio", "Tus datos y los de tu familia (una sola vez, al empezar).", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/></svg>'],
+      ["asistencia-red.html", "#f5a04a", "Marcar asistencia", "Conéctate al Wi-Fi del aula y confirma con el PIN de tu correo MEP.", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9a14 14 0 0 1 19 0"/><path d="M5.5 12.5a9.5 9.5 0 0 1 13 0"/><path d="M8.8 15.8a5 5 0 0 1 6.4 0"/><circle cx="12" cy="19" r="1.2" fill="currentColor"/></svg>'],
+      ["entregas.html", "#3fbf7f", "Mis entregas", "Tareas y proyectos: instrucciones, material, entrega por OneDrive y tu nota.", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>']
+    ].map(([href, c, t, sub, svg]) => `<a class="est-card" href="${esc(href)}" style="--c:${c}"><span class="est-card-deco" aria-hidden="true"></span><span class="est-card-dot" aria-hidden="true"></span><span class="est-card-t">${esc(t)}</span><span class="est-card-s">${esc(sub)}</span><span class="est-card-ic">${svg}</span></a>`).join("")}</div>
   </div>`;
 }
 async function planDatos2027() {
