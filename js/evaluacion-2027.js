@@ -23,7 +23,7 @@ async function datosEval27(mid) {
     sb.from("trabajos_cotidianos").select("contenido_actividad").eq("contenido_actividad->>estrategia", "ajustes_nota").order("id").limit(1),
     sb.from("lecciones").select("id").eq("materia_id", mid),
     sb.from("periodos").select("*").order("orden").order("fecha_inicio"),
-    sb.from("programa").select("id,unidad,resultados_aprendizaje(id,resultado)").eq("materia_id", mid).order("id"),
+    sb.from("programa").select("id,unidad,resultados_aprendizaje(id,resultado,saberes)").eq("materia_id", mid).order("id"),
     sb.from("calendario_no_lectivo").select("*").order("inicio"),
     sb.from("entregas_tareas").select("id,titulo,fecha_limite,componente").eq("materia_id", mid)]);
   const ids = (em || []).map(x => x.estudiante_id), I = inds || [], iIds = I.map(i => i.id), lIds = (lecs || []).map(l => l.id);
@@ -226,7 +226,7 @@ async function planEvaluacion27(m, cont) {
     const calif = i => d.ests.filter(e => (d.nota[e.id] || {})[i.id] != null).length;
     cont.innerHTML = `<div class="ev27-barra"><div class="mt27-vista">${pers.map(p => `<button type="button" data-per="${p.id}" class="${p.id === P.id ? "on" : ""}">${esc27(String(p.nombre).replace(/\s+/g, " "))}</button>`).join("")}</div>
         <span class="p27-mut">${P.fecha_inicio ? `${P.fecha_inicio} a ${P.fecha_fin}` : ""}</span>
-        <button class="btn" id="ev-nueva">➕ Nueva evaluación</button><button class="btn secondary" id="ev-nolec">📅 Fechas sin tareas</button></div>
+        <button class="btn ev27-ia" id="ev-ia-plan">✨ Formular con IA</button><button class="btn secondary" id="ev-nueva">➕ Nueva evaluación</button><button class="btn secondary" id="ev-nolec">📅 Fechas sin tareas</button></div>
       ${A.length ? `<details class="ev27-alertas" ${A.some(a => a[0] === "mal") ? "open" : ""}><summary>🛡️ Revisión de normativa MEP · ${A.length} aviso${A.length === 1 ? "" : "s"}</summary>${A.map(a => `<div class="ev27-al ev27-${a[0]}">${a[0] === "mal" ? "⛔" : a[0] === "info" ? "ℹ️" : "⚠️"} ${esc27(a[1])}${a[2] ? ` <a href="${a[2]}">Arreglar</a>` : ""}${a[3] ? ` <button type="button" class="ev27-lnk" data-edit="${a[3]}">Editar</button>` : ""}</div>`).join("")}</details>` : `<div class="ev27-al ev27-ok">✅ La evaluación de esta materia cumple las revisiones de normativa.</div>`}
       <div class="ev27-comps">${d.cats.map(c => { const ic = (COMP27.find(x => x[0] === c.nombre) || [])[1] || "•", L = d.I.filter(i => i.categoria === c.nombre && enP(i));
         const extra = c.nombre === "Pruebas" ? `Suma de pruebas: ${L.reduce((a, i) => a + Number(i.peso_prueba || 0), 0)} % de ${c.porcentaje} %` : c.nombre === "Asistencia" ? "Se calcula sola con la asistencia por lección (REA)." : `${L.length} indicador${L.length === 1 ? "" : "es"}`;
@@ -241,6 +241,7 @@ async function planEvaluacion27(m, cont) {
     cont.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => crearEvaluacion27(m, { datos: d, indicador: d.I.find(i => i.id === Number(b.dataset.edit)) }, recargar));
     cont.querySelectorAll("[data-cal]").forEach(b => b.onclick = () => calificarIndicador27(m, Number(b.dataset.cal), recargar));
     cont.querySelector("#ev-nolec").onclick = () => fechasNoLectivas27(d, recargar);
+    cont.querySelector("#ev-ia-plan").onclick = () => formularPlanIA27(m, d, P, recargar);
   };
   pintar();
 }
@@ -315,4 +316,88 @@ function pestanasEval27(m, nav, ultimoPanel) {
 function cargarTabEval27(k, m) {
   if (k === "plan-ev") planEvaluacion27(m, document.getElementById("md-plan"));
   if (k === "calif") libroCalificaciones27(m, document.getElementById("md-calif"));
+}
+
+// ═════════════ ✨ Formular el plan de evaluación con IA ═════════════
+// La IA propone indicadores (con sus 3 descriptores), tareas, proyecto y pruebas del período.
+// Nada se guarda hasta que el docente revisa, corrige y toca «Guardar». Solo crea evaluaciones nuevas.
+async function formularPlanIA27(m, d, P, alGuardar) {
+  const conInd = new Set(d.I.filter(i => i.categoria !== "Pruebas").map(i => i.resultado_id));
+  const pct = n => Number((d.cats.find(c => c.nombre === n) || {}).porcentaje || 0);
+  const enP = i => P.id == null || periodoDe27(d, i.fecha_evaluacion) === P.id;
+  const pesoYa = d.I.filter(i => i.categoria === "Pruebas" && enP(i)).reduce((a, i) => a + Number(i.peso_prueba || 0), 0);
+  const limpio = h => String(h || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  const md = modal27(`✨ Formular la evaluación con IA · ${esc27(String(P.nombre || "").replace(/\s+/g, " "))}`, `
+    <p class="p27-mut">La IA propone el plan de evaluación del período según el programa de estudio y el Decreto 45509-MEP. Usted revisa cada propuesta, la corrige y escoge cuáles guardar.</p>
+    <h4 style="margin:.6rem 0 .3rem">Resultados de aprendizaje que se evalúan en este período</h4>
+    <div class="ev27-ras">${d.RA.length ? d.RA.map(r => `<label class="ev27-rach"><input type="checkbox" value="${r.id}" ${conInd.has(r.id) ? "" : "checked"}><span><b>U${esc27(r.unidad || "")}</b> ${esc27(limpio(r.resultado).slice(0, 150))}${conInd.has(r.id) ? ` <small class="p27-mut">(ya tiene indicadores)</small>` : ""}</span></label>`).join("") : `<p class="p27-mal">Esta materia no tiene programa cargado. Cárguelo en Programa primero.</p>`}</div>
+    <div class="f27" style="margin-top:.6rem">
+      <label>Indicadores de trabajo cotidiano por RA<select name="tcPorRA"><option>1</option><option selected>2</option><option>3</option></select></label>
+      <label>Tareas en el período<select name="tareas">${[0, 1, 2, 3, 4].map(n => `<option ${n === (pct("Tareas") ? 2 : 0) ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      <label>Pruebas en el período<select name="pruebas">${[0, 1, 2, 3].map(n => `<option ${n === (pesoYa >= pct("Pruebas") ? 0 : 2) ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      <label><span><input type="checkbox" name="proyecto" ${pct("Proyectos") && !d.I.some(i => i.categoria === "Proyectos" && enP(i)) ? "checked" : ""}> Incluir proyecto del período</span></label>
+      <label class="f27-ancho">Indicaciones para la IA (opcional)<textarea name="indicaciones" rows="2" placeholder="ej. usar empresas de Mercedes Norte, una tarea con hoja electrónica, el proyecto es la contabilidad de una soda"></textarea></label></div>
+    ${pesoYa ? `<p class="p27-mut">Ya hay pruebas por ${pesoYa} % en este período; la IA propondrá el resto (${Math.max(0, pct("Pruebas") - pesoYa)} %).</p>` : ""}
+    <p><button class="btn ev27-ia" id="pi-ok">✨ Formular</button> <span class="p27-mut" id="pi-st"></span></p><div id="pi-res"></div>`, 900);
+  const $ = q => md.el.querySelector(q);
+  $("#pi-ok").onclick = async () => {
+    const ras = [...md.el.querySelectorAll(".ev27-rach input:checked")].map(c => d.RA.find(r => String(r.id) === c.value)).filter(Boolean);
+    if (!ras.length) return toast27("Marque al menos un resultado de aprendizaje.", 1);
+    if (ras.length > 10) return toast27("Escoja hasta 10 resultados por vez.", 1);
+    const o = leerForm27(md.el), b = $("#pi-ok"); b.disabled = true; $("#pi-st").textContent = "✨ Formulando el plan… (puede tardar uno o dos minutos)"; $("#pi-res").innerHTML = "";
+    try {
+      const r = await api27("profe-ia", { accion: "plan_evaluacion", materia: m.nombre, seccion: m.seccion, periodo: P.nombre, inicio: P.fecha_inicio || "", fin: P.fecha_fin || "",
+        componentes: d.cats, porcentajePruebas: Math.max(0, pct("Pruebas") - pesoYa), noLectivo: d.nolec,
+        ras: ras.map(x => ({ id: x.id, unidad: x.unidad, resultado: limpio(x.resultado), saberes: limpio((d.RA.find(y => y.id === x.id) || {}).saberes) })),
+        existentes: d.I.map(i => i.descripcion), opciones: { tcPorRA: o.tcPorRA, tareas: o.tareas, pruebas: o.pruebas, proyecto: o.proyecto, indicaciones: o.indicaciones } });
+      $("#pi-st").textContent = ""; revisarPlanIA27(m, d, P, r.items, $("#pi-res"), () => { md.cerrar(); alGuardar && alGuardar(); });
+    } catch (e) { $("#pi-st").textContent = "❌ " + e.message; }
+    b.disabled = false;
+  };
+}
+function revisarPlanIA27(m, d, P, items, cont, alGuardar) {
+  const pct = n => Number((d.cats.find(c => c.nombre === n) || {}).porcentaje || 0);
+  const enP = f => P.id == null || periodoDe27(d, f) === P.id;
+  const noLec = f => d.nolec.find(n => f && f >= n.inicio && f <= n.fin);
+  const raTxt = id => { const r = d.RA.find(x => x.id === id); return r ? `U${r.unidad || ""} · ${String(r.resultado).replace(/<[^>]+>/g, " ").slice(0, 90)}` : "Sin RA"; };
+  items.forEach((x, k) => { x.k = k; x.sel = true; });
+  const pintar = () => {
+    const sel = items.filter(x => x.sel), pesoYa = d.I.filter(i => i.categoria === "Pruebas" && enP(i.fecha_evaluacion)).reduce((a, i) => a + Number(i.peso_prueba || 0), 0);
+    const pesoNuevo = sel.filter(x => x.categoria === "Pruebas").reduce((a, x) => a + Number(x.peso || 0), 0);
+    const avisos = x => [!x.fecha ? "sin fecha" : !enP(x.fecha) ? "fecha fuera del período" : "", (x.categoria === "Tareas" || x.categoria === "Pruebas") && noLec(x.fecha) ? `cae en ${noLec(x.fecha).descripcion || noLec(x.fecha).tipo}` : "",
+      x.categoria !== "Pruebas" && !x.resultado_id ? "sin RA" : "", x.categoria !== "Pruebas" && !(x.inicial && x.intermedio && x.avanzado) ? "faltan descriptores" : ""].filter(Boolean);
+    cont.innerHTML = `<h4 style="margin:1rem 0 .4rem">Propuesta de la IA · ${sel.length} de ${items.length} marcadas</h4>
+      ${pct("Pruebas") ? `<div class="ev27-al ${Math.abs(pesoYa + pesoNuevo - pct("Pruebas")) < 0.01 ? "ev27-ok" : "ev27-aviso"}">Pruebas del período: ${pesoYa ? pesoYa + " % ya creadas + " : ""}${pesoNuevo} % propuestas = ${pesoYa + pesoNuevo} % de ${pct("Pruebas")} %.</div>` : ""}
+      ${COMP27.filter(c => c[0] !== "Asistencia").map(([c, ic]) => { const L = items.filter(x => x.categoria === c); if (!L.length) return "";
+        return `<div class="ev27-pgr"><b>${ic} ${c}</b>${L.map(x => { const av = avisos(x); return `<div class="ev27-prop ${x.sel ? "" : "off"}">
+          <label class="ev27-psel"><input type="checkbox" data-sel="${x.k}" ${x.sel ? "checked" : ""}></label><div class="ev27-pc">
+          ${c === "Pruebas" ? `<input class="ev27-pin" data-f="descripcion" data-k="${x.k}" value="${esc27(x.descripcion)}"><div class="ev27-pfila"><label>Fecha <input type="date" data-f="fecha" data-k="${x.k}" value="${esc27(x.fecha || "")}"></label><label>Puntos <input type="number" min="1" data-f="puntos" data-k="${x.k}" value="${x.puntos}"></label><label>Valor % <input type="number" min="1" step="0.5" data-f="peso" data-k="${x.k}" value="${x.peso}"></label></div>`
+            : `<small class="p27-mut">${esc27(raTxt(x.resultado_id))} · ${INSTR27[x.instrumento] || ""}</small><textarea class="ev27-pin" rows="2" data-f="descripcion" data-k="${x.k}">${esc27(x.descripcion)}</textarea>
+              <div class="ev27-pfila"><label>Fecha <input type="date" data-f="fecha" data-k="${x.k}" value="${esc27(x.fecha || "")}"></label></div>
+              <details><summary>Niveles: Inicial · Intermedio · Avanzado</summary>${[["inicial", "1 · Inicial"], ["intermedio", "2 · Intermedio"], ["avanzado", "3 · Avanzado"]].map(([f, t]) => `<label class="ev27-pniv">${t}<textarea rows="2" data-f="${f}" data-k="${x.k}">${esc27(x[f] || "")}</textarea></label>`).join("")}</details>`}
+          ${av.length ? `<div class="ev27-pav">⚠️ ${esc27(av.join(" · "))}</div>` : ""}</div></div>`; }).join("")}</div>`; }).join("")}
+      <div class="ev27-pie"><button class="btn" id="pi-guardar" ${sel.length ? "" : "disabled"}>💾 Guardar ${sel.length} evaluación${sel.length === 1 ? "" : "es"}</button><span class="p27-mut">Se crean como evaluaciones nuevas; no cambia nada de lo que ya existe.</span></div>`;
+    cont.querySelectorAll("[data-sel]").forEach(c => c.onchange = () => { items[c.dataset.sel].sel = c.checked; pintar(); });
+    cont.querySelectorAll("[data-f]").forEach(c => c.onchange = () => { const x = items[c.dataset.k], f = c.dataset.f; x[f] = (f === "puntos" || f === "peso") ? Number(c.value) : c.value; if (f === "peso" || f === "fecha") pintar(); });
+    cont.querySelector("#pi-guardar").onclick = async ev => {
+      const S = items.filter(x => x.sel), malos = S.filter(x => x.categoria !== "Pruebas" && (!x.resultado_id || !(x.inicial && x.intermedio && x.avanzado) || !x.descripcion.trim()));
+      if (malos.length) return toast27(`Hay ${malos.length} indicador(es) sin RA o sin sus tres descriptores. Complételos o desmárquelos.`, 1);
+      if (S.some(x => x.categoria === "Pruebas" && !(x.puntos > 0 && x.peso > 0))) return toast27("Cada prueba necesita puntos y valor %.", 1);
+      ev.target.disabled = true; ev.target.textContent = "Guardando…";
+      const letras = new Set(d.I.filter(i => i.categoria !== "Pruebas").map(i => i.letra)); let orden = d.I.reduce((a, i) => Math.max(a, Number(i.orden) || 0), 0);
+      const sigLetra = () => { let k = 0; while (letras.has(String.fromCharCode(65 + (k % 26)) + (k >= 26 ? Math.floor(k / 26) : ""))) k++; const l = String.fromCharCode(65 + (k % 26)) + (k >= 26 ? Math.floor(k / 26) : ""); letras.add(l); return l; };
+      let ok = 0;
+      for (const x of S) {
+        const fila = x.categoria === "Pruebas"
+          ? { materia_id: m.id, categoria: "Pruebas", descripcion: x.descripcion.trim(), puntaje_maximo: Math.round(x.puntos), peso_prueba: x.peso, fecha_evaluacion: x.fecha || null, orden: ++orden }
+          : { materia_id: m.id, categoria: x.categoria, descripcion: x.descripcion.trim(), puntaje_maximo: 3, resultado_id: x.resultado_id, instrumento: x.instrumento, fecha_evaluacion: x.fecha || null, letra: sigLetra(), orden: ++orden };
+        const { data, error } = await sb.from("indicadores").insert(fila).select("id").maybeSingle();
+        if (error || !data) { toast27("No se pudo guardar «" + x.descripcion.slice(0, 40) + "»: " + (error ? error.message : ""), 1); continue; }
+        if (x.categoria !== "Pruebas") await sb.from("criterios_indicador").insert(NIVELES27.map(([n, t]) => ({ indicador_id: data.id, puntaje: n, nivel: t, descripcion: x[["", "inicial", "intermedio", "avanzado"][n]].trim(), orden: n })));
+        ok++;
+      }
+      toast27(`${ok} evaluación(es) guardada(s) en el plan.`); alGuardar && alGuardar();
+    };
+  };
+  pintar();
 }
