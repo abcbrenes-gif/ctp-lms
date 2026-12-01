@@ -265,3 +265,7 @@ body.tm27-abierto { overflow: hidden; } body.tm27-abierto #fab27 { display: none
 button.ru27-it:hover { border-color: var(--mc); } .ru27-mio { cursor: default; border-style: dashed; } .ru27-txt { white-space: pre-wrap; }
 .ru27-acc { display: flex; gap: 8px; align-items: center; } .ru27-acc button { border: 0; background: none; color: var(--b-mut); cursor: pointer; font-size: 14px; }
 .ru27-add { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; } .ru27-vac { margin: 2px 0; }
+.tm27-fbody { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.ru27-wrap { width: 100%; max-width: 1040px; margin: 0 auto; padding: 18px 18px 40px; }
+.ru27-sub { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--b-line); background: var(--b-card); }
+.tm27-fbody .tm27-frame { flex: 1; height: auto; border: 0; border-radius: 0; }
