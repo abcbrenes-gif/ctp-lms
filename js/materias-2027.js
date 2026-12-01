@@ -412,7 +412,7 @@ function notaFase27(r, fase, pre, guardar) {
 }
 
 // ═════════════ 📖 Introducción del tema (pedido del docente, 30-11-2026) ═════════════
-// 1) Resultado de aprendizaje tal como viene en el programa de estudio (saberes, estrategias, evidencias).
+// (El recuadro del RA se quitó a pedido del docente; los saberes del programa siguen armando las presentaciones.)
 // 2) Introducción del tema (editable, con IA).  3) Presentación por cada tema estratégico (saber esencial).
 // 4) Libros y documentos (PDF, Word).  5) Videos (YouTube/enlace o archivo).  Todo queda en «materiales».
 const MAX_MB27 = 50;
@@ -456,13 +456,6 @@ async function introTema27({ m, x, cuerpo, volver }) {
     const porSaber = k => pres.filter(y => y.saber === k), presSueltas = pres.filter(y => !y.saber || !items.some(z => claveSaber27(z.t) === y.saber));
     cuerpo.innerHTML = `<div class="ru27-sub"><button type="button" class="btn small secondary" id="in-atras">← Volver a la ruta del tema</button><b>📖 Introducción · ${esc27(x.titulo || "")}</b></div>
     <div class="ru27-wrap in27">
-      <section class="in27-ra"><div class="in27-eti">🎯 Resultado de aprendizaje · Programa de estudio${prog ? ` · ${esc27(prog.subarea || "")} ${prog.unidad ? "· Unidad " + esc27(prog.unidad) : ""}${prog.tiempo_estimado ? " · " + esc27(prog.tiempo_estimado) : ""}` : ""}</div>
-        <h2>${esc27(limpio27(ra ? ra.resultado : x.ra))}</h2>
-        <div class="in27-grid">
-          ${ra && ra.saberes ? `<div class="in27-caja"><h4>📚 Saberes esenciales</h4><div class="in27-html">${String(ra.saberes).replace(/<script[\s\S]*?<\/script>/gi, "")}</div></div>` : ""}
-          ${ra && limpio27(ra.estrategias) ? `<div class="in27-caja"><h4>🧭 Estrategias de mediación</h4><div class="in27-html">${String(ra.estrategias).replace(/<script[\s\S]*?<\/script>/gi, "")}</div></div>` : ""}
-          ${ra && limpio27(ra.evidencias) ? `<div class="in27-caja"><h4>🧾 Evidencias</h4><div class="in27-html">${String(ra.evidencias).replace(/<script[\s\S]*?<\/script>/gi, "")}</div></div>` : ""}
-          ${!ra ? `<p class="p27-mut">Este tema no está ligado a un resultado del programa.</p>` : ""}</div></section>
       <section class="in27-sec"><div class="in27-scab"><h3>📖 Introducción al tema</h3><span><button type="button" class="btn small secondary" id="in-ia">✨ Redactar con IA</button><button type="button" class="btn small" id="in-guardar">💾 Guardar</button></span></div>
         <div class="in27-intro roa-editable roa-html" contenteditable="true" id="in-texto">${pub && pub.contenido ? pub.contenido : ""}</div><small class="p27-mut" id="in-msg">Escriba aquí la introducción que verán los estudiantes.</small></section>
       <section class="in27-sec"><div class="in27-scab"><h3>🎞️ Presentaciones por tema estratégico</h3><small class="p27-mut">Una o más por cada saber esencial del programa</small></div>
