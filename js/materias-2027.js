@@ -166,7 +166,7 @@ async function mejorarMateriaDetalle27(materiaId) {
     wrap.querySelectorAll("[data-materia-panel]").forEach(p => p.style.display = p.dataset.materiaPanel === k ? "" : "none");
     try { sessionStorage.setItem("mat27_ult_" + m.id, k); } catch (e) {}
     if (k === "estudiantes" || k === "asistencia") cargarEstAsis27(m, color);
-    if ((k === "plan-ev" || k === "calif") && typeof cargarTabEval27 === "function") cargarTabEval27(k, m);
+    if ((k === "plan-ev" || k === "calif" || k === "evid") && typeof cargarTabEval27 === "function") cargarTabEval27(k, m);
     const lay = wrap.querySelector(".md27"); if (lay) lay.classList.toggle("md27-ancho", k !== "temas");
   };
   nav.querySelectorAll("[data-materia-tab]").forEach(b => b.addEventListener("click", () => abrir(b.dataset.materiaTab)));

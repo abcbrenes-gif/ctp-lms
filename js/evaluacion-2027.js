@@ -27,16 +27,17 @@ async function datosEval27(mid) {
     sb.from("calendario_no_lectivo").select("*").order("inicio"),
     sb.from("entregas_tareas").select("id,titulo,fecha_limite,componente").eq("materia_id", mid)]);
   const ids = (em || []).map(x => x.estudiante_id), I = inds || [], iIds = I.map(i => i.id), lIds = (lecs || []).map(l => l.id);
-  const [{ data: ests }, crit, cal, asis, port] = await Promise.all([
+  const [{ data: ests }, crit, cal, asis, port, fuentes] = await Promise.all([
     ids.length ? sb.from("estudiantes").select("id,nombre,apellido1,apellido2,seccion").in("id", ids).order("apellido1").order("apellido2").order("nombre") : { data: [] },
     iIds.length ? todas27(() => sb.from("criterios_indicador").select("indicador_id,puntaje,nivel,descripcion").in("indicador_id", iIds).order("id")) : [],
     iIds.length ? todas27(() => sb.from("calificaciones_indicador").select("indicador_id,estudiante_id,puntaje_obtenido").in("indicador_id", iIds).order("id")) : [],
     lIds.length ? todas27(() => sb.from("asistencia_lecciones").select("leccion_id,estudiante_id,fecha,estado").in("leccion_id", lIds).order("id")) : [],
-    ids.length ? todas27(() => sb.from("portafolio_evidencias").select("estudiante_id,fecha,materia_id").in("estudiante_id", ids).order("id")) : []]);
+    ids.length ? todas27(() => sb.from("portafolio_evidencias").select("estudiante_id,fecha,materia_id").in("estudiante_id", ids).order("id")) : [],
+    iIds.length ? todas27(() => sb.from("indicador_fuentes").select("indicador_id,titulo").in("indicador_id", iIds).order("id")) : []]);
   const nota = {}; cal.forEach(c => { (nota[c.estudiante_id] = nota[c.estudiante_id] || {})[c.indicador_id] = Number(c.puntaje_obtenido); });
   const critDe = {}; crit.forEach(c => (critDe[c.indicador_id] = critDe[c.indicador_id] || []).push(c));
   const RA = (prog || []).flatMap(p => (p.resultados_aprendizaje || []).map((r, k) => ({ ...r, unidad: p.unidad })));
-  return { mid, ests: ests || [], I, cats: cats || [], J: (((aj || [])[0] || {}).contenido_actividad || {}).justificados || {}, nota, critDe, asis, pers: pers || [], RA, nolec: nolec || [], port, tareasEnt: tareasEnt || [] };
+  return { mid, ests: ests || [], I, cats: cats || [], J: (((aj || [])[0] || {}).contenido_actividad || {}).justificados || {}, nota, critDe, asis, pers: pers || [], RA, nolec: nolec || [], port, fuentes, tareasEnt: tareasEnt || [] };
 }
 // ¿En qué período cae una fecha? (null = sin fecha o fuera de todos)
 function periodoDe27(d, fecha) {
@@ -144,8 +145,8 @@ async function crearEvaluacion27(m, pre, alGuardar) {
 
 // ═════════════ ✏️ Calificar (una evaluación o un componente entero) ═════════════
 // Los cambios quedan pendientes hasta «Guardar»; si alguno cambia o borra una nota existente, se pide confirmación.
-function tablaCalificar27(d, L, cont, alGuardar) {
-  const pend = {}; // "ind|est" -> valor ("" = borrar)
+function tablaCalificar27(d, L, cont, alGuardar, inicial) {
+  const pend = { ...(inicial || {}) }; // "ind|est" -> valor ("" = borrar); «inicial» = propuestas de simuladores
   const val = (i, e) => { const k = i.id + "|" + e; return k in pend ? pend[k] : (d.nota[e] || {})[i.id]; };
   const pintar = () => {
     const n = Object.keys(pend).length;
@@ -231,8 +232,9 @@ async function planEvaluacion27(m, cont) {
       <div class="ev27-comps">${d.cats.map(c => { const ic = (COMP27.find(x => x[0] === c.nombre) || [])[1] || "•", L = d.I.filter(i => i.categoria === c.nombre && enP(i));
         const extra = c.nombre === "Pruebas" ? `Suma de pruebas: ${L.reduce((a, i) => a + Number(i.peso_prueba || 0), 0)} % de ${c.porcentaje} %` : c.nombre === "Asistencia" ? "Se calcula sola con la asistencia por lección (REA)." : `${L.length} indicador${L.length === 1 ? "" : "es"}`;
         return `<div class="ev27-comp"><div class="ev27-ccab"><span>${ic} <b>${esc27(c.nombre)}</b></span><span class="ev27-pct">${c.porcentaje} %</span></div><small class="p27-mut">${extra}</small>
-          ${c.nombre === "Asistencia" ? "" : `<div class="ev27-items">${L.map(i => `<div class="ev27-it"><span class="ev27-letra">${i.categoria === "Pruebas" ? "🧪" : esc27(i.letra || "•")}</span><span class="ev27-itx"><b>${esc27(i.descripcion)}</b><small>${i.fecha_evaluacion ? "📅 " + i.fecha_evaluacion : "sin fecha"}${i.categoria === "Pruebas" ? ` · ${i.puntaje_maximo} pts · ${i.peso_prueba ?? "?"} %` : ` · ${INSTR27[i.instrumento] || "Instrumento"} · ${(d.critDe[i.id] || []).length}/3 niveles`} · ${calif(i)}/${d.ests.length} calificados</small></span>
-            <span class="ev27-acc"><button type="button" class="btn small" data-cal="${i.id}">✏️ Calificar</button><button type="button" class="btn small secondary" data-edit="${i.id}">Editar</button></span></div>`).join("") || `<p class="p27-mut">Nada planeado en este período.</p>`}
+          ${c.nombre === "Asistencia" ? "" : `<div class="ev27-items">${L.map(i => `<div class="ev27-it"><span class="ev27-letra">${i.categoria === "Pruebas" ? "🧪" : esc27(i.letra || "•")}</span><span class="ev27-itx"><b>${esc27(i.descripcion)}</b><small>${i.fecha_evaluacion ? "📅 " + i.fecha_evaluacion : "sin fecha"}${i.categoria === "Pruebas" ? ` · ${i.puntaje_maximo} pts · ${i.peso_prueba ?? "?"} %` : ` · ${INSTR27[i.instrumento] || "Instrumento"} · ${(d.critDe[i.id] || []).length}/3 niveles`} · ${calif(i)}/${d.ests.length} calificados</small>${i.categoria !== "Pruebas" && d.fuentes.some(f => f.indicador_id === i.id) ? `<small class="ev27-fte">🔗 ${esc27(d.fuentes.filter(f => f.indicador_id === i.id).map(f => f.titulo).join(", "))}</small>` : ""}</span>
+            <span class="ev27-acc">${i.categoria !== "Pruebas" && d.fuentes.some(f => f.indicador_id === i.id) ? `<button type="button" class="btn small ev27-ia" data-calsim="${i.id}" title="Proponer niveles desde los simuladores">⚡ Calificar</button>` : `<button type="button" class="btn small" data-cal="${i.id}">✏️ Calificar</button>`}
+              ${i.categoria !== "Pruebas" ? `<button type="button" class="btn small secondary" data-fte="${i.id}" title="Ligar juegos o simuladores">🔗 Simuladores</button>` : ""}<button type="button" class="btn small secondary" data-edit="${i.id}">Editar</button></span></div>`).join("") || `<p class="p27-mut">Nada planeado en este período.</p>`}
             <button type="button" class="btn small secondary" data-nueva="${esc27(c.nombre)}">＋ ${c.nombre === "Pruebas" ? "Prueba" : "Indicador"}</button></div>`}</div>`; }).join("")}</div>`;
     cont.querySelectorAll("[data-per]").forEach(b => b.onclick = () => { per = b.dataset.per === "null" ? null : Number(b.dataset.per); try { sessionStorage.setItem("ev27_per_" + m.id, per); } catch (e) {} pintar(); });
     const recargar = () => planEvaluacion27(m, cont);
@@ -240,6 +242,8 @@ async function planEvaluacion27(m, cont) {
     cont.querySelectorAll("[data-nueva]").forEach(b => b.onclick = () => crearEvaluacion27(m, { datos: d, categoria: b.dataset.nueva }, recargar));
     cont.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => crearEvaluacion27(m, { datos: d, indicador: d.I.find(i => i.id === Number(b.dataset.edit)) }, recargar));
     cont.querySelectorAll("[data-cal]").forEach(b => b.onclick = () => calificarIndicador27(m, Number(b.dataset.cal), recargar));
+    cont.querySelectorAll("[data-calsim]").forEach(b => b.onclick = () => calificarConSimuladores27(m, Number(b.dataset.calsim), recargar));
+    cont.querySelectorAll("[data-fte]").forEach(b => b.onclick = () => ligarFuentes27(m, d.I.find(i => i.id === Number(b.dataset.fte)), recargar));
     cont.querySelector("#ev-nolec").onclick = () => fechasNoLectivas27(d, recargar);
     cont.querySelector("#ev-ia-plan").onclick = () => formularPlanIA27(m, d, P, recargar);
   };
@@ -309,13 +313,14 @@ async function libroCalificaciones27(m, cont) {
 // Pestañas nuevas: 📑 Plan de evaluación y 📊 Calificaciones (se agregan en mejorarMateriaDetalle27).
 function pestanasEval27(m, nav, ultimoPanel) {
   const ind = nav.querySelector('[data-materia-tab="indicadores"]');
-  const html = `<button class="cat-navlink" data-materia-tab="plan-ev" type="button">📑 Plan de evaluación</button><button class="cat-navlink" data-materia-tab="calif" type="button">📊 Calificaciones</button>`;
+  const html = `<button class="cat-navlink" data-materia-tab="plan-ev" type="button">📑 Plan de evaluación</button><button class="cat-navlink" data-materia-tab="calif" type="button">📊 Calificaciones</button><button class="cat-navlink" data-materia-tab="evid" type="button">🗂️ Evidencias</button>`;
   if (ind) ind.insertAdjacentHTML("afterend", html); else nav.insertAdjacentHTML("beforeend", html);
-  ultimoPanel.insertAdjacentHTML("afterend", `<div data-materia-panel="plan-ev" style="display:none"><div id="md-plan"></div></div><div data-materia-panel="calif" style="display:none"><div id="md-calif"></div></div>`);
+  ultimoPanel.insertAdjacentHTML("afterend", `<div data-materia-panel="plan-ev" style="display:none"><div id="md-plan"></div></div><div data-materia-panel="calif" style="display:none"><div id="md-calif"></div></div><div data-materia-panel="evid" style="display:none"><div id="md-evid"></div></div>`);
 }
 function cargarTabEval27(k, m) {
   if (k === "plan-ev") planEvaluacion27(m, document.getElementById("md-plan"));
   if (k === "calif") libroCalificaciones27(m, document.getElementById("md-calif"));
+  if (k === "evid" && typeof bandejaEvidencias27 === "function") bandejaEvidencias27(m, document.getElementById("md-evid"));
 }
 
 // ═════════════ ✨ Formular el plan de evaluación con IA ═════════════
