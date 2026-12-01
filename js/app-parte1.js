@@ -73,7 +73,9 @@ async function render() {
   if (hash === "#/boleta-notas") return renderBoletaNotas();
   if (hash === "#/puntos-extra") return renderPuntosExtra();
   if (hash === "#/justificaciones") return renderJustificaciones();
-  if (hash === "#/2027") return renderAnio2027();
+  if (hash === "#/2027" || hash === "#/pendientes") return renderAnio2027("pendientes");
+  if (hash === "#/secciones-2027") return renderAnio2027("secciones");
+  if (hash === "#/herramientas-2027") return renderAnio2027("herramientas");
   if (hash === "#/2027/familias") return renderRegistroFamilias();
   if (hash === "#/bitacora") return renderBitacora();
   if (hash === "#/ver-como") return renderVerComo();
@@ -112,13 +114,13 @@ function topbar() {
 function menuLateralDocente(nombre) {
   const h = location.hash || "#/", pg = location.pathname.split("/").pop();
   const G = [
-    ["🏠 Principal", [["#/", "🏠", "Inicio"], ["#/materias", "📚", "Materias"], ["#/programa", "🗂️", "Programa"], ["planeamiento.html", "📘", "Planeamiento"]]],
+    ["🏠 Principal", [["#/", "🏠", "Inicio"], ["#/materias", "📚", "Materias"], ["#/programa", "🗂️", "Programa"], ["planeamiento.html", "📘", "Planeamiento"], ["#/secciones-2027", "🏫", "Secciones 2027"], ["#/pendientes", "📝", "Pendientes e ideas"]]],
     ["✨ Inteligencia y seguimiento", [["#/asistente", "✨", "Asistente IA"], ["#/alertas", "⚠️", "Alerta temprana"], ["#/banco", "🗃️", "Banco de ítems"], ["#/calificar-ia", "🤖", "Calificación asistida"], ["#/portafolio", "📂", "Portafolio"], ["#/insignias", "🏅", "Insignias"]]],
-    ["📊 Evaluación", [["#/evaluaciones", "📊", "Rúbrica y evaluaciones"], ["examen.html", "📝", "Exámenes"], ["#/evaluacion", "📑", "Evaluación por sección"], ["#/notas-periodo", "📄", "Notas por período"], ["#/boleta-notas", "🎓", "Boleta de notas"], ["#/puntos-extra", "➕", "Puntos extra"], ["#/periodos", "🗓️", "Períodos"]]],
-    ["✋ Asistencia", [["#/asistencia", "✋", "Asistencia"], ["#/justificaciones", "🧾", "Justificaciones"]]],
+    ["📊 Evaluación", [["#/evaluaciones", "📊", "Rúbrica y evaluaciones"], ["examen.html", "📝", "Exámenes"], ["#/evaluacion", "📑", "Evaluación por sección"], ["#/notas-periodo", "📄", "Notas por período"], ["#/boleta-notas", "🎓", "Boleta de notas"], ["#/puntos-extra", "➕", "Puntos extra"], ["#/periodos", "🗓️", "Períodos"], ["entregas-docente.html", "📤", "Entregas de tareas y proyectos"]]],
+    ["✋ Asistencia", [["#/asistencia", "✋", "Asistencia"], ["#/justificaciones", "🧾", "Justificaciones"], ["asistencia-red-docente.html", "📶", "Asistencia por Wi-Fi"]]],
     ["🧪 Clase", [["#/estrategias", "🧪", "Estrategias de evaluación"], ["#/mediacion", "🎓", "Estrategias de mediación"], ["tiradera.html", "⚡", "La Tiradera"], ["practicas-convocatoria.html", "🎯", "Convocatoria 10-1"]]],
-    ["🎮 Juegos y simuladores", [[AULA_CONTABLE_URL, "🧮", "Aula de Conta"], ["liquidaciones.html", "📑", "Liquidaciones laborales"], ["laboral.html", "⚖️", "Ruta Laboral CR"], ["seguros.html", "🛡️", "Misión Seguros"], ["taller-contable.html", "🧮", "Taller del Ciclo Contable"], ["contabilidad-basica.html", "🧭", "Ruta Contable Básica"], ["iva-150.html", "🧾", "Declaración del IVA"], ["planilla-opoly.html", "🎲", "Planilla Opoly"], [SIMULADOR_B2B_URL, "🏆", "ContaRed"], ["tiradera.html?historial=1", "📚", "Resultados de La Tiradera"]]],
-    ["👪 Familias", [["padres-docente.html#vista", "👪", "Lo que ven los padres"], ["padres-docente.html#avisos", "💬", "Avisos"], ["padres-docente.html#fechas", "📅", "Fechas"], ["#/bitacora", "🕓", "Ingresos"], ["#/ver-como", "🎒", "Ver como alumno"], ["#/avisos-celular", "📱", "Avisos al celular"]]]
+    ["🎮 Juegos y simuladores", [[AULA_CONTABLE_URL, "🧮", "Aula de Conta"], ["liquidaciones.html", "📑", "Liquidaciones laborales"], ["laboral.html", "⚖️", "Ruta Laboral CR"], ["seguros.html", "🛡️", "Misión Seguros"], ["taller-contable.html", "🧮", "Taller del Ciclo Contable"], ["contabilidad-basica.html", "🧭", "Ruta Contable Básica"], ["iva-150.html", "🧾", "Declaración del IVA"], ["planilla-opoly.html", "🎲", "Planilla Opoly"], [SIMULADOR_B2B_URL, "🏆", "ContaRed"], ["tiradera.html?historial=1", "📚", "Resultados de La Tiradera"], ["ciudad-contable.html", "🏙️", "Ciudad Contable"], ["auditoria.html", "🔎", "Auditoría"], ["auditpro.html", "🔍", "AuditPro CTP"], ["auditoria-integral.html", "🗂️", "Auditoría integral"], ["memoria.html", "🧠", "Memoria Contable"], ["#/herramientas-2027", "🎯", "Qué usa cada nivel"]]],
+    ["👪 Familias", [["padres-docente.html#vista", "👪", "Lo que ven los padres"], ["padres-docente.html#avisos", "💬", "Avisos"], ["padres-docente.html#fechas", "📅", "Fechas"], ["#/bitacora", "🕓", "Ingresos"], ["#/ver-como", "🎒", "Ver como alumno"], ["#/avisos-celular", "📱", "Avisos al celular"], ["registro-docente.html", "📋", "Registro de estudiantes y encargados"], ["#/2027/familias", "🔳", "Registro de familias (QR)"], ["/padres", "👀", "Ver el Portal de familias"]]]
   ];
   const on = href => (href.startsWith("#") ? (href === "#/" ? (h === "#/" || h === "#" || h === "") : h.startsWith(href)) : pg && href.startsWith(pg)) ? ' class="on"' : "";
   return `<button type="button" class="lat-menu-btn" onclick="document.querySelector('aside.lat').classList.toggle('abierto')"><span>☰</span> ${INSTITUCION.nombre}</button>
@@ -127,7 +129,6 @@ function menuLateralDocente(nombre) {
     ${G.map(([g, L]) => { let ab = {}; try { ab = JSON.parse(localStorage.getItem("lat_abiertos") || "{}"); } catch (e) {}
       const abierto = !!ab[g];
       return `<details class="lat-det" data-g="${g}"${abierto ? " open" : ""}><summary class="lat-g">${g}</summary>${L.map(([href, ic, t]) => `<a href="${href}"${on(href)}>${ic} ${t}</a>`).join("")}</details>`; }).join("")}
-    <a href="#/2027" class="lat-2027${h.startsWith("#/2027") ? " on" : ""}"><b>📅 Curso lectivo 2027</b>${diasPara2027()}</a>
     <div class="lat-pie"><div class="lat-yo">Prof. ${nombre}</div>
       <a href="respaldo.html">💾 Respaldo</a><a href="#" onclick="cambiarMiPin();return false">🔑 Mi PIN</a><a href="#" id="logout-link">🚪 Salir</a></div>
   </aside>`;
@@ -313,7 +314,7 @@ async function renderHome() {
     { grupo: "estrategias", href: "examen.html", icono: "📝", titulo: "Exámenes", sub: "Arme la prueba como borrador, revísela como estudiante y publíquela en la sección (puntos reales y su propio %)", cta: "Abrir exámenes →" },
     { grupo: "estrategias", href: "#/evaluacion", icono: "📑", titulo: "Evaluación", sub: "Por sección: indicadores, trabajo que realizaron los estudiantes y notas, en PDF", cta: "Ver evaluación →" },
     { grupo: "estrategias", href: "#/notas-periodo", icono: "📄", titulo: "Notas por período", sub: "Acta del I Período, nota del II Período y nota anual según el MEP (50 % + 50 %), con PDF", cta: "Ver notas →" },
-    { grupo: "2027", href: "#/2027", icono: "📅", titulo: "Curso lectivo 2027", sub: "Lo que vamos preparando para el próximo año, con su lista de pendientes", cta: "Abrir 2027 →" },
+    { grupo: "2027", href: "#/pendientes", icono: "📝", titulo: "Pendientes e ideas", sub: "Su lista de cosas por hacer e ideas para el curso", cta: "Abrir →" },
     { grupo: "estrategias", href: "planeamiento.html", icono: "📘", titulo: "Planeamiento didáctico", sub: "Plan de práctica pedagógica por unidad de estudio (formato MEP · ETP), con estrategias D/ y E/ propuestas por la IA", cta: "Planificar →" },
     { grupo: "estrategias", href: "#/justificaciones", icono: "👪", titulo: "Justificaciones", sub: "Los encargados justifican ausencias y tardías (con un código a su correo); usted aprueba", cta: "Revisar →" },
     { grupo: "estrategias", href: "#/puntos-extra", icono: "➕", titulo: "Puntos extra", sub: "Suba puntos por estudiante en Trabajo cotidiano, Tareas o Proyectos, con su motivo", cta: "Dar puntos →" },
