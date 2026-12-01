@@ -55,7 +55,7 @@ async function render() {
   if (secMatch) return renderSeccion(decodeURIComponent(secMatch[1]));
   const perfilMatch = hash.match(/^#\/perfil\/(.+)$/);
   if (perfilMatch) return renderPerfil(decodeURIComponent(perfilMatch[1]), false);
-  if (hash === "#/materias") return renderMaterias();
+  if (hash === "#/materias") return typeof renderMaterias27 === "function" ? renderMaterias27() : renderMaterias();
   if (hash === "#/rubrica") { location.hash = "#/evaluaciones"; return; }
   if (hash === "#/programa") return renderProgramaNiveles();
   const materiaDetalleMatch = hash.match(/^#\/materia\/(.+)$/);

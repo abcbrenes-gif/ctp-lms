@@ -74,7 +74,7 @@ function cab27(titulo, sub) {
 let MATERIAS27 = null;
 async function materias27() {
   if (MATERIAS27) return MATERIAS27;
-  const { data } = await sb.from("materias").select("id,nombre,seccion").order("seccion");
+  const { data } = await sb.from("materias").select("id,nombre,nombre_corto,seccion,color").order("seccion");
   return (MATERIAS27 = data || []);
 }
 const optMaterias27 = (L, sel, todas) => (todas ? `<option value="">Todas mis secciones</option>` : "") + L.map(m => `<option value="${m.id}" ${String(sel) === String(m.id) ? "selected" : ""}>${esc27(m.seccion)} · ${esc27(String(m.nombre || "").trim())}</option>`).join("");
@@ -179,7 +179,7 @@ async function renderAlertas27() {
       <div class="b-c"><div class="b-m">Atención</div><div class="b-n" style="color:#b45309">${n("medio")}</div></div>
       <div class="b-c"><div class="b-m">Al día</div><div class="b-n" style="color:#15803d">${n("bien")}</div></div></div>
     <div class="t27-scroll"><table class="t27"><thead><tr><th>Estudiante</th><th>Sección</th><th>Estado</th><th class="n">Nota en curso</th><th class="n">Ausencias inj.</th><th class="n">Días sin entrar</th><th>Por qué</th><th></th></tr></thead><tbody>
-    ${filas.map(f => `<tr class="${f.riesgo === "bien" ? "t27-ok" : ""}"><td><a href="#/perfil/${encodeURIComponent(f.est.id)}">${esc27(nom27(f.est))}</a></td><td>${esc27(f.materia ? f.materia.seccion : f.est.seccion)}</td><td>${pill(f)}</td>
+    ${filas.map(f => `<tr class="${f.riesgo === "bien" ? "t27-ok" : ""}"><td><a href="#/perfil/${encodeURIComponent(f.est.id)}">${esc27(nom27(f.est))}</a></td><td>${f.materia && f.materia.color ? `<span class="mt27-punto" style="background:${f.materia.color}"></span> ` : ""}${esc27(f.materia ? f.materia.seccion : f.est.seccion)}</td><td>${pill(f)}</td>
       <td class="n">${f.nota == null ? "—" : f.nota}</td><td class="n">${f.ausIn}${f.tard ? ` <small>+${f.tard} t.</small>` : ""}</td><td class="n">${f.diasSin == null ? "—" : f.diasSin}</td>
       <td><small>${esc27(f.motivos.join(" · ") || "—")}</small></td>
       <td>${f.riesgo !== "bien" ? `<button class="btn small secondary" data-av="${esc27(f.est.id)}" data-n="${esc27(nom27(f.est))}">📱 Avisar</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="8">No hay estudiantes en esta sección.</td></tr>`}
