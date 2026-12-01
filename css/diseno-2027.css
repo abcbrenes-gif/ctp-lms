@@ -333,3 +333,9 @@ button.ru27-it:hover { border-color: var(--mc); } .ru27-mio { cursor: default; b
 .rt27-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .rt27-campos label { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; font-weight: 600; color: var(--b-mut); }
 .rt27-campos textarea { font: inherit; font-size: 13.5px; font-weight: 400; color: var(--ink); background: var(--paper); border: 1px solid var(--b-line); border-radius: 8px; padding: 6px 8px; }
 @media (max-width: 700px) { .rt27-campos { grid-template-columns: 1fr; } }
+
+/* 🧰 Herramientas del indicador dentro del Plan de evaluación */
+.ev27-herr #materia-indicadores > h3, .ev27-herr .cat-navbar, .ev27-herr .ind-navbar { display: none !important; }
+.ev27-solo-ind #indicador-form, .ev27-solo-ind div:has(> #abrir-crear-prueba-materia) { display: none !important; }
+.ev27-solo-crear #lista-indicadores-holder, .ev27-solo-crear .row:has(> #calificar-todos-btn), .ev27-solo-crear #calificar-todos-holder, .ev27-solo-crear #proyecto-integral-holder { display: none !important; }
+.ev27-herr .ind-card[hidden] { display: none !important; }

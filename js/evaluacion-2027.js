@@ -220,7 +220,7 @@ async function planEvaluacion27(m, cont) {
   const d = await datosEval27(m.id);
   const pers = d.pers.length ? d.pers : [{ id: null, nombre: "Curso" }];
   let per = Number(sessionStorage.getItem("ev27_per_" + m.id)) || (pers[0] && pers[0].id);
-  const A = alertas27(d, m);
+  const A = alertas27(d, m); window.__ev27I = d.I;
   const pintar = () => {
     const P = pers.find(p => p.id === per) || pers[0];
     const enP = i => P.id == null || periodoDe27(d, i.fecha_evaluacion) === P.id;
@@ -234,8 +234,8 @@ async function planEvaluacion27(m, cont) {
         return `<div class="ev27-comp"><div class="ev27-ccab"><span>${ic} <b>${esc27(c.nombre)}</b></span><span class="ev27-pct">${c.porcentaje} %</span></div><small class="p27-mut">${extra}</small>
           ${c.nombre === "Asistencia" ? "" : `<div class="ev27-items">${L.map(i => `<div class="ev27-it"><span class="ev27-letra">${i.categoria === "Pruebas" ? "🧪" : esc27(i.letra || "•")}</span><span class="ev27-itx"><b>${esc27(i.descripcion)}</b><small>${i.fecha_evaluacion ? "📅 " + i.fecha_evaluacion : "sin fecha"}${i.categoria === "Pruebas" ? ` · ${i.puntaje_maximo} pts · ${i.peso_prueba ?? "?"} %` : ` · ${INSTR27[i.instrumento] || "Instrumento"} · ${(d.critDe[i.id] || []).length}/3 niveles`} · ${calif(i)}/${d.ests.length} calificados</small>${i.categoria !== "Pruebas" && d.fuentes.some(f => f.indicador_id === i.id) ? `<small class="ev27-fte">🔗 ${esc27(d.fuentes.filter(f => f.indicador_id === i.id).map(f => f.titulo).join(", "))}</small>` : ""}</span>
             <span class="ev27-acc">${i.categoria !== "Pruebas" && d.fuentes.some(f => f.indicador_id === i.id) ? `<button type="button" class="btn small ev27-ia" data-calsim="${i.id}" title="Proponer niveles desde los simuladores">⚡ Calificar</button>` : `<button type="button" class="btn small" data-cal="${i.id}">✏️ Calificar</button>`}
-              ${i.categoria !== "Pruebas" ? `<button type="button" class="btn small secondary" data-fte="${i.id}" title="Ligar juegos o simuladores">🔗 Simuladores</button>` : ""}${i.categoria !== "Pruebas" ? `<button type="button" class="btn small secondary" data-retro="${i.id}" title="Retroalimentación en PDF para cada estudiante">📄 Retroalimentación</button>` : ""}<button type="button" class="btn small secondary" data-edit="${i.id}">Editar</button></span></div>`).join("") || `<p class="p27-mut">Nada planeado en este período.</p>`}
-            <button type="button" class="btn small secondary" data-nueva="${esc27(c.nombre)}">＋ ${c.nombre === "Pruebas" ? "Prueba" : "Indicador"}</button></div>`}</div>`; }).join("")}</div>`;
+              ${i.categoria !== "Pruebas" ? `<button type="button" class="btn small secondary" data-fte="${i.id}" title="Ligar juegos o simuladores">🔗 Simuladores</button>` : ""}${i.categoria !== "Pruebas" ? `<button type="button" class="btn small secondary" data-retro="${i.id}" title="Retroalimentación en PDF para cada estudiante">📄 Retroalimentación</button>` : ""}<button type="button" class="btn small secondary" data-edit="${i.id}">Editar</button><button type="button" class="btn small secondary" data-herr="${i.id}" data-cat="${esc27(i.categoria)}" title="Habilitar, ver respuestas, diagnóstico, entregas, formato MEP, puntos, eliminar…">🧰 Herramientas</button></span></div>`).join("") || `<p class="p27-mut">Nada planeado en este período.</p>`}
+            <button type="button" class="btn small secondary" data-nueva="${esc27(c.nombre)}">＋ ${c.nombre === "Pruebas" ? "Prueba (solo nota)" : "Indicador"}</button>${c.nombre === "Pruebas" ? `<button type="button" class="btn small secondary" data-crear-prueba="1" title="Prueba con preguntas que los estudiantes hacen en la plataforma">📝 Prueba en la plataforma</button>` : ""}</div>`}</div>`; }).join("")}</div>`;
     cont.querySelectorAll("[data-per]").forEach(b => b.onclick = () => { per = b.dataset.per === "null" ? null : Number(b.dataset.per); try { sessionStorage.setItem("ev27_per_" + m.id, per); } catch (e) {} pintar(); });
     const recargar = () => planEvaluacion27(m, cont);
     cont.querySelector("#ev-nueva").onclick = () => crearEvaluacion27(m, { datos: d, fecha: P.fecha_inicio && P.fecha_inicio > new Date().toLocaleDateString("sv-SE") ? P.fecha_inicio : "" }, recargar);
@@ -245,6 +245,8 @@ async function planEvaluacion27(m, cont) {
     cont.querySelectorAll("[data-calsim]").forEach(b => b.onclick = () => calificarConSimuladores27(m, Number(b.dataset.calsim), recargar));
     cont.querySelectorAll("[data-retro]").forEach(b => b.onclick = () => retroalimentacion27(m, Number(b.dataset.retro)));
     cont.querySelectorAll("[data-fte]").forEach(b => b.onclick = () => ligarFuentes27(m, d.I.find(i => i.id === Number(b.dataset.fte)), recargar));
+    cont.querySelectorAll("[data-herr]").forEach(b => b.onclick = () => herramientasInd27(m, b.dataset.cat, Number(b.dataset.herr), recargar));
+    cont.querySelectorAll("[data-crear-prueba]").forEach(b => b.onclick = () => herramientasInd27(m, "Pruebas", null, recargar));
     cont.querySelector("#ev-nolec").onclick = () => fechasNoLectivas27(d, recargar);
     cont.querySelector("#ev-ia-plan").onclick = () => formularPlanIA27(m, d, P, recargar);
   };
@@ -265,6 +267,27 @@ function fechasNoLectivas27(d, alCerrar) {
     if (error) return toast27(error.message, 1); L.push(data); d.nolec = L; pintar();
   };
   md.el.closest(".m27-fondo").querySelector(".m27-x").addEventListener("click", () => alCerrar && alCerrar());
+}
+
+// ═════════════ 🧰 Herramientas de un indicador (lo que tenía la pestaña «Indicadores») ═════════════
+// Reutiliza la tarjeta original del indicador (habilitar y hora de la prueba, ver respuestas, diagnóstico,
+// entregas, formato MEP, calificar por puntos, notas manuales, PDF, pedir entrega, IA de selección única,
+// editar y eliminar) dentro de una ventana, mostrando solo ese indicador. Con id null abre «📝 Crear prueba».
+function herramientasInd27(m, cat, indId, alCerrar) {
+  const nodo = document.getElementById("materia-indicadores");
+  if (!nodo || typeof cargarIndicadoresDeMateria !== "function") return toast27("Recargue la página (Ctrl+F5).", 1);
+  const casa = nodo.parentNode;
+  const ind = indId ? ((window.__ev27I || []).find(i => i.id === indId) || {}) : null;
+  const md = modal27(indId ? `🧰 ${esc27((ind.letra ? ind.letra + ": " : "") + (ind.descripcion || "Indicador")).slice(0, 90)}` : "📝 Prueba en la plataforma", "", 1000);
+  md.el.classList.add("ev27-herr", indId ? "ev27-solo-ind" : "ev27-solo-crear");
+  if (indId) try { sessionStorage.setItem(`indSel_${m.id}_${cat}`, String(indId)); } catch (e) {}
+  nodo.innerHTML = `<p class="p27-mut">Cargando herramientas…</p>`;
+  md.el.appendChild(nodo);
+  cargarIndicadoresDeMateria(m.id, cat);
+  const devolver = () => { if (nodo.parentNode !== casa) casa.appendChild(nodo); alCerrar && alCerrar(); };
+  const fondo = md.el.closest(".m27-fondo");
+  fondo.querySelector(".m27-x").addEventListener("click", devolver);
+  fondo.addEventListener("click", e => { if (e.target === fondo) devolver(); });
 }
 
 // ═════════════ 📊 Calificaciones (C) ═════════════

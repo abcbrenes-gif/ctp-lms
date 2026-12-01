@@ -8303,6 +8303,8 @@ async function cargarIndicadoresDeMateria(materiaId, categoriaActiva) {
   });
   holder.querySelectorAll("[data-del-indicador]").forEach(btn => {
     btn.addEventListener("click", async () => {
+      const { count } = await sb.from("calificaciones_indicador").select("id", { count: "exact", head: true }).eq("indicador_id", btn.dataset.delIndicador);
+      if (!confirm(`¿Eliminar este indicador?${count ? `\n\n⚠️ Tiene ${count} nota(s) puesta(s): se pierden junto con los textos de sus niveles.` : ""}\n\nSi solo quiere corregirlo, use ✏️ Editar.`)) return;
       await sb.from("indicadores").delete().eq("id", btn.dataset.delIndicador);
       cargarIndicadoresDeMateria(materiaId, catNombre);
     });

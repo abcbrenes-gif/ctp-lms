@@ -47,7 +47,7 @@ async function renderMaterias27() {
     const c = document.getElementById("mt-cuerpo");
     if (!L.length) { c.innerHTML = `<div class="p27-vacio">${M.length ? "Ninguna materia coincide con el filtro." : "Todavía no hay materias. Toque «➕ Nueva materia» para crear la primera."}</div>`; return; }
     const prog = m => { const r = ra[m.id] || { t: 0, i: 0 }; return r.t ? Math.round(r.i / r.t * 100) : 0; };
-    const acc = m => `<a href="#/materia/${m.id}" data-tab="temas" title="Contenido">📘</a><a href="#/materia/${m.id}" data-tab="indicadores" title="Indicadores">📊</a><a href="#/materia/${m.id}" data-tab="estudiantes" title="Estudiantes">👥</a><a href="#/materia/${m.id}" data-tab="asistencia" title="Asistencia">✋</a>`;
+    const acc = m => `<a href="#/materia/${m.id}" data-tab="temas" title="Contenido">📘</a><a href="#/materia/${m.id}" data-tab="plan-ev" title="Plan de evaluación">📑</a><a href="#/materia/${m.id}" data-tab="calif" title="Calificaciones">📊</a><a href="#/materia/${m.id}" data-tab="estudiantes" title="Estudiantes">👥</a><a href="#/materia/${m.id}" data-tab="asistencia" title="Asistencia">✋</a>`;
     if ((prefMat27("vista") || "tarjetas") === "lista") {
       c.innerHTML = `<div class="t27-scroll"><table class="t27"><thead><tr><th></th><th>Materia</th><th>Sección</th><th class="n">Estudiantes</th><th>RA impartidos</th><th>Riesgo</th><th>Abrir</th><th></th></tr></thead><tbody>${L.map((m, i) => `<tr>
         <td><span class="mt27-punto" style="background:${colorMat27(m, i)}"></span></td><td><a href="#/materia/${m.id}"><b>${esc27(nombreMat27(m))}</b></a>${m.nombre_corto ? `<br><small class="p27-mut">${esc27(m.nombre)}</small>` : ""}</td><td>${esc27(m.seccion)}</td><td class="n">${nEst[m.id] || 0}</td>
@@ -179,9 +179,12 @@ async function mejorarMateriaDetalle27(materiaId) {
   // Las pestañas van dentro de la franja del título; «Material y avisos» se quita de la vista (no se borra nada).
   const cab = wrap.querySelector(".md27-cab"); if (cab) cab.appendChild(nav);
   const av = nav.querySelector('[data-materia-tab="avisos"]'); if (av) av.remove();
+  // «Indicadores» se unió al 📑 Plan de evaluación (🧰 Herramientas de cada indicador); su panel queda oculto.
+  const tInd = nav.querySelector('[data-materia-tab="indicadores"]'); if (tInd && nav.querySelector('[data-materia-tab="plan-ev"]')) tInd.remove();
   document.getElementById("md-star").onclick = async e => { m.fijada = !m.fijada; e.target.classList.toggle("on", m.fijada); await sb.from("materias").update({ fijada: m.fijada }).eq("id", m.id); };
   let tab = null; try { tab = sessionStorage.getItem("mat27_tab"); sessionStorage.removeItem("mat27_tab"); tab = tab || sessionStorage.getItem("mat27_ult_" + m.id); } catch (e) {}
   if (tab === "avisos") tab = "temas";
+  if (tab === "indicadores" && nav.querySelector('[data-materia-tab="plan-ev"]')) tab = "plan-ev";
   if (tab && wrap.querySelector(`[data-materia-panel="${tab}"]`)) abrir(tab);
   temas27(m, abrir);
 }
