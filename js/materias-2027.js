@@ -234,7 +234,7 @@ async function temas27(m, abrirTab) {
   // Panel Contenido: vista nueva arriba; lo anterior queda en «Organizar cuadros».
   const panel = document.querySelector('[data-materia-panel="temas"]');
   const viejo = document.getElementById("materia-apartados");
-  panel.insertAdjacentHTML("afterbegin", `<div id="tm27"><div class="tm27-barra"><div class="mt27-vista"><button type="button" data-modo="lector">📖 Lector</button><button type="button" data-modo="tablero">🗂️ Tablero</button></div>
+  panel.insertAdjacentHTML("afterbegin", `<div id="tm27"><div class="tm27-barra"><div class="mt27-vista"><button type="button" data-modo="lector">📋 Lista</button><button type="button" data-modo="tablero">🗂️ Tablero</button></div>
     <span class="p27-mut" id="tm27-cuenta"></span></div><div id="tm27-vista"></div></div>
     <details class="tm27-org"><summary>⚙️ Organizar cuadros y temas (crear cuadros, asignar temas, habilitar)</summary><div id="tm27-org"></div></details>`);
   if (viejo) document.getElementById("tm27-org").appendChild(viejo);
@@ -253,43 +253,47 @@ async function temas27(m, abrirTab) {
     x.estado_clase = k; pintarIndice(); pintarVista();
     const { error } = await sb.from("publicaciones").update({ estado_clase: k }).eq("id", id); if (error) toast27(error.message, 1);
   };
-  const lectorHTML = x => {
-    const i = orden.indexOf(x), ant = orden[i - 1], sig = orden[i + 1];
-    return `<div class="tm27-lcab"><button type="button" class="tm27-nav" data-ir="${ant ? ant.id : ""}" ${ant ? "" : "disabled"} title="Tema anterior">‹</button>
-      <div class="tm27-ltit"><small>${esc27(x.unidad ? "Unidad " + x.unidad : "")} · Tema ${x.n} de ${orden.length}${x.habilitado ? "" : " · 🔒 no habilitado"}</small><b>${esc27(x.titulo || x.ra)}</b></div>
-      <select class="tm27-est" data-est="${x.id}">${ESTADOS27.map(([k, t]) => `<option value="${k}" ${x.estado_clase === k ? "selected" : ""}>${t}</option>`).join("")}</select>
-      <a class="tm27-nav" href="#/apartado/${x.id}" title="Abrir en página completa">↗</a>
-      <button type="button" class="tm27-nav" data-ir="${sig ? sig.id : ""}" ${sig ? "" : "disabled"} title="Tema siguiente">›</button></div>
-      <iframe class="tm27-frame" src="${location.pathname}?embed=1#/apartado/${x.id}" title="${esc27(x.titulo || "Tema")}"></iframe>`;
-  };
-  const enlazarLector = raiz => {
-    raiz.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => b.dataset.ir && abrirTema(Number(b.dataset.ir)));
-    raiz.querySelectorAll("[data-est]").forEach(s => s.onchange = () => cambiarEstado(Number(s.dataset.est), s.value));
-  };
+  // Al escoger un tema se abre en pantalla completa, con ← Volver, 🏠 Inicio y ‹ › entre temas.
   function abrirTema(id) {
     sel = id; try { localStorage.setItem("tm27_sel_" + m.id, id); } catch (e) {}
     pintarIndice();
     const x = T.find(y => y.id === id); if (!x) return;
-    if (modo === "tablero") {
-      document.querySelector(".tm27-cajon")?.remove();
-      const c = document.createElement("div"); c.className = "tm27-cajon"; c.style.setProperty("--mc", colorMat27(m));
-      c.innerHTML = `<button type="button" class="tm27-cerrar" title="Cerrar">✕</button>${lectorHTML(x)}`;
-      document.body.appendChild(c); enlazarLector(c);
-      c.querySelector(".tm27-cerrar").onclick = () => c.remove();
-      document.querySelectorAll(".tm27-card").forEach(k => k.classList.toggle("on", Number(k.dataset.card) === id));
-    } else {
-      const v = document.getElementById("tm27-vista"); v.innerHTML = lectorHTML(x); enlazarLector(v);
+    let c = document.querySelector(".tm27-full");
+    if (!c) {
+      c = document.createElement("div"); c.className = "tm27-full"; document.body.appendChild(c); document.body.classList.add("tm27-abierto");
+      try { history.pushState({ tm27: id }, "", location.hash); } catch (e) {}
     }
+    c.style.setProperty("--mc", colorMat27(m));
+    const i = orden.indexOf(x), ant = orden[i - 1], sig = orden[i + 1];
+    c.innerHTML = `<div class="tm27-fbar"><button type="button" class="tm27-fbtn" data-volver title="Volver a la materia">← <span>${esc27(nombreMat27(m))}</span></button>
+      <a class="tm27-fbtn" href="#/" data-inicio title="Inicio de la plataforma">🏠 <span>Inicio</span></a>
+      <div class="tm27-ltit"><small>${esc27(m.seccion)} · ${esc27(grupos.find(g => g.L.includes(x)).t)} · Tema ${x.n} de ${orden.length}${x.habilitado ? "" : " · 🔒 no habilitado"}</small><b>${esc27(x.titulo || x.ra)}</b></div>
+      <select class="tm27-est" data-est="${x.id}">${ESTADOS27.map(([k, t]) => `<option value="${k}" ${x.estado_clase === k ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <button type="button" class="tm27-nav" data-ir="${ant ? ant.id : ""}" ${ant ? "" : "disabled"} title="Tema anterior">‹</button>
+      <button type="button" class="tm27-nav" data-ir="${sig ? sig.id : ""}" ${sig ? "" : "disabled"} title="Tema siguiente">›</button></div>
+      <iframe class="tm27-frame" src="${location.pathname}?embed=1#/apartado/${x.id}" title="${esc27(x.titulo || "Tema")}"></iframe>`;
+    c.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => b.dataset.ir && abrirTema(Number(b.dataset.ir)));
+    c.querySelectorAll("[data-est]").forEach(s => s.onchange = () => cambiarEstado(Number(s.dataset.est), s.value));
+    c.querySelector("[data-volver]").onclick = () => history.back();
+    c.querySelector("[data-inicio]").onclick = () => cerrarFull();
   }
+  function cerrarFull() { document.querySelector(".tm27-full")?.remove(); document.body.classList.remove("tm27-abierto"); }
+  window.addEventListener("popstate", () => { if (document.querySelector(".tm27-full")) cerrarFull(); });
   function pintarVista() {
     document.querySelectorAll("[data-modo]").forEach(b => b.classList.toggle("on", b.dataset.modo === modo));
     const v = document.getElementById("tm27-vista"); if (!v) return;
     if (!T.length) { v.innerHTML = `<div class="p27-vacio">Esta materia todavía no tiene temas.</div>`; return; }
-    if (modo === "lector") { if (!v.querySelector(".tm27-frame") || Number(v.dataset.t) !== sel) { abrirTema(sel); v.dataset.t = sel; } else { const s = v.querySelector("[data-est]"); if (s) s.value = (T.find(y => y.id === sel) || {}).estado_clase; } return; }
+    if (modo === "lector") {
+      v.innerHTML = grupos.map(g => `<div class="tm27-gr"><div class="tm27-grcab">${esc27(g.t)}<small>${g.L.filter(x => x.estado_clase === "impartido").length} de ${g.L.length} impartidos</small></div>
+        ${g.L.map(x => `<button type="button" class="tm27-fila ${x.id === sel ? "on" : ""}" data-fila="${x.id}"><span class="tm27-num">${x.n}</span><span class="tm27-ftx"><b>${esc27(x.titulo || x.ra)}</b>${x.titulo && x.ra && x.titulo !== x.ra ? `<small>${esc27(x.ra)}</small>` : ""}</span>
+          <span class="tm27-pill" style="--ec:${est(x.estado_clase)[2]}">${est(x.estado_clase)[1]}</span>${x.habilitado ? "" : '<span title="No habilitado para estudiantes">🔒</span>'}<span class="tm27-abrir">Abrir ⤢</span></button>`).join("")}</div>`).join("");
+      v.querySelectorAll("[data-fila]").forEach(b => b.onclick = () => abrirTema(Number(b.dataset.fila)));
+      return;
+    }
     v.dataset.t = "";
     v.innerHTML = `<div class="tm27-tab">${ESTADOS27.map(([k, t, c]) => { const L = orden.filter(x => x.estado_clase === k);
       return `<div class="tm27-col" data-col="${k}"><div class="tm27-colcab"><i style="background:${c}"></i>${t}<small>${L.length}</small></div>
-        ${L.map(x => `<div class="tm27-card ${x.id === sel && document.querySelector(".tm27-cajon") ? "on" : ""}" draggable="true" data-card="${x.id}"><small>${esc27(grupos.find(g => g.L.includes(x)).t)}</small><b>${x.n}. ${esc27(x.titulo || x.ra)}</b>
+        ${L.map(x => `<div class="tm27-card ${x.id === sel ? "on" : ""}" draggable="true" data-card="${x.id}"><small>${esc27(grupos.find(g => g.L.includes(x)).t)}</small><b>${x.n}. ${esc27(x.titulo || x.ra)}</b>
           <div class="tm27-mover">${ESTADOS27.filter(e => e[0] !== k).map(([k2, t2]) => `<button type="button" data-mv="${k2}" title="Mover a ${t2}">${k2 === "impartido" ? "✓" : k2 === "en_curso" ? "▶" : "↺"} ${t2}</button>`).join("")}</div></div>`).join("") || `<div class="tm27-vaciocol">Arrastre un tema aquí</div>`}</div>`; }).join("")}</div>`;
     v.querySelectorAll(".tm27-card").forEach(k => {
       const id = Number(k.dataset.card);
@@ -304,7 +308,7 @@ async function temas27(m, abrirTab) {
       col.addEventListener("drop", e => { e.preventDefault(); col.classList.remove("sobre"); cambiarEstado(Number(e.dataTransfer.getData("text/plain")), col.dataset.col); });
     });
   }
-  document.querySelectorAll("[data-modo]").forEach(b => b.onclick = () => { modo = b.dataset.modo; try { localStorage.setItem("tm27_modo", modo); } catch (e) {} document.querySelector(".tm27-cajon")?.remove(); pintarVista(); });
-  window.addEventListener("hashchange", () => document.querySelector(".tm27-cajon")?.remove(), { once: true });
+  document.querySelectorAll("[data-modo]").forEach(b => b.onclick = () => { modo = b.dataset.modo; try { localStorage.setItem("tm27_modo", modo); } catch (e) {} pintarVista(); });
+  window.addEventListener("hashchange", () => cerrarFull(), { once: true });
   pintarIndice(); pintarVista();
 }
