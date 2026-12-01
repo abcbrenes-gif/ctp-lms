@@ -172,9 +172,13 @@ async function mejorarMateriaDetalle27(materiaId) {
   lay.innerHTML = `<aside class="md27-ind" style="--mc:${color}"><div class="md27-ind-cab"><b>Temas</b><button type="button" id="md-pleg" title="Abrir o cerrar todo">⇕</button></div><div id="md-ind"><p class="p27-mut">Cargando…</p></div></aside><div class="md27-main"></div>`;
   nav.before(lay);
   const main = lay.querySelector(".md27-main");
-  [nav, ...wrap.querySelectorAll("[data-materia-panel]")].forEach(n => main.appendChild(n));
+  wrap.querySelectorAll("[data-materia-panel]").forEach(n => main.appendChild(n));
+  // Las pestañas van dentro de la franja del título; «Material y avisos» se quita de la vista (no se borra nada).
+  const cab = wrap.querySelector(".md27-cab"); if (cab) cab.appendChild(nav);
+  const av = nav.querySelector('[data-materia-tab="avisos"]'); if (av) av.remove();
   document.getElementById("md-star").onclick = async e => { m.fijada = !m.fijada; e.target.classList.toggle("on", m.fijada); await sb.from("materias").update({ fijada: m.fijada }).eq("id", m.id); };
   let tab = null; try { tab = sessionStorage.getItem("mat27_tab"); sessionStorage.removeItem("mat27_tab"); tab = tab || sessionStorage.getItem("mat27_ult_" + m.id); } catch (e) {}
+  if (tab === "avisos") tab = "temas";
   if (tab && wrap.querySelector(`[data-materia-panel="${tab}"]`)) abrir(tab);
   temas27(m, abrir);
 }
