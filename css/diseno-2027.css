@@ -289,3 +289,27 @@ button.ru27-it:hover { border-color: var(--mc); } .ru27-mio { cursor: default; b
 .in27-vids { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-bottom: 8px; }
 .in27-vid { border: 1px solid var(--b-line); border-radius: 14px; overflow: hidden; background: var(--paper); } .in27-vid iframe, .in27-vid video { width: 100%; aspect-ratio: 16/9; border: 0; display: block; background: #000; }
 .in27-vcab { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; font-size: 14px; }
+/* Evaluación MEP 2027 */
+.ev27-barra { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; } .ev27-barra .btn { margin-left: auto; } .ev27-barra .btn + .btn { margin-left: 0; }
+.ev27-alertas { background: var(--b-card); border: 1px solid var(--b-line); border-radius: 16px; padding: 10px 14px; margin-bottom: 14px; } .ev27-alertas summary { cursor: pointer; font-weight: 800; }
+.ev27-al { padding: 7px 10px; border-radius: 10px; margin-top: 6px; font-size: 14px; } .ev27-al a, .ev27-lnk { font-weight: 700; margin-left: 6px; color: inherit; text-decoration: underline; background: none; border: 0; cursor: pointer; font: inherit; }
+.ev27-mal { background: #fee2e2; color: #991b1b; } .ev27-aviso { background: #fef3c7; color: #92400e; } .ev27-info { background: #e0f2fe; color: #075985; } .ev27-ok { background: #dcfce7; color: #166534; margin-bottom: 14px; }
+.ev27-comps { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+.ev27-comp { background: var(--b-card); border: 1px solid var(--b-line); border-top: 4px solid var(--mc, #5b5bf0); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.ev27-ccab { display: flex; justify-content: space-between; align-items: center; font-size: 16px; } .ev27-pct { font-weight: 800; font-size: 18px; color: var(--mc, #5b5bf0); }
+.ev27-items { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
+.ev27-it { display: flex; gap: 10px; align-items: flex-start; background: var(--paper); border: 1px solid var(--b-line); border-radius: 12px; padding: 8px 10px; }
+.ev27-letra { flex: 0 0 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; background: color-mix(in srgb, var(--mc, #5b5bf0) 16%, transparent); color: var(--mc, #5b5bf0); }
+.ev27-itx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .ev27-itx b { font-weight: 600; font-size: 14px; line-height: 1.35; } .ev27-itx small { color: var(--b-mut); font-size: 12px; }
+.ev27-acc { display: flex; flex-direction: column; gap: 4px; }
+.ev27-subtabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.ev27-subtabs button { border: 1px solid var(--b-line); background: var(--b-card); color: var(--ink); border-radius: 99px; padding: 7px 14px; font: inherit; font-size: 14px; cursor: pointer; } .ev27-subtabs button small { color: var(--b-mut); }
+.ev27-subtabs button.on { background: var(--mc, #5b5bf0); color: #fff; border-color: transparent; } .ev27-subtabs button.on small { color: #ffffffcc; }
+.ev27-grid td, .ev27-grid th { padding: 6px 8px; } .ev27-fijo { position: sticky; left: 0; background: var(--b-card); z-index: 1; min-width: 200px; }
+.ev27-niv, .ev27-pts { font: inherit; width: 64px; padding: 5px 4px; border-radius: 8px; border: 1px solid var(--b-line); background: var(--paper); color: var(--ink); text-align: center; }
+.ev27-n0 { background: #fee2e2; color: #991b1b; } .ev27-n1 { background: #ffedd5; color: #9a3412; } .ev27-n2 { background: #fef9c3; color: #854d0e; } .ev27-n3 { background: #dcfce7; color: #166534; }
+.ev27-cambio { box-shadow: inset 0 0 0 2px #f59e0b; border-radius: 8px; } .ev27-just { font-weight: 800; color: #0369a1; }
+.ev27-pie { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; position: sticky; bottom: 0; background: var(--paper); padding: 8px 0; }
+.ev27-leyenda { display: flex; flex-direction: column; gap: 3px; font-size: 13px; color: var(--b-mut); margin-bottom: 10px; } .ev27-leyenda b { color: var(--ink); }
+.ev27-bajo { color: #b42318; font-weight: 800; } .ev27-limite { color: #b45309; font-weight: 700; }
+.md27.md27-ancho { grid-template-columns: minmax(0, 1fr); } .md27.md27-ancho .md27-ind { display: none; }

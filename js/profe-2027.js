@@ -113,7 +113,9 @@ async function datosMateria27(mid) {
       if (c.nombre === "Pruebas") {
         const L = I.filter(i => i.categoria === "Pruebas" && i.peso_prueba != null && Number(i.puntaje_maximo) > 0 && N[i.id] != null);
         const pesos = L.reduce((a, i) => a + Number(i.peso_prueba), 0);
-        if (pesos) n = L.reduce((a, i) => a + N[i.id] / Number(i.puntaje_maximo) * Number(i.peso_prueba), 0) / pesos * 100;
+        if (pesos) { const ap = L.reduce((a, i) => a + N[i.id] / Number(i.puntaje_maximo) * Number(i.peso_prueba), 0); comps[c.nombre] = r1(ap / pesos * 100); aporte += ap; pctEval += pesos; academico = true; }
+        else comps[c.nombre] = null;
+        return; // cada prueba aporta según su propio valor
       } else if (c.nombre === "Asistencia") {
         if (impartidas) { const aus = asis.filter(a => a.estudiante_id === e.id).reduce((s, a) => s + (PESO_AUS27[a.estado] || 0), 0); n = Math.max(0, (1 - aus / impartidas) * 100); }
       } else {

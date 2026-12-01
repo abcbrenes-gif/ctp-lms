@@ -160,11 +160,14 @@ async function mejorarMateriaDetalle27(materiaId) {
   nav.insertAdjacentHTML("beforeend", `<button class="cat-navlink" data-materia-tab="estudiantes" type="button">👥 Estudiantes</button><button class="cat-navlink" data-materia-tab="asistencia" type="button">✋ Asistencia</button>`);
   const ultimoPanel = [...wrap.querySelectorAll("[data-materia-panel]")].pop();
   ultimoPanel.insertAdjacentHTML("afterend", `<div data-materia-panel="estudiantes" style="display:none"><div id="md-est"><p class="p27-mut">Cargando…</p></div></div><div data-materia-panel="asistencia" style="display:none"><div id="md-asis"><p class="p27-mut">Cargando…</p></div></div>`);
+  if (typeof pestanasEval27 === "function") pestanasEval27(m, nav, ultimoPanel);
   const abrir = k => {
     nav.querySelectorAll("[data-materia-tab]").forEach(b => b.classList.toggle("active", b.dataset.materiaTab === k));
     wrap.querySelectorAll("[data-materia-panel]").forEach(p => p.style.display = p.dataset.materiaPanel === k ? "" : "none");
     try { sessionStorage.setItem("mat27_ult_" + m.id, k); } catch (e) {}
     if (k === "estudiantes" || k === "asistencia") cargarEstAsis27(m, color);
+    if ((k === "plan-ev" || k === "calif") && typeof cargarTabEval27 === "function") cargarTabEval27(k, m);
+    const lay = wrap.querySelector(".md27"); if (lay) lay.classList.toggle("md27-ancho", k !== "temas");
   };
   nav.querySelectorAll("[data-materia-tab]").forEach(b => b.addEventListener("click", () => abrir(b.dataset.materiaTab)));
   // Índice lateral + contenido
@@ -338,6 +341,8 @@ async function rutaTema27({ m, x, RA, cuerpo, irTab, estadoTema }) {
     sb.from("publicaciones").select("contenido").eq("id", x.id).maybeSingle()]);
   const subIds = (subs || []).map(s => s.id);
   const { data: trab } = subIds.length ? await sb.from("trabajos_cotidianos").select("id,titulo,subtema_id,indicador_id,fecha").in("subtema_id", subIds) : { data: [] };
+  const { data: indTema } = await sb.from("indicadores").select("id,letra,descripcion,categoria,fecha_evaluacion").eq("publicacion_id", x.id);
+  (indTema || []).forEach(i => { if (!(indRA || []).some(y => y.id === i.id)) (indRA || []).push(i); });
   const extraInd = [...new Set((trab || []).map(t => t.indicador_id).filter(id => id && !(indRA || []).some(i => i.id === id)))];
   const { data: indTr } = extraInd.length ? await sb.from("indicadores").select("id,letra,descripcion,categoria,fecha_evaluacion").in("id", extraInd) : { data: [] };
   const inds = [...(indRA || []), ...(indTr || [])];
@@ -363,9 +368,9 @@ async function rutaTema27({ m, x, RA, cuerpo, irTab, estadoTema }) {
       inicio: [{ ic: "📖", t: "Introducción del tema", sub: "Resultado de aprendizaje del programa, introducción, presentaciones, libros, PDF y videos", go: () => introTema27({ m, x, cuerpo, volver: pintar }) }],
       desarrollo: (subs || []).map(s => ({ ic: "📄", t: s.titulo, sub: "Subtema", go: () => verPagina("#/subtema/" + s.id, s.titulo) })),
       practica: (trab || []).map(t => ({ ic: "🛠️", t: t.titulo || "Trabajo", sub: ((subs || []).find(s => s.id === t.subtema_id) || {}).titulo || "", go: () => verPagina("#/subtema/" + t.subtema_id, t.titulo) })),
-      evaluacion: inds.map(i => ({ ic: "📊", t: (i.letra ? i.letra + ". " : "") + i.descripcion, sub: i.categoria + (i.fecha_evaluacion ? " · " + i.fecha_evaluacion : ""), go: () => irTab("indicadores") })),
+      evaluacion: inds.map(i => ({ ic: i.categoria === "Pruebas" ? "🧪" : "📊", t: (i.letra ? i.letra + ". " : "") + i.descripcion, sub: i.categoria + (i.fecha_evaluacion ? " · " + i.fecha_evaluacion : "") + " · tocar para calificar", go: () => calificarIndicador27(m, i.id) })),
       cierre: []};
-    const vacio = { inicio: "Agregue una pregunta generadora o una actividad para arrancar.", desarrollo: "Este tema no tiene subtemas. Créelos desde la introducción del tema (pestaña Subtemas).", practica: "No hay trabajos cotidianos en los subtemas de este tema.", evaluacion: "No hay indicadores ligados al RA de este tema. Créelos en la pestaña Indicadores.", cierre: "Agregue un repaso, una conclusión o una actividad de cierre." };
+    const vacio = { inicio: "Agregue una pregunta generadora o una actividad para arrancar.", desarrollo: "Este tema no tiene subtemas. Créelos desde la introducción del tema (pestaña Subtemas).", practica: "No hay trabajos cotidianos en los subtemas de este tema.", evaluacion: "Todavía no hay evaluación para este tema. Toque «➕ Crear evaluación de este tema».", cierre: "Agregue un repaso, una conclusión o una actividad de cierre." };
     cuerpo.innerHTML = `<div class="ru27-wrap"><div class="ru27-cab"><small>Unidad ${esc27(r.unidad || "")} · Resultado de aprendizaje</small><h3>${esc27(r.resultado || "")}</h3>
         ${r.saberes ? `<details><summary>Saberes esenciales</summary><div class="ru27-sab">${String(r.saberes).replace(/<script/gi, "")}</div></details>` : ""}
         <div class="ru27-prog"><span class="mt27-bar"><i style="width:${hechas() / 5 * 100}%"></i></span><b>${hechas()} de 5 fases hechas</b>
@@ -378,8 +383,9 @@ async function rutaTema27({ m, x, RA, cuerpo, irTab, estadoTema }) {
             ${P.map((y, j) => `<div class="ru27-it ru27-mio"><span>${y.url ? "🔗" : "📝"}</span><span><b>${esc27(y.titulo || "Nota")}</b>${y.texto ? `<small class="ru27-txt">${esc27(y.texto)}</small>` : ""}</span>
               <span class="ru27-acc">${y.url ? `<a href="${esc27(y.url)}" target="_blank" rel="noopener" class="tm27-abrir">Abrir ↗</a>` : ""}<button type="button" data-quitar="${fk}:${j}" title="Quitar">✕</button></span></div>`).join("")}
             ${!A.length && !P.length ? `<p class="p27-mut ru27-vac">${vacio[fk]}</p>` : ""}</div>
-          <div class="ru27-add"><button type="button" class="btn small secondary" data-add="${fk}">＋ Nota o enlace</button>${["inicio", "practica", "cierre"].includes(fk) ? `<button type="button" class="btn small secondary" data-ia="${fk}">✨ Sugerir con IA</button>` : ""}</div></div></li>`; }).join("")}</ol></div>`;
+          <div class="ru27-add">${fk === "evaluacion" ? `<button type="button" class="btn small" data-crear-ev>➕ Crear evaluación de este tema</button>` : ""}<button type="button" class="btn small secondary" data-add="${fk}">＋ Nota o enlace</button>${["inicio", "practica", "cierre"].includes(fk) ? `<button type="button" class="btn small secondary" data-ia="${fk}">✨ Sugerir con IA</button>` : ""}</div></div></li>`; }).join("")}</ol></div>`;
     cuerpo.querySelector("#ru-pag").onclick = () => verPagina("#/apartado/" + x.id, x.titulo);
+    const ce = cuerpo.querySelector("[data-crear-ev]"); if (ce) ce.onclick = () => crearEvaluacion27(m, { resultado_id: x.resultado_id, publicacion_id: x.id, tema: x.titulo }, () => rutaTema27({ m, x, RA, cuerpo, irTab, estadoTema }));
     cuerpo.querySelectorAll("[data-fe]").forEach(b => b.onclick = () => guardarFase(b.dataset.fe, { estado: b.dataset.ev }));
     cuerpo.querySelectorAll("[data-auto]").forEach(b => b.onclick = () => { const [fk, j] = b.dataset.auto.split(":"); auto[fk][j].go(); });
     cuerpo.querySelectorAll("[data-quitar]").forEach(b => b.onclick = () => { const [fk, j] = b.dataset.quitar.split(":"); if (!confirm("¿Quitar esta nota de la ruta?")) return; const L = [...(fila(fk).items || [])]; L.splice(Number(j), 1); guardarFase(fk, { items: L }); });
