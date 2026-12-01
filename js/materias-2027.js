@@ -360,7 +360,7 @@ async function rutaTema27({ m, x, RA, cuerpo, irTab, estadoTema }) {
   };
   function pintar() {
     const auto = {
-      inicio: [{ ic: "📖", t: "Introducción del tema", sub: pub && pub.contenido ? "Escrita" : "Todavía sin escribir", go: () => verPagina("#/apartado/" + x.id, "Introducción · " + (x.titulo || "")) }],
+      inicio: [{ ic: "📖", t: "Introducción del tema", sub: "Resultado de aprendizaje del programa, introducción, presentaciones, libros, PDF y videos", go: () => introTema27({ m, x, cuerpo, volver: pintar }) }],
       desarrollo: (subs || []).map(s => ({ ic: "📄", t: s.titulo, sub: "Subtema", go: () => verPagina("#/subtema/" + s.id, s.titulo) })),
       practica: (trab || []).map(t => ({ ic: "🛠️", t: t.titulo || "Trabajo", sub: ((subs || []).find(s => s.id === t.subtema_id) || {}).titulo || "", go: () => verPagina("#/subtema/" + t.subtema_id, t.titulo) })),
       evaluacion: inds.map(i => ({ ic: "📊", t: (i.letra ? i.letra + ". " : "") + i.descripcion, sub: i.categoria + (i.fecha_evaluacion ? " · " + i.fecha_evaluacion : ""), go: () => irTab("indicadores") })),
@@ -409,4 +409,120 @@ function notaFase27(r, fase, pre, guardar) {
     if (o.url && !/^https?:\/\//i.test(o.url.trim())) return toast27("El enlace debe empezar con https://", 1);
     md.cerrar(); guardar({ titulo: o.titulo.trim(), texto: o.texto.trim(), url: o.url.trim() || null });
   };
+}
+
+// ═════════════ 📖 Introducción del tema (pedido del docente, 30-11-2026) ═════════════
+// 1) Resultado de aprendizaje tal como viene en el programa de estudio (saberes, estrategias, evidencias).
+// 2) Introducción del tema (editable, con IA).  3) Presentación por cada tema estratégico (saber esencial).
+// 4) Libros y documentos (PDF, Word).  5) Videos (YouTube/enlace o archivo).  Todo queda en «materiales».
+const MAX_MB27 = 50;
+const limpio27 = h => String(h || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+// Saberes en el orden del programa. Los renglones que terminan en «:» (p. ej. «Nómina:») son títulos de grupo.
+function saberesLista27(html) {
+  const vistos = new Set(), out = [];
+  String(html || "").replace(/<li[^>]*>/gi, "\n").split(/<br\s*\/?>|<\/p>|<\/div>|<\/li>|\n/i).map(limpio27).forEach(t => {
+    t = t.replace(/^[•·\-–\s]+/, "").trim(); if (t.length < 3) return;
+    const grupo = /:$/.test(t); t = t.replace(/:$/, "").trim();
+    if (!grupo && vistos.has(t.toLowerCase())) return; vistos.add(t.toLowerCase());
+    out.push({ t, grupo });
+  });
+  return out.slice(0, 60);
+}
+const claveSaber27 = t => t.toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
+const urlMat27 = x => x.tipo === "link" ? x.ruta : sb.storage.from("materiales").getPublicUrl(x.ruta).data.publicUrl;
+const ytId27 = u => { const m = String(u || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/); return m ? m[1] : null; };
+async function introTema27({ m, x, cuerpo, volver }) {
+  cuerpo.innerHTML = `<p class="p27-mut" style="padding:20px">Cargando…</p>`;
+  const [{ data: ra }, { data: pub }, { data: mats }] = await Promise.all([
+    x.resultado_id ? sb.from("resultados_aprendizaje").select("*").eq("id", x.resultado_id).maybeSingle() : { data: null },
+    sb.from("publicaciones").select("id,titulo,contenido").eq("id", x.id).maybeSingle(),
+    sb.from("materiales").select("*").eq("publicacion_id", x.id).is("subtema_id", null).order("creado_en")]);
+  const { data: prog } = ra && ra.programa_id ? await sb.from("programa").select("unidad,subarea,nivel,tiempo_estimado").eq("id", ra.programa_id).maybeSingle() : { data: null };
+  let M = mats || [];
+  const saberes = saberesLista27(ra && ra.saberes);
+  const cat = x => x.categoria || (/video|mp4|webm/i.test(x.tipo || "") || ytId27(x.ruta) ? "video" : /presentation|powerpoint|pptx?$/i.test((x.tipo || "") + x.nombre) ? "presentacion" : "documento");
+  const icono = x => ({ video: "🎬", presentacion: "🎞️", libro: "📚", documento: "📄" }[cat(x)] || "📎");
+  const verUrl = x => { const u = urlMat27(x); return /\.(pptx?|docx?|xlsx?)$/i.test(x.ruta || "") && x.tipo !== "link" ? "https://view.officeapps.live.com/op/view.aspx?src=" + encodeURIComponent(u) : u; };
+  const filaMat = x => `<div class="in27-mat"><span>${icono(x)}</span><span class="in27-mt"><b>${esc27(x.nombre || "Recurso")}</b><small>${x.tipo === "link" ? "Enlace" : (x.tamano_bytes ? (x.tamano_bytes / 1048576).toFixed(1) + " MB" : "Archivo")}</small></span>
+    <a href="${esc27(verUrl(x))}" target="_blank" rel="noopener" class="btn small secondary">Ver ↗</a><button type="button" class="in27-x" data-borrar="${x.id}" title="Quitar">✕</button></div>`;
+  const videoHTML = x => { const id = ytId27(x.ruta); if (id) return `<div class="in27-vid"><iframe src="https://www.youtube.com/embed/${id}" title="${esc27(x.nombre)}" allowfullscreen loading="lazy"></iframe><div class="in27-vcab"><b>${esc27(x.nombre)}</b><button type="button" class="in27-x" data-borrar="${x.id}">✕</button></div></div>`;
+    if (x.tipo !== "link") return `<div class="in27-vid"><video src="${esc27(urlMat27(x))}" controls preload="metadata"></video><div class="in27-vcab"><b>${esc27(x.nombre)}</b><button type="button" class="in27-x" data-borrar="${x.id}">✕</button></div></div>`;
+    return filaMat(x); };
+  const subidor = (k, acepta, txt) => `<div class="in27-sub"><label class="btn small">⬆️ ${txt}<input type="file" hidden data-subir="${k}" accept="${acepta}"></label>
+    <button type="button" class="btn small secondary" data-enlace="${k}">🔗 Agregar enlace</button><span class="p27-mut" data-est="${k}"></span></div>`;
+  const pintar = () => {
+    const pres = M.filter(y => cat(y) === "presentacion"), libros = M.filter(y => ["libro", "documento"].includes(cat(y)) && !y.saber), videos = M.filter(y => cat(y) === "video");
+    const items = saberes.filter(z => !z.grupo);
+    const porSaber = k => pres.filter(y => y.saber === k), presSueltas = pres.filter(y => !y.saber || !items.some(z => claveSaber27(z.t) === y.saber));
+    cuerpo.innerHTML = `<div class="ru27-sub"><button type="button" class="btn small secondary" id="in-atras">← Volver a la ruta del tema</button><b>📖 Introducción · ${esc27(x.titulo || "")}</b></div>
+    <div class="ru27-wrap in27">
+      <section class="in27-ra"><div class="in27-eti">🎯 Resultado de aprendizaje · Programa de estudio${prog ? ` · ${esc27(prog.subarea || "")} ${prog.unidad ? "· Unidad " + esc27(prog.unidad) : ""}${prog.tiempo_estimado ? " · " + esc27(prog.tiempo_estimado) : ""}` : ""}</div>
+        <h2>${esc27(limpio27(ra ? ra.resultado : x.ra))}</h2>
+        <div class="in27-grid">
+          ${ra && ra.saberes ? `<div class="in27-caja"><h4>📚 Saberes esenciales</h4><div class="in27-html">${String(ra.saberes).replace(/<script[\s\S]*?<\/script>/gi, "")}</div></div>` : ""}
+          ${ra && limpio27(ra.estrategias) ? `<div class="in27-caja"><h4>🧭 Estrategias de mediación</h4><div class="in27-html">${String(ra.estrategias).replace(/<script[\s\S]*?<\/script>/gi, "")}</div></div>` : ""}
+          ${ra && limpio27(ra.evidencias) ? `<div class="in27-caja"><h4>🧾 Evidencias</h4><div class="in27-html">${String(ra.evidencias).replace(/<script[\s\S]*?<\/script>/gi, "")}</div></div>` : ""}
+          ${!ra ? `<p class="p27-mut">Este tema no está ligado a un resultado del programa.</p>` : ""}</div></section>
+      <section class="in27-sec"><div class="in27-scab"><h3>📖 Introducción al tema</h3><span><button type="button" class="btn small secondary" id="in-ia">✨ Redactar con IA</button><button type="button" class="btn small" id="in-guardar">💾 Guardar</button></span></div>
+        <div class="in27-intro roa-editable roa-html" contenteditable="true" id="in-texto">${pub && pub.contenido ? pub.contenido : ""}</div><small class="p27-mut" id="in-msg">Escriba aquí la introducción que verán los estudiantes.</small></section>
+      <section class="in27-sec"><div class="in27-scab"><h3>🎞️ Presentaciones por tema estratégico</h3><small class="p27-mut">Una o más por cada saber esencial del programa</small></div>
+        ${items.length ? `<div class="in27-saberes">${(() => { let n = 0; return saberes.map((z, i) => { if (z.grupo) return `<div class="in27-grupo">${esc27(z.t)}</div>`; n++; const k = claveSaber27(z.t), L = porSaber(k);
+          return `<div class="in27-saber ${L.length ? "ok" : ""}"><div class="in27-scab2"><span class="in27-num">${L.length ? "✓" : n}</span><b>${esc27(z.t)}</b>${subidor("pres:" + i, ".ppt,.pptx,.pdf,.key,.odp", "Subir presentación")}</div>${L.map(filaMat).join("")}</div>`; }).join(""); })()}</div>`
+          : `<p class="p27-mut">El resultado no tiene saberes esenciales en el programa. Puede subir presentaciones generales:</p>`}
+        ${presSueltas.length ? `<h4 class="in27-h4">Otras presentaciones</h4>${presSueltas.map(filaMat).join("")}` : ""}
+        ${!items.length ? subidor("pres:-1", ".ppt,.pptx,.pdf,.key,.odp", "Subir presentación") : ""}</section>
+      <section class="in27-sec"><div class="in27-scab"><h3>📚 Libros y documentos</h3><small class="p27-mut">PDF, Word o libros digitales (máx. ${MAX_MB27} MB por archivo)</small></div>
+        ${libros.map(filaMat).join("") || `<p class="p27-mut">Todavía no hay libros ni documentos.</p>`}${subidor("libro", ".pdf,.doc,.docx,.epub,.txt,.xls,.xlsx", "Subir libro o PDF")}</section>
+      <section class="in27-sec"><div class="in27-scab"><h3>🎬 Videos</h3><small class="p27-mut">Pegue un enlace de YouTube (recomendado) o suba un video corto (máx. ${MAX_MB27} MB)</small></div>
+        <div class="in27-vids">${videos.map(videoHTML).join("")}</div>${!videos.length ? `<p class="p27-mut">Todavía no hay videos.</p>` : ""}${subidor("video", "video/*", "Subir video")}</section>
+    </div>`;
+    cuerpo.querySelector("#in-atras").onclick = volver;
+    cuerpo.querySelector("#in-guardar").onclick = async () => {
+      const html = cuerpo.querySelector("#in-texto").innerHTML;
+      const { error } = await sb.from("publicaciones").update({ contenido: html }).eq("id", x.id);
+      cuerpo.querySelector("#in-msg").textContent = error ? "❌ " + error.message : "✅ Introducción guardada.";
+      if (pub) pub.contenido = html;
+    };
+    cuerpo.querySelector("#in-ia").onclick = async e => {
+      const b = e.target; if (!ra) return toast27("Este tema no tiene resultado de aprendizaje ligado.", 1);
+      if (limpio27(cuerpo.querySelector("#in-texto").innerHTML) && !confirm("¿Reemplazar la introducción escrita por un borrador de la IA? (Puede revisarlo antes de guardar.)")) return;
+      b.disabled = true; b.textContent = "✨ Redactando…";
+      try {
+        const r = await fetch("/api/generar-introduccion", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ resultado: ra.resultado, saberes: ra.saberes, estrategias: ra.estrategias, evidencias: ra.evidencias, instrucciones: "Tema: " + (x.titulo || "") }) });
+        const j = await r.json(); if (!r.ok) throw new Error(j.error || "Error");
+        cuerpo.querySelector("#in-texto").innerHTML = String(j.texto || "").split(/\n{2,}/).map(p => `<p>${esc27(p).replace(/\n/g, "<br>")}</p>`).join("");
+        cuerpo.querySelector("#in-msg").textContent = "Borrador de la IA: revíselo y toque 💾 Guardar.";
+      } catch (err) { toast27(err.message, 1); }
+      b.disabled = false; b.textContent = "✨ Redactar con IA";
+    };
+    const destino = k => { const [c, i] = k.split(":"); return c === "pres" ? { categoria: "presentacion", saber: Number(i) >= 0 ? claveSaber27(saberes[Number(i)].t) : null } : { categoria: c, saber: null }; };
+    cuerpo.querySelectorAll("[data-subir]").forEach(inp => inp.onchange = async () => {
+      const f = inp.files[0]; if (!f) return; const k = inp.dataset.subir, st = cuerpo.querySelector(`[data-est="${k}"]`);
+      if (f.size > MAX_MB27 * 1048576) { st.textContent = `❌ Pesa ${(f.size / 1048576).toFixed(0)} MB; el máximo es ${MAX_MB27} MB. Súbalo a YouTube u OneDrive y agregue el enlace.`; inp.value = ""; return; }
+      st.textContent = "Subiendo…";
+      const ruta = `${x.id}/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const { error: e1 } = await sb.storage.from("materiales").upload(ruta, f, { contentType: f.type || undefined });
+      if (e1) { st.textContent = "❌ No se pudo subir: " + e1.message; return; }
+      const { data: fila, error: e2 } = await sb.from("materiales").insert({ publicacion_id: x.id, nombre: f.name, ruta, tipo: f.type || null, tamano_bytes: f.size, ...destino(k) }).select("*").maybeSingle();
+      if (e2) { st.textContent = "❌ " + e2.message; return; }
+      M.push(fila); pintar(); toast27("Archivo subido.");
+    });
+    cuerpo.querySelectorAll("[data-enlace]").forEach(b => b.onclick = () => {
+      const k = b.dataset.enlace, md = modal27("🔗 Agregar enlace", `<div class="f27"><label class="f27-ancho">Nombre<input name="nombre" placeholder="${k === "video" ? "Video: ¿qué es un pasivo?" : "Presentación en Canva / Google Slides"}"></label>
+        <label class="f27-ancho">Enlace<input name="url" placeholder="https://…"></label></div><p><button class="btn" id="en-ok">Agregar</button></p>`, 560);
+      md.el.querySelector("#en-ok").onclick = async () => {
+        const o = leerForm27(md.el); let u = o.url.trim(); if (!u) return toast27("Pegue el enlace.", 1); if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+        const { data: fila, error } = await sb.from("materiales").insert({ publicacion_id: x.id, nombre: o.nombre.trim() || u, ruta: u, tipo: "link", tamano_bytes: null, ...destino(k) }).select("*").maybeSingle();
+        if (error) return toast27(error.message, 1);
+        md.cerrar(); M.push(fila); pintar();
+      };
+    });
+    cuerpo.querySelectorAll("[data-borrar]").forEach(b => b.onclick = async () => {
+      const y = M.find(z => String(z.id) === b.dataset.borrar); if (!y || !confirm(`¿Quitar «${y.nombre}» de este tema?`)) return;
+      const { error } = await sb.from("materiales").delete().eq("id", y.id); if (error) return toast27(error.message, 1);
+      if (y.tipo !== "link") await sb.storage.from("materiales").remove([y.ruta]);
+      M = M.filter(z => z.id !== y.id); pintar();
+    });
+  };
+  pintar();
 }
