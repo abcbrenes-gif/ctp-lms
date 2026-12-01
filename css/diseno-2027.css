@@ -243,3 +243,25 @@ body.tm27-abierto { overflow: hidden; } body.tm27-abierto #fab27 { display: none
 .tm27-ftx { flex: 1; min-width: 0; display: flex; flex-direction: column; } .tm27-ftx small { color: var(--b-mut); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tm27-pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; color: var(--ec); background: color-mix(in srgb, var(--ec) 16%, transparent); white-space: nowrap; }
 .tm27-abrir { color: var(--b-mut); font-size: 13px; white-space: nowrap; }
+/* Ruta por RA (5 fases) */
+.ru27-ras { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+.ru27-ra { flex: 0 0 auto; min-width: 118px; display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; color: var(--ink); background: var(--b-card); border: 1px solid var(--b-line); border-radius: 14px; padding: 9px 12px; cursor: pointer; }
+.ru27-ra small { color: var(--b-mut); font-size: 12px; } .ru27-ra .mt27-bar { margin: 4px 0 2px; } .ru27-ra.on { border-color: var(--mc); box-shadow: 0 0 0 2px var(--mc); }
+.ru27-cab { background: color-mix(in srgb, var(--mc) 10%, var(--b-card)); border: 1px solid color-mix(in srgb, var(--mc) 35%, transparent); border-radius: 18px; padding: 14px 18px; margin-bottom: 16px; }
+.ru27-cab small { color: var(--b-mut); font-weight: 600; } .ru27-cab h3 { margin: 4px 0 8px; font-size: 18px; line-height: 1.35; }
+.ru27-cab details summary { cursor: pointer; font-weight: 700; font-size: 14px; } .ru27-sab { font-size: 14px; margin-top: 6px; }
+.ru27-prog { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; } .ru27-prog .mt27-bar { flex: 1; min-width: 120px; margin: 0; }
+.ru27-fases { list-style: none; margin: 0; padding: 0; position: relative; }
+.ru27-fases::before { content: ""; position: absolute; left: 19px; top: 20px; bottom: 20px; width: 3px; background: var(--b-line); border-radius: 3px; }
+.ru27-f { display: flex; gap: 14px; margin-bottom: 14px; position: relative; }
+.ru27-pt { flex: 0 0 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 16px; background: var(--paper); border: 3px solid var(--fc); color: var(--fc); z-index: 1; }
+.ru27-fc { flex: 1; min-width: 0; background: var(--b-card); border: 1px solid var(--b-line); border-left: 4px solid var(--fc); border-radius: 16px; padding: 12px 14px; }
+.ru27-fcab { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; } .ru27-fn { font-weight: 800; font-size: 16px; } .ru27-fcab small { color: var(--b-mut); flex: 1; min-width: 160px; }
+.ru27-est { display: flex; border: 1px solid var(--b-line); border-radius: 10px; overflow: hidden; }
+.ru27-est button { border: 0; background: none; color: var(--b-mut); font: inherit; font-size: 12.5px; padding: 5px 10px; cursor: pointer; } .ru27-est button.on { background: var(--fc); color: #fff; font-weight: 700; }
+.ru27-items { display: flex; flex-direction: column; gap: 6px; }
+.ru27-it { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--b-line); border-radius: 12px; padding: 8px 10px; cursor: pointer; }
+.ru27-it > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; } .ru27-it small { color: var(--b-mut); font-size: 12px; }
+button.ru27-it:hover { border-color: var(--mc); } .ru27-mio { cursor: default; border-style: dashed; } .ru27-txt { white-space: pre-wrap; }
+.ru27-acc { display: flex; gap: 8px; align-items: center; } .ru27-acc button { border: 0; background: none; color: var(--b-mut); cursor: pointer; font-size: 14px; }
+.ru27-add { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; } .ru27-vac { margin: 2px 0; }

@@ -214,7 +214,7 @@ async function cargarEstAsis27(m, color) {
 const ESTADOS27 = [["por_dar", "Por dar", "#94a3b8"], ["en_curso", "En curso", "#f59e0b"], ["impartido", "Impartido", "#16a34a"]];
 if (/[?&]embed=1/.test(location.search)) document.documentElement.classList.add("embed27");
 async function temas27(m, abrirTab) {
-  const { data: prog } = await sb.from("programa").select("id,unidad,resultados_aprendizaje(id,resultado)").eq("materia_id", m.id).order("id");
+  const { data: prog } = await sb.from("programa").select("id,unidad,resultados_aprendizaje(id,resultado,saberes,impartido)").eq("materia_id", m.id).order("id");
   const RA = (prog || []).flatMap(p => (p.resultados_aprendizaje || []).map(r => ({ ...r, unidad: p.unidad })));
   const [{ data: aps }, { data: cuad }] = await Promise.all([
     RA.length ? sb.from("publicaciones").select("id,titulo,resultado_id,habilitado,cuadro_id,estado_clase,orden_tema").in("resultado_id", RA.map(r => r.id)).eq("tipo", "apartado").order("id") : { data: [] },
@@ -228,13 +228,13 @@ async function temas27(m, abrirTab) {
   const est = k => ESTADOS27.find(e => e[0] === k) || ESTADOS27[0];
   const ind = document.getElementById("md-ind"); if (!ind) return;
   let sel = Number(localStorage.getItem("tm27_sel_" + m.id)) || (orden[0] && orden[0].id);
-  let modo = localStorage.getItem("tm27_modo") || "lector";
+  let modo = localStorage.getItem("tm27_modo2") || "ruta";
   let abiertos = {}; try { abiertos = JSON.parse(localStorage.getItem("mat27_ind_" + m.id) || "{}"); } catch (e) {}
 
   // Panel Contenido: vista nueva arriba; lo anterior queda en «Organizar cuadros».
   const panel = document.querySelector('[data-materia-panel="temas"]');
   const viejo = document.getElementById("materia-apartados");
-  panel.insertAdjacentHTML("afterbegin", `<div id="tm27"><div class="tm27-barra"><div class="mt27-vista"><button type="button" data-modo="lector">📋 Lista</button><button type="button" data-modo="tablero">🗂️ Tablero</button></div>
+  panel.insertAdjacentHTML("afterbegin", `<div id="tm27"><div class="tm27-barra"><div class="mt27-vista"><button type="button" data-modo="ruta">🛤️ Ruta por RA</button><button type="button" data-modo="lector">📋 Lista</button><button type="button" data-modo="tablero">🗂️ Tablero</button></div>
     <span class="p27-mut" id="tm27-cuenta"></span></div><div id="tm27-vista"></div></div>
     <details class="tm27-org"><summary>⚙️ Organizar cuadros y temas (crear cuadros, asignar temas, habilitar)</summary><div id="tm27-org"></div></details>`);
   if (viejo) document.getElementById("tm27-org").appendChild(viejo);
@@ -277,12 +277,24 @@ async function temas27(m, abrirTab) {
     c.querySelector("[data-volver]").onclick = () => history.back();
     c.querySelector("[data-inicio]").onclick = () => cerrarFull();
   }
+  function abrirPagina(hash, titulo, sub) {
+    let c = document.querySelector(".tm27-full");
+    if (!c) { c = document.createElement("div"); c.className = "tm27-full"; document.body.appendChild(c); document.body.classList.add("tm27-abierto"); try { history.pushState({ tm27: hash }, "", location.hash); } catch (e) {} }
+    c.style.setProperty("--mc", colorMat27(m));
+    c.innerHTML = `<div class="tm27-fbar"><button type="button" class="tm27-fbtn" data-volver title="Volver a la materia">← <span>${esc27(nombreMat27(m))}</span></button>
+      <a class="tm27-fbtn" href="#/" data-inicio title="Inicio de la plataforma">🏠 <span>Inicio</span></a>
+      <div class="tm27-ltit"><small>${esc27(sub || "")}</small><b>${esc27(titulo || "")}</b></div></div>
+      <iframe class="tm27-frame" src="${location.pathname}?embed=1${hash}" title="${esc27(titulo || "")}"></iframe>`;
+    c.querySelector("[data-volver]").onclick = () => history.back();
+    c.querySelector("[data-inicio]").onclick = () => cerrarFull();
+  }
   function cerrarFull() { document.querySelector(".tm27-full")?.remove(); document.body.classList.remove("tm27-abierto"); }
   window.addEventListener("popstate", () => { if (document.querySelector(".tm27-full")) cerrarFull(); });
   function pintarVista() {
     document.querySelectorAll("[data-modo]").forEach(b => b.classList.toggle("on", b.dataset.modo === modo));
     const v = document.getElementById("tm27-vista"); if (!v) return;
     if (!T.length) { v.innerHTML = `<div class="p27-vacio">Esta materia todavía no tiene temas.</div>`; return; }
+    if (modo === "ruta") { v.dataset.t = ""; return rutaRA27({ m, RA, T, v, abrirTema, abrirPagina, irTab: abrirTab }); }
     if (modo === "lector") {
       v.innerHTML = grupos.map(g => `<div class="tm27-gr"><div class="tm27-grcab">${esc27(g.t)}<small>${g.L.filter(x => x.estado_clase === "impartido").length} de ${g.L.length} impartidos</small></div>
         ${g.L.map(x => `<button type="button" class="tm27-fila ${x.id === sel ? "on" : ""}" data-fila="${x.id}"><span class="tm27-num">${x.n}</span><span class="tm27-ftx"><b>${esc27(x.titulo || x.ra)}</b>${x.titulo && x.ra && x.titulo !== x.ra ? `<small>${esc27(x.ra)}</small>` : ""}</span>
@@ -308,7 +320,105 @@ async function temas27(m, abrirTab) {
       col.addEventListener("drop", e => { e.preventDefault(); col.classList.remove("sobre"); cambiarEstado(Number(e.dataTransfer.getData("text/plain")), col.dataset.col); });
     });
   }
-  document.querySelectorAll("[data-modo]").forEach(b => b.onclick = () => { modo = b.dataset.modo; try { localStorage.setItem("tm27_modo", modo); } catch (e) {} pintarVista(); });
+  document.querySelectorAll("[data-modo]").forEach(b => b.onclick = () => { modo = b.dataset.modo; try { localStorage.setItem("tm27_modo2", modo); } catch (e) {} pintarVista(); });
   window.addEventListener("hashchange", () => cerrarFull(), { once: true });
   pintarIndice(); pintarVista();
+}
+
+// ═════════════ 🛤️ Ruta por RA: cada resultado de aprendizaje en 5 fases (opción B, 30-11-2026) ═════════════
+// Inicio → Desarrollo → Práctica → Evaluación → Cierre. Desarrollo, Práctica y Evaluación se llenan solos
+// con los temas, subtemas, trabajos e indicadores ligados al RA; en todas el docente agrega notas o enlaces.
+// Cada fase tiene su estado (Pendiente / En curso / Hecha), guardado en ruta_fases.
+const FASES27 = [
+  ["inicio", "🌱", "Inicio", "Activar ideas previas y presentar el resultado de aprendizaje."],
+  ["desarrollo", "📘", "Desarrollo", "Temas y subtemas del RA."],
+  ["practica", "🛠️", "Práctica", "Trabajos cotidianos y ejercicios del RA."],
+  ["evaluacion", "📊", "Evaluación", "Indicadores con los que se evalúa el RA."],
+  ["cierre", "🏁", "Cierre", "Repaso, conclusiones y retroalimentación."]];
+const EST_FASE27 = [["pendiente", "Pendiente", "#94a3b8"], ["en_curso", "En curso", "#f59e0b"], ["hecha", "Hecha", "#16a34a"]];
+async function rutaRA27({ m, RA, T, v, abrirTema, abrirPagina, irTab }) {
+  if (!RA.length) { v.innerHTML = `<div class="p27-vacio">Esta materia no tiene resultados de aprendizaje. Cárguelos en <a href="#/programa">Programa</a>.</div>`; return; }
+  v.innerHTML = `<p class="p27-mut">Cargando la ruta…</p>`;
+  const apIds = T.map(t => t.id), raIds = RA.map(r => r.id);
+  const [{ data: subs }, { data: inds }, { data: filas }] = await Promise.all([
+    apIds.length ? sb.from("subtemas").select("id,titulo,publicacion_id,orden").in("publicacion_id", apIds).order("orden") : { data: [] },
+    sb.from("indicadores").select("id,letra,descripcion,categoria,resultado_id,fecha_evaluacion").eq("materia_id", m.id).in("resultado_id", raIds),
+    sb.from("ruta_fases").select("*").eq("materia_id", m.id)]);
+  const subIds = (subs || []).map(x => x.id), indIds = (inds || []).map(x => x.id);
+  const [{ data: t1 }, { data: t2 }] = await Promise.all([
+    subIds.length ? sb.from("trabajos_cotidianos").select("id,titulo,subtema_id,indicador_id,fecha").in("subtema_id", subIds) : { data: [] },
+    indIds.length ? sb.from("trabajos_cotidianos").select("id,titulo,subtema_id,indicador_id,fecha").in("indicador_id", indIds) : { data: [] }]);
+  const trabajos = [...new Map([...(t1 || []), ...(t2 || [])].map(x => [x.id, x])).values()];
+  const F = {}; (filas || []).forEach(f => F[f.resultado_id + "|" + f.fase] = f);
+  const fila = (r, f) => F[r.id + "|" + f] || { estado: "pendiente", items: [] };
+  let selRA = Number(localStorage.getItem("ruta27_" + m.id)) || RA[0].id; if (!RA.some(r => r.id === selRA)) selRA = RA[0].id;
+  const hechas = r => FASES27.filter(([k]) => fila(r, k).estado === "hecha").length;
+  const guardarFase = async (r, fase, cambios) => {
+    const actual = fila(r, fase), nueva = { materia_id: m.id, resultado_id: r.id, fase, estado: actual.estado, items: actual.items || [], ...cambios, actualizado_en: new Date().toISOString() };
+    F[r.id + "|" + fase] = nueva; pintar();
+    const { error } = await sb.from("ruta_fases").upsert(nueva, { onConflict: "materia_id,resultado_id,fase" }); if (error) toast27(error.message, 1);
+  };
+  const pintar = () => {
+    const r = RA.find(x => x.id === selRA), k = RA.indexOf(r);
+    const temas = T.filter(t => t.resultado_id === r.id), tIds = temas.map(t => t.id);
+    const misSubs = (subs || []).filter(x => tIds.includes(x.publicacion_id)), misInds = (inds || []).filter(x => x.resultado_id === r.id);
+    const misTrab = trabajos.filter(x => misSubs.some(s => s.id === x.subtema_id) || misInds.some(i => i.id === x.indicador_id));
+    const auto = {
+      inicio: temas.slice(0, 1).map(t => ({ ic: "📖", t: "Introducción: " + (t.titulo || t.ra), go: () => abrirTema(t.id) })),
+      desarrollo: [...temas.map(t => ({ ic: "📘", t: t.titulo || t.ra, sub: t.estado_clase === "impartido" ? "Impartido" : t.estado_clase === "en_curso" ? "En curso" : "", go: () => abrirTema(t.id) })),
+        ...misSubs.map(s => ({ ic: "📄", t: s.titulo, sub: "Subtema", go: () => abrirPagina("#/subtema/" + s.id, s.titulo, "Subtema · " + nombreMat27(m)) }))],
+      practica: misTrab.map(x => ({ ic: "🛠️", t: x.titulo || "Trabajo", sub: x.fecha || "", go: () => x.subtema_id ? abrirPagina("#/subtema/" + x.subtema_id, x.titulo, "Trabajo cotidiano") : irTab("indicadores") })),
+      evaluacion: misInds.map(i => ({ ic: "📊", t: (i.letra ? i.letra + ". " : "") + i.descripcion, sub: i.categoria + (i.fecha_evaluacion ? " · " + i.fecha_evaluacion : ""), go: () => irTab("indicadores") })),
+      cierre: []};
+    const vacio = { inicio: "Agregue una pregunta generadora o una actividad para arrancar.", desarrollo: "Este RA todavía no tiene temas. Créelos en «Organizar cuadros y temas».", practica: "No hay trabajos cotidianos ligados a los subtemas o indicadores de este RA.", evaluacion: "No hay indicadores ligados a este RA. Créelos en la pestaña Indicadores.", cierre: "Agregue un repaso, una conclusión o una actividad de cierre." };
+    v.innerHTML = `<div class="ru27-ras">${RA.map((x, i) => `<button type="button" class="ru27-ra ${x.id === selRA ? "on" : ""}" data-ra="${x.id}"><b>RA ${i + 1}</b><span class="mt27-bar"><i style="width:${hechas(x) / 5 * 100}%"></i></span><small>${x.impartido ? "✓ impartido" : hechas(x) + "/5 fases"}</small></button>`).join("")}</div>
+      <div class="ru27-cab"><small>Unidad ${esc27(r.unidad || "")} · RA ${k + 1} de ${RA.length}</small><h3>${esc27(r.resultado)}</h3>
+        ${r.saberes ? `<details><summary>Saberes esenciales</summary><div class="ru27-sab">${String(r.saberes).replace(/<script/gi, "")}</div></details>` : ""}
+        <div class="ru27-prog"><span class="mt27-bar"><i style="width:${hechas(r) / 5 * 100}%"></i></span><b>${hechas(r)} de 5 fases hechas</b>
+          <button type="button" class="btn small ${r.impartido ? "secondary" : ""}" id="ru-imp">${r.impartido ? "✓ RA impartido (quitar)" : "Marcar RA como impartido"}</button></div></div>
+      <ol class="ru27-fases">${FASES27.map(([fk, ic, nombre, desc], i) => { const f = fila(r, fk), e = EST_FASE27.find(x => x[0] === f.estado) || EST_FASE27[0], A = auto[fk], P = f.items || [];
+        return `<li class="ru27-f" style="--fc:${e[2]}"><div class="ru27-pt">${f.estado === "hecha" ? "✓" : i + 1}</div><div class="ru27-fc">
+          <div class="ru27-fcab"><span class="ru27-fn">${ic} ${nombre}</span><small>${desc}</small>
+            <div class="ru27-est">${EST_FASE27.map(([ek, et]) => `<button type="button" class="${f.estado === ek ? "on" : ""}" data-fe="${fk}" data-ev="${ek}">${et}</button>`).join("")}</div></div>
+          <div class="ru27-items">${A.map((x, j) => `<button type="button" class="ru27-it" data-auto="${fk}:${j}"><span>${x.ic}</span><span><b>${esc27(x.t)}</b>${x.sub ? `<small>${esc27(x.sub)}</small>` : ""}</span><span class="tm27-abrir">Abrir ⤢</span></button>`).join("")}
+            ${P.map((x, j) => `<div class="ru27-it ru27-mio"><span>${x.url ? "🔗" : "📝"}</span><span><b>${esc27(x.titulo || "Nota")}</b>${x.texto ? `<small class="ru27-txt">${esc27(x.texto)}</small>` : ""}</span>
+              <span class="ru27-acc">${x.url ? `<a href="${esc27(x.url)}" target="_blank" rel="noopener" class="tm27-abrir">Abrir ↗</a>` : ""}<button type="button" data-quitar="${fk}:${j}" title="Quitar">✕</button></span></div>`).join("")}
+            ${!A.length && !P.length ? `<p class="p27-mut ru27-vac">${vacio[fk]}</p>` : ""}</div>
+          <div class="ru27-add"><button type="button" class="btn small secondary" data-add="${fk}">＋ Nota o enlace</button>${["inicio", "practica", "cierre"].includes(fk) ? `<button type="button" class="btn small secondary" data-ia="${fk}">✨ Sugerir con IA</button>` : ""}</div></div></li>`; }).join("")}</ol>`;
+    v.querySelectorAll("[data-ra]").forEach(b => b.onclick = () => { selRA = Number(b.dataset.ra); try { localStorage.setItem("ruta27_" + m.id, selRA); } catch (e) {} pintar(); });
+    v.querySelectorAll("[data-fe]").forEach(b => b.onclick = () => guardarFase(r, b.dataset.fe, { estado: b.dataset.ev }));
+    v.querySelectorAll("[data-auto]").forEach(b => b.onclick = () => { const [fk, j] = b.dataset.auto.split(":"); auto[fk][j].go(); });
+    v.querySelectorAll("[data-quitar]").forEach(b => b.onclick = () => { const [fk, j] = b.dataset.quitar.split(":"); if (!confirm("¿Quitar esta nota de la ruta?")) return; const L = [...(fila(r, fk).items || [])]; L.splice(Number(j), 1); guardarFase(r, fk, { items: L }); });
+    v.querySelectorAll("[data-add]").forEach(b => b.onclick = () => notaFase27(r, b.dataset.add, null, it => guardarFase(r, b.dataset.add, { items: [...(fila(r, b.dataset.add).items || []), it] })));
+    v.querySelectorAll("[data-ia]").forEach(b => b.onclick = async () => {
+      const fk = b.dataset.ia, nombre = FASES27.find(x => x[0] === fk)[2]; b.disabled = true; b.textContent = "✨ Pensando…";
+      try {
+        const res = await api27("profe-ia", { accion: "asistente", docente: session.nombre, contexto: `Materia: ${m.nombre}, sección ${m.seccion}. RA: ${r.resultado}. Saberes: ${String(r.saberes || "").replace(/<[^>]+>/g, " ").slice(0, 1500)}. Temas: ${temas.map(t => t.titulo).join("; ")}.`,
+          mensajes: [{ role: "user", content: `Proponé UNA actividad para la fase de ${nombre} de este resultado de aprendizaje (lección de 40 a 80 minutos, ETP del MEP). Respondé solo con dos partes: TITULO| (máximo 10 palabras) y TEXTO| (pasos breves, materiales y producto esperado, máximo 120 palabras).` }] });
+        const t = res.texto.match(/TITULO\|\s*(.+)/i), x = res.texto.match(/TEXTO\|\s*([\s\S]+)/i);
+        notaFase27(r, fk, { titulo: t ? t[1].trim() : nombre, texto: x ? x[1].trim() : res.texto }, it => guardarFase(r, fk, { items: [...(fila(r, fk).items || []), it] }));
+      } catch (e) { toast27(e.message, 1); }
+      b.disabled = false; b.textContent = "✨ Sugerir con IA";
+    });
+    document.getElementById("ru-imp").onclick = async () => {
+      const nuevo = !r.impartido;
+      if (!confirm(nuevo ? `¿Marcar el RA ${k + 1} como impartido en el programa?` : `¿Quitar la marca de impartido al RA ${k + 1}?`)) return;
+      const { error } = await sb.from("resultados_aprendizaje").update({ impartido: nuevo }).eq("id", r.id); if (error) return toast27(error.message, 1);
+      r.impartido = nuevo; pintar();
+    };
+  };
+  pintar();
+}
+function notaFase27(r, fase, pre, guardar) {
+  const nombre = (FASES27.find(x => x[0] === fase) || [])[2] || "";
+  const md = modal27(`＋ ${nombre} · nota o enlace`, `<div class="f27">
+    <label class="f27-ancho">Título<input name="titulo" value="${esc27((pre && pre.titulo) || "")}" placeholder="ej. Lluvia de ideas: ¿qué debe la empresa?"></label>
+    <label class="f27-ancho">Descripción o pasos (opcional)<textarea name="texto" rows="5">${esc27((pre && pre.texto) || "")}</textarea></label>
+    <label class="f27-ancho">Enlace (opcional: video, presentación, OneDrive)<input name="url" placeholder="https://…"></label></div>
+    <p><button class="btn" id="nf-ok">Agregar a ${esc27(nombre)}</button></p>`, 620);
+  md.el.querySelector("#nf-ok").onclick = () => {
+    const o = leerForm27(md.el); if (!o.titulo.trim() && !o.texto.trim()) return toast27("Escriba al menos el título.", 1);
+    if (o.url && !/^https?:\/\//i.test(o.url.trim())) return toast27("El enlace debe empezar con https://", 1);
+    md.cerrar(); guardar({ titulo: o.titulo.trim(), texto: o.texto.trim(), url: o.url.trim() || null });
+  };
 }
