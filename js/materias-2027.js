@@ -418,10 +418,24 @@ function notaFase27(r, fase, pre, guardar) {
 const MAX_MB27 = 50;
 const limpio27 = h => String(h || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 // Saberes en el orden del programa. Los renglones que terminan en «:» (p. ej. «Nómina:») son títulos de grupo.
-function saberesLista27(html) {
+// Se lee con el navegador (DOMParser) para aguantar el HTML que trae Word (estilos mso, viñetas «·» en Symbol).
+function saberesLista27(raw) {
+  let html = String(raw || "");
+  if (/&lt;\s*\/?\s*(p|li|span|div|br)\b/i.test(html)) { const t = document.createElement("textarea"); t.innerHTML = html; html = t.value; }
+  const d = new DOMParser().parseFromString(html, "text/html");
+  d.querySelectorAll("style,script,xml,meta,link,title").forEach(e => e.remove());
+  // Cada bloque (p, li, div…) y cada <br> es un renglón; el texto suelto entre bloques también cuenta.
+  const BLOQ = "li,p,div,h1,h2,h3,h4,h5,h6,td,th,dt,dd,ul,ol,table,tr";
+  d.querySelectorAll("br").forEach(e => e.replaceWith("\u2029"));
+  d.body.querySelectorAll(BLOQ).forEach(e => { e.before("\u2029"); e.after("\u2029"); });
+  let lineas = d.body.textContent.split("\u2029");
+  // Texto plano sin párrafos (p. ej. «…extranjera:  Cuentas por pagar.  Impuesto…»): se separa por saltos o dobles espacios.
+  if (!d.body.querySelector(BLOQ)) lineas = lineas.flatMap(t => t.split(/\n|\t| {2,}|\u00a0{2,}/)).flatMap(t => /:\s+\S/.test(t) && t.length > 60 ? t.split(/(?<=:)\s+/) : [t]);
   const vistos = new Set(), out = [];
-  String(html || "").replace(/<li[^>]*>/gi, "\n").split(/<br\s*\/?>|<\/p>|<\/div>|<\/li>|\n/i).map(limpio27).forEach(t => {
-    t = t.replace(/^[•·\-–\s]+/, "").trim(); if (t.length < 3) return;
+  lineas = lineas.flatMap(t => { const m = String(t).match(/^(.*\.)\s+([A-ZÁÉÍÓÚÑ][^.]{2,60}:\s*)$/); return m ? [m[1], m[2]] : [t]; });
+  lineas.forEach(t => {
+    t = t.replace(/\u00a0/g, " ").replace(/\s+/g, " ").replace(/^[\s•·§▪■●◦\-–—*]+/, "").replace(/\s[•·]\s/g, " ").trim();
+    if (t.length < 3 || /^[\W\d]+$/.test(t)) return;
     const grupo = /:$/.test(t); t = t.replace(/:$/, "").trim();
     if (!grupo && vistos.has(t.toLowerCase())) return; vistos.add(t.toLowerCase());
     out.push({ t, grupo });
