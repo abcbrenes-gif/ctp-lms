@@ -1,7 +1,7 @@
 // Plataforma 2027 · Juegos y simuladores dentro de la evaluación (pedido del docente, 01-12-2026: opción A + B).
 //  A · 🔗 Ligar al indicador: un indicador de Trabajo cotidiano, Tareas o Proyectos puede tener como evidencia uno o
 //      varios juegos/simuladores/actividades de la plataforma (todos guardan su % en actividades_estudiante) o una
-//      práctica de convocatoria. Con la escala (85 % → 3, 60 % → 2, 35 % → 1, menos → 0) la plataforma PROPONE el nivel;
+//      práctica de convocatoria o una práctica del Aula de Conta (mejor % de sus evaluaciones). Con la escala (85 % → 3, 60 % → 2, 35 % → 1, menos → 0) la plataforma PROPONE el nivel;
 //      el docente lo revisa y guarda (los puntos del juego no son la nota: solo son evidencia).
 //  B · 🗂️ Evidencias: bandeja por materia con todo lo que hicieron los estudiantes en juegos y simuladores, con
 //      «➕ Al portafolio» (el portafolio de evidencias es parte del trabajo cotidiano en la ETP).
@@ -16,16 +16,20 @@ const tipoSim27 = t => { const C = t.contenido_actividad || {}; return C.simulad
 async function evidenciasMateria27(mid) {
   const { data: em } = await sb.from("estudiante_materias").select("estudiante_id").eq("materia_id", mid);
   const ids = (em || []).map(x => x.estudiante_id);
-  if (!ids.length) return { ids, trabajos: [], res: [], conv: [] };
-  const [res, conv] = await Promise.all([
+  if (!ids.length) return { ids, trabajos: [], res: [], conv: [], aula: [] };
+  const [res, conv, aulaR] = await Promise.all([
     todas27(() => sb.from("actividades_estudiante").select("trabajo_id,estudiante_id,porcentaje,puntaje,completado,actualizado_en,creado_en").in("estudiante_id", ids).order("creado_en")),
-    todas27(() => sb.from("convocatoria_practicas").select("estudiante_id,practica,aciertos,total,intentos,actualizado").in("estudiante_id", ids).order("id"))]);
+    todas27(() => sb.from("convocatoria_practicas").select("estudiante_id,practica,aciertos,total,intentos,actualizado").in("estudiante_id", ids).order("id")),
+    sb.rpc("aula_conta_resumen", { ids })]);
+  // Aula de Conta: mejor % de las evaluaciones de cada práctica (empresa), resumido en la base de datos.
+  const aula = ((aulaR && aulaR.data) || []).map(a => ({ ...a, mejor: a.mejor == null ? null : Number(a.mejor) }));
   const tIds = [...new Set(res.map(r => r.trabajo_id).filter(Boolean))];
   const { data: trabajos } = tIds.length ? await sb.from("trabajos_cotidianos").select("id,titulo,tipo_actividad,fecha,creado_en,contenido_actividad").in("id", tIds) : { data: [] };
-  return { ids, trabajos: (trabajos || []).filter(t => !/^(portal_padres|plan_2027|plan_practica|encargados|notas_periodo|ajustes_nota)$/.test((t.contenido_actividad || {}).estrategia || "")), res, conv };
+  return { ids, aula, trabajos: (trabajos || []).filter(t => !/^(portal_padres|plan_2027|plan_practica|encargados|notas_periodo|ajustes_nota)$/.test((t.contenido_actividad || {}).estrategia || "")), res, conv };
 }
 // % de un estudiante en una fuente.
 function pctFuente27(ev, f, estId) {
+  if (f.tipo === "aula") { const a = ev.aula.find(x => x.estudiante_id === estId && x.clave === f.clave); return a ? a.mejor : null; }
   if (f.tipo === "convocatoria") { const c = ev.conv.find(x => x.estudiante_id === estId && x.practica === f.practica); return c && c.total ? 100 * c.aciertos / c.total : null; }
   const L = ev.res.filter(r => r.trabajo_id === f.trabajo_id && r.estudiante_id === estId && r.porcentaje != null);
   if (!L.length) return null;
@@ -45,10 +49,11 @@ function propuestaIndicador27(ev, fuentes, estId) {
 async function ligarFuentes27(m, ind, alGuardar) {
   const [ev, { data: ya }] = await Promise.all([evidenciasMateria27(m.id), sb.from("indicador_fuentes").select("*").eq("indicador_id", ind.id)]);
   const escala = (ya && ya[0] && ya[0].escala) || ESCALA27, modo = (ya && ya[0] && ya[0].modo) || "mejor";
-  const ligado = f => (ya || []).some(y => y.tipo === f.tipo && (f.tipo === "convocatoria" ? y.practica === f.practica : y.trabajo_id === f.trabajo_id));
+  const ligado = f => (ya || []).some(y => y.tipo === f.tipo && (f.tipo === "convocatoria" ? y.practica === f.practica : f.tipo === "aula" ? y.clave === f.clave : y.trabajo_id === f.trabajo_id));
   const N = ev.ids.length;
   const opciones = [...ev.trabajos.map(t => ({ tipo: "trabajo", trabajo_id: t.id, titulo: t.titulo || "Actividad", sub: tipoSim27(t), n: new Set(ev.res.filter(r => r.trabajo_id === t.id).map(r => r.estudiante_id)).size })),
-    ...[...new Set(ev.conv.map(c => c.practica))].sort().map(p => ({ tipo: "convocatoria", practica: p, titulo: "Práctica de convocatoria " + p, sub: "Convocatoria", n: ev.conv.filter(c => c.practica === p).length }))];
+    ...[...new Set(ev.conv.map(c => c.practica))].sort().map(p => ({ tipo: "convocatoria", practica: p, titulo: "Práctica de convocatoria " + p, sub: "Convocatoria", n: ev.conv.filter(c => c.practica === p).length })),
+    ...[...new Set(ev.aula.filter(a => a.mejor != null).map(a => a.clave))].map(k => { const A = ev.aula.filter(a => a.clave === k && a.mejor != null); return { tipo: "aula", clave: k, titulo: "Aula de Conta · " + A[0].nombre, sub: "Aula de Conta (evaluaciones)", n: A.length }; })];
   const md = modal27(`🔗 Juegos y simuladores como evidencia · ${esc27(ind.letra ? ind.letra + ". " : "")}${esc27(ind.descripcion).slice(0, 60)}`, `
     <p class="p27-mut">Escoja qué juegos, simuladores o actividades de la plataforma sirven de evidencia para este indicador. Su porcentaje de logro <b>propone</b> el nivel; usted lo revisa antes de guardar la nota.</p>
     ${opciones.length ? `<div class="ev27-ras">${opciones.map((o, k) => `<label class="ev27-rach"><input type="checkbox" data-o="${k}" ${ligado(o) ? "checked" : ""}><span><b>${esc27(o.titulo)}</b> <small class="p27-mut">${esc27(o.sub)} · ${o.n} de ${N} estudiantes con resultado</small></span></label>`).join("")}</div>`
@@ -65,7 +70,7 @@ async function ligarFuentes27(m, ind, alGuardar) {
     const sel = [...md.el.querySelectorAll("[data-o]:checked")].map(c => opciones[c.dataset.o]);
     await sb.from("indicador_fuentes").delete().eq("indicador_id", ind.id);
     if (sel.length) {
-      const { error } = await sb.from("indicador_fuentes").insert(sel.map(s => ({ indicador_id: ind.id, tipo: s.tipo, trabajo_id: s.trabajo_id || null, practica: s.practica || null, titulo: s.titulo, escala: esc, modo: o.modo })));
+      const { error } = await sb.from("indicador_fuentes").insert(sel.map(s => ({ indicador_id: ind.id, tipo: s.tipo, trabajo_id: s.trabajo_id || null, practica: s.practica || null, clave: s.clave || null, titulo: s.titulo, escala: esc, modo: o.modo })));
       if (error) return toast27(error.message, 1);
     }
     md.cerrar(); toast27(sel.length ? `${sel.length} evidencia(s) ligada(s).` : "Se quitaron los enlaces."); alGuardar && alGuardar();
@@ -98,7 +103,9 @@ async function bandejaEvidencias27(m, cont) {
       const mejores = [...est].map(e => Math.max(...R.filter(r => r.estudiante_id === e).map(r => Number(r.porcentaje))));
       return { tipo: "trabajo", id: t.id, titulo: t.titulo || "Actividad", sub: tipoSim27(t), n: est.size, prom: mejores.length ? r1(mejores.reduce((a, b) => a + b, 0) / mejores.length) : null, fecha: String(t.fecha || t.creado_en || "").slice(0, 10), lig: F.filter(f => f.tipo === "trabajo" && f.trabajo_id === t.id) }; }),
     ...[...new Set(ev.conv.map(c => c.practica))].sort().map(p => { const C = ev.conv.filter(c => c.practica === p && c.total);
-      return { tipo: "convocatoria", id: p, titulo: "Práctica de convocatoria " + p, sub: "Convocatoria", n: C.length, prom: C.length ? r1(C.reduce((a, c) => a + 100 * c.aciertos / c.total, 0) / C.length) : null, fecha: "", lig: F.filter(f => f.tipo === "convocatoria" && f.practica === p) }; })]
+      return { tipo: "convocatoria", id: p, titulo: "Práctica de convocatoria " + p, sub: "Convocatoria", n: C.length, prom: C.length ? r1(C.reduce((a, c) => a + 100 * c.aciertos / c.total, 0) / C.length) : null, fecha: "", lig: F.filter(f => f.tipo === "convocatoria" && f.practica === p) }; }),
+    ...[...new Set(ev.aula.filter(a => a.mejor != null).map(a => a.clave))].map(k => { const A = ev.aula.filter(a => a.clave === k && a.mejor != null);
+      return { tipo: "aula", id: k, titulo: "Aula de Conta · " + A[0].nombre, sub: "Aula de Conta", n: A.length, prom: r1(A.reduce((s, a) => s + a.mejor, 0) / A.length), fecha: String(A.reduce((x, a) => a.actualizado > x ? a.actualizado : x, "")).slice(0, 10), lig: F.filter(f => f.tipo === "aula" && f.clave === k) }; })]
     .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
   let eid = sessionStorage.getItem("evb27_" + m.id) || "";
   const pintar = () => {
@@ -123,6 +130,7 @@ async function bandejaEvidencias27(m, cont) {
   const estudianteHTML = e => {
     const L = filas.map((f, k) => { let pct = null, veces = 0;
       if (f.tipo === "trabajo") { const R = ev.res.filter(r => r.trabajo_id === f.id && r.estudiante_id === e.id && r.porcentaje != null); veces = R.length; if (R.length) pct = r1(Math.max(...R.map(r => Number(r.porcentaje)))); }
+      else if (f.tipo === "aula") { const a = ev.aula.find(x => x.clave === f.id && x.estudiante_id === e.id); if (a && a.mejor != null) { pct = r1(a.mejor); veces = a.evaluaciones; } }
       else { const c = ev.conv.find(c => c.practica === f.id && c.estudiante_id === e.id); if (c && c.total) { pct = r1(100 * c.aciertos / c.total); veces = c.intentos || 1; } }
       return pct == null ? "" : `<div class="in27-mat"><span>🎮</span><span class="in27-mt"><b>${esc27(f.titulo)}</b><small>${esc27(f.sub)} · mejor resultado ${pct} % (nivel ${nivelDe27(pct)})${veces > 1 ? ` · ${veces} intentos` : ""}</small></span><button type="button" class="btn small secondary" data-port="${k}|${pct}">➕ Al portafolio</button></div>`; }).join("");
     return L || `<p class="p27-mut">${esc27(nom27(e))} todavía no tiene resultados en juegos ni simuladores.</p>`;
@@ -133,7 +141,7 @@ async function bandejaEvidencias27(m, cont) {
     const md = modal27("🔗 ¿De qué indicador es evidencia «" + esc27(f.titulo) + "»?", `<div class="ev27-ras">${L.map(i => `<button type="button" class="ev27-rach" data-i="${i.id}" style="text-align:left;cursor:pointer"><span><b>${esc27(i.letra || "•")}</b> [${esc27(i.categoria)}] ${esc27(i.descripcion)}</span></button>`).join("")}</div>`, 720);
     md.el.querySelectorAll("[data-i]").forEach(b => b.onclick = async () => {
       const ind = d.I.find(i => i.id === Number(b.dataset.i)), { data: ya } = await sb.from("indicador_fuentes").select("escala,modo").eq("indicador_id", ind.id).limit(1);
-      const { error } = await sb.from("indicador_fuentes").insert({ indicador_id: ind.id, tipo: f.tipo, trabajo_id: f.tipo === "trabajo" ? f.id : null, practica: f.tipo === "convocatoria" ? f.id : null, titulo: f.titulo, escala: (ya && ya[0] && ya[0].escala) || ESCALA27, modo: (ya && ya[0] && ya[0].modo) || "mejor" });
+      const { error } = await sb.from("indicador_fuentes").insert({ indicador_id: ind.id, tipo: f.tipo, trabajo_id: f.tipo === "trabajo" ? f.id : null, practica: f.tipo === "convocatoria" ? f.id : null, clave: f.tipo === "aula" ? f.id : null, titulo: f.titulo, escala: (ya && ya[0] && ya[0].escala) || ESCALA27, modo: (ya && ya[0] && ya[0].modo) || "mejor" });
       if (error) return toast27(error.message, 1); md.cerrar(); toast27(`Ligada al indicador ${ind.letra || ""}. Califíquelo desde el Plan con «⚡».`); bandejaEvidencias27(m, cont);
     });
   };
