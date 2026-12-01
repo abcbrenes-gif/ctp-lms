@@ -107,18 +107,31 @@ async function bandejaEvidencias27(m, cont) {
     ...[...new Set(ev.aula.filter(a => a.mejor != null).map(a => a.clave))].map(k => { const A = ev.aula.filter(a => a.clave === k && a.mejor != null);
       return { tipo: "aula", id: k, titulo: "Aula de Conta · " + A[0].nombre, sub: "Aula de Conta", n: A.length, prom: r1(A.reduce((s, a) => s + a.mejor, 0) / A.length), fecha: String(A.reduce((x, a) => a.actualizado > x ? a.actualizado : x, "")).slice(0, 10), lig: F.filter(f => f.tipo === "aula" && f.clave === k) }; })]
     .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
-  let eid = sessionStorage.getItem("evb27_" + m.id) || "";
+  let eid = sessionStorage.getItem("evb27_" + m.id) || "", vista = sessionStorage.getItem("evv27_" + m.id) || "exp";
   const pintar = () => {
     const e = d.ests.find(x => x.id === eid);
-    cont.innerHTML = `<p class="p27-mut">Todo lo que los estudiantes de ${esc27(m.seccion)} hicieron en juegos, simuladores y actividades de la plataforma. Los puntos del juego <b>no son la nota</b>: son evidencia para el nivel del indicador y para el portafolio.</p>
+    const sub = `<div class="ev27-subtabs"><button type="button" data-v="exp" class="${vista === "exp" ? "on" : ""}">👤 Expediente por estudiante</button><button type="button" data-v="act" class="${vista === "act" ? "on" : ""}">🎮 Actividades de la sección</button></div>`;
+    if (vista === "exp") {
+      const i = d.ests.findIndex(x => x.id === eid);
+      cont.innerHTML = `${sub}<p class="p27-mut">Todo lo de cada estudiante en ${esc27(m.nombre)}: sus calificaciones con la retroalimentación, lo que hizo en las plataformas (con sus respuestas), los archivos que subió y su portafolio. Se llena solo cada vez que trabaja o sube algo.</p>
+        <div class="p27-barra xp27-sel"><button type="button" class="btn small secondary" id="xp-ant" ${i <= 0 ? "disabled" : ""}>‹</button><label style="flex:1">Estudiante <select id="evb-e"><option value="">Escoja…</option>${d.ests.map(x => `<option value="${esc27(x.id)}" ${x.id === eid ? "selected" : ""}>${esc27(nom27(x))}</option>`).join("")}</select></label><button type="button" class="btn small secondary" id="xp-sig" ${i < 0 || i >= d.ests.length - 1 ? "disabled" : ""}>›</button></div>
+        <div id="evb-est">${e ? "" : `<p class="p27-mut">Escoja un estudiante para ver su expediente.</p>`}</div>`;
+      const ir = k => { eid = d.ests[k].id; try { sessionStorage.setItem("evb27_" + m.id, eid); } catch (er) {} pintar(); };
+      cont.querySelector("#xp-ant").onclick = () => i > 0 && ir(i - 1);
+      cont.querySelector("#xp-sig").onclick = () => i < d.ests.length - 1 && ir(i + 1);
+      if (e && typeof expedienteEstudiante27 === "function") expedienteEstudiante27(m, d, ev, e, cont.querySelector("#evb-est"));
+    } else {
+    cont.innerHTML = `${sub}<p class="p27-mut">Todo lo que los estudiantes de ${esc27(m.seccion)} hicieron en juegos, simuladores y actividades de la plataforma. Los puntos del juego <b>no son la nota</b>: son evidencia para el nivel del indicador y para el portafolio.</p>
       <h3>🎮 Actividades con resultados</h3>
       ${filas.length ? `<div class="t27-scroll"><table class="t27"><thead><tr><th>Actividad</th><th>Tipo</th><th class="n">Estudiantes</th><th class="n">Promedio</th><th>Evidencia de</th><th></th></tr></thead><tbody>
         ${filas.map((f, k) => `<tr><td><b>${esc27(f.titulo)}</b>${f.fecha ? `<br><small class="p27-mut">${esc27(f.fecha)}</small>` : ""}</td><td>${esc27(f.sub)}</td><td class="n">${f.n}/${N}</td><td class="n">${f.prom ?? "—"} %</td>
           <td>${f.lig.length ? f.lig.map(l => `<span class="b-pill">${esc27(letra(l.indicador_id))}</span>`).join(" ") : `<small class="p27-mut">sin ligar</small>`}</td><td><button type="button" class="btn small secondary" data-lig="${k}">🔗 Ligar a indicador</button></td></tr>`).join("")}</tbody></table></div>`
         : `<div class="p27-vacio">Todavía no hay resultados de juegos ni simuladores en esta sección.</div>`}
-      <h3>👤 Evidencias por estudiante</h3>
+      <h3>➕ Pasar resultados al portafolio</h3>
       <div class="p27-barra"><label style="flex:1">Estudiante <select id="evb-e"><option value="">Escoja…</option>${d.ests.map(x => `<option value="${esc27(x.id)}" ${x.id === eid ? "selected" : ""}>${esc27(nom27(x))}</option>`).join("")}</select></label></div>
       <div id="evb-est">${e ? estudianteHTML(e) : `<p class="p27-mut">Escoja un estudiante para ver sus resultados y pasarlos al portafolio.</p>`}</div>`;
+    }
+    cont.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { vista = b.dataset.v; try { sessionStorage.setItem("evv27_" + m.id, vista); } catch (er) {} pintar(); });
     cont.querySelector("#evb-e").onchange = x => { eid = x.target.value; try { sessionStorage.setItem("evb27_" + m.id, eid); } catch (er) {} pintar(); };
     cont.querySelectorAll("[data-lig]").forEach(b => b.onclick = () => elegirIndicador(filas[b.dataset.lig]));
     cont.querySelectorAll("[data-port]").forEach(b => b.onclick = async () => {

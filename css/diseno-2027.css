@@ -339,3 +339,41 @@ button.ru27-it:hover { border-color: var(--mc); } .ru27-mio { cursor: default; b
 .ev27-solo-ind #indicador-form, .ev27-solo-ind div:has(> #abrir-crear-prueba-materia) { display: none !important; }
 .ev27-solo-crear #lista-indicadores-holder, .ev27-solo-crear .row:has(> #calificar-todos-btn), .ev27-solo-crear #calificar-todos-holder, .ev27-solo-crear #proyecto-integral-holder { display: none !important; }
 .ev27-herr .ind-card[hidden] { display: none !important; }
+
+/* 🗂️ Expediente del estudiante */
+.xp27-sel { align-items: flex-end; gap: .5rem; }
+.xp27 { display: flex; flex-direction: column; gap: 1rem; margin-top: .6rem; }
+.xp27 section { background: var(--surface, rgba(255,255,255,.03)); border: 1px solid var(--border, rgba(148,163,184,.25)); border-radius: 14px; padding: .9rem 1rem; }
+.xp27 h3 { margin: 0 0 .6rem; font-size: 1.02rem; }
+.xp27-cab { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: center; justify-content: space-between; padding: 1rem 1.1rem; border-radius: 16px; background: linear-gradient(135deg, var(--mc, #0f766e), color-mix(in srgb, var(--mc, #0f766e) 55%, #1e293b)); color: #fff; }
+.xp27-cab h2 { margin: 0; font-size: 1.3rem; color: #fff; }
+.xp27-cab small { opacity: .9; }
+.xp27-kpis { display: flex; flex-wrap: wrap; gap: .5rem; }
+.xp27-kpis span { display: flex; flex-direction: column; align-items: center; min-width: 78px; padding: .35rem .6rem; border-radius: 10px; background: rgba(255,255,255,.16); }
+.xp27-kpis b { font-size: 1.15rem; }
+.xp27-per + .xp27-per { margin-top: .9rem; padding-top: .9rem; border-top: 1px dashed var(--border, rgba(148,163,184,.35)); }
+.xp27-per-cab { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+.xp27-comp { margin: .5rem 0; }
+.xp27-comp-cab { font-weight: 600; margin-bottom: .3rem; }
+.xp27-comp-cab small { font-weight: 400; opacity: .75; margin-left: .3rem; }
+.xp27-it, .xp27-arch { display: flex; gap: .6rem; align-items: flex-start; padding: .45rem .55rem; border-radius: 10px; background: rgba(148,163,184,.07); margin-bottom: .35rem; }
+.xp27-letra { flex: 0 0 1.8rem; height: 1.8rem; border-radius: 8px; display: grid; place-items: center; font-weight: 700; background: rgba(15,118,110,.18); }
+.xp27-itx, .xp27-arch > div { flex: 1; min-width: 0; }
+.xp27-itx small, .xp27-arch small { display: inline; }
+.xp27-itx > small { display: block; opacity: .75; }
+.xp27-retro { margin-top: .3rem; font-size: .83rem; padding: .35rem .5rem; border-left: 3px solid #f59e0b; background: rgba(245,158,11,.08); border-radius: 6px; }
+.xp27-nota { flex: 0 0 auto; white-space: nowrap; font-size: .8rem; font-weight: 700; padding: .2rem .55rem; border-radius: 999px; }
+.xp27-bien { background: rgba(22,163,74,.18); color: #15803d; }
+.xp27-medio { background: rgba(234,179,8,.2); color: #a16207; }
+.xp27-bajo { background: rgba(220,38,38,.16); color: #b91c1c; }
+.xp27-pend { background: rgba(148,163,184,.18); color: inherit; font-weight: 500; }
+.xp27-act { padding: .5rem .6rem; border-radius: 10px; background: rgba(148,163,184,.07); margin-bottom: .4rem; }
+.xp27-act-cab { display: flex; justify-content: space-between; gap: .6rem; align-items: flex-start; }
+.xp27-lig { display: block; margin-top: .2rem; opacity: .8; }
+.xp27-resp { margin-top: .35rem; }
+.xp27-resp > summary { cursor: pointer; font-size: .85rem; font-weight: 600; }
+.xp27-resp-cuerpo, .xp27-int { margin-top: .35rem; font-size: .85rem; }
+.xp27-json { margin: .2rem 0 .2rem 1rem; padding: 0; font-size: .82rem; }
+.xp27-desc { font-size: .84rem; margin: .2rem 0; white-space: pre-wrap; }
+.xp27-pie { font-size: .75rem; opacity: .7; text-align: center; margin: 0; }
+.xp27-print .xp27-cab { -webkit-print-color-adjust: exact; print-color-adjust: exact; }

@@ -337,7 +337,7 @@ async function libroCalificaciones27(m, cont) {
 // Pestañas nuevas: 📑 Plan de evaluación y 📊 Calificaciones (se agregan en mejorarMateriaDetalle27).
 function pestanasEval27(m, nav, ultimoPanel) {
   const ind = nav.querySelector('[data-materia-tab="indicadores"]');
-  const html = `<button class="cat-navlink" data-materia-tab="plan-ev" type="button">📑 Plan de evaluación</button><button class="cat-navlink" data-materia-tab="calif" type="button">📊 Calificaciones</button><button class="cat-navlink" data-materia-tab="evid" type="button">🗂️ Evidencias</button>`;
+  const html = `<button class="cat-navlink" data-materia-tab="plan-ev" type="button">📑 Plan de evaluación</button><button class="cat-navlink" data-materia-tab="calif" type="button">📊 Calificaciones</button><button class="cat-navlink" data-materia-tab="evid" type="button">🗂️ Expediente</button>`;
   if (ind) ind.insertAdjacentHTML("afterend", html); else nav.insertAdjacentHTML("beforeend", html);
   ultimoPanel.insertAdjacentHTML("afterend", `<div data-materia-panel="plan-ev" style="display:none"><div id="md-plan"></div></div><div data-materia-panel="calif" style="display:none"><div id="md-calif"></div></div><div data-materia-panel="evid" style="display:none"><div id="md-evid"></div></div>`);
 }
