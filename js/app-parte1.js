@@ -3035,7 +3035,13 @@ const ICO_EST = {
   simuladores: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>',
   juegos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8h10a4.5 4.5 0 0 1 4.4 5.4l-.7 3.4a2.5 2.5 0 0 1-4.3 1.2L14.5 16h-5l-1.9 2a2.5 2.5 0 0 1-4.3-1.2l-.7-3.4A4.5 4.5 0 0 1 7 8Z"/><path d="M8 11v3M6.5 12.5h3"/><path d="M15.5 12h.01M17.5 13.5h.01"/></svg>'
 };
+// Interruptores de la vista del estudiante (pedido del docente, 02-12-2026: se quitan los dos).
+const MOSTRAR_CONVOCATORIA_EST = false;   // tarjeta «Convocatoria» de los convocados
+const MOSTRAR_CALIFICACIONES_EST = false; // grupo «Calificaciones» (Exámenes, Mi calificación, Trabajo cotidiano, Notas y Tareas, Rúbrica, Asistencia)
 function gruposMenuEstudiante(s) {
+  return gruposMenuEstudianteTodos(s).filter(g => MOSTRAR_CALIFICACIONES_EST || g.k !== "notas");
+}
+function gruposMenuEstudianteTodos(s) {
   return [
     { k: "notas", ic: "📝", svg: ICO_EST.notas, color: "#5b8def", t: "Calificaciones", sub: "Trabajo cotidiano, notas, tareas, rúbrica y asistencia.", items: [...(typeof EXAMENES_ABIERTOS !== "undefined" && EXAMENES_ABIERTOS === true ? [["link:examen.html", "📝", "Exámenes"]] : []), ["calif", "📈", "Mi calificación"], ["tc", "📋", "Trabajo cotidiano"], ["notas", "📝", "Notas y Tareas"], ["rubrica", "📊", "Rúbrica"], ["asistencia", "🗓️", "Asistencia"]] },
     { k: "materias", ic: "📚", svg: ICO_EST.materias, color: "#f07b7b", t: "Mis materias", sub: "Temas, trabajos y material de clase.", items: [["materias-est", "📚", "Materias"], ...(esSeccion113(s.seccion) ? [["infografias", "🖼️", "Mis infografías"]] : [])] },
@@ -3059,7 +3065,7 @@ function grupoEstDeHash() { const m = location.hash.match(/^#\/g\/([a-z]+)/); re
 // Tarjeta especial «Convocatoria» solo para los estudiantes convocados de la 10-1.
 const CONVOCADOS_10_1 = ["4-0288-0526", "4-0287-0846", "4-0285-0003", "4-0286-0372"];
 function convocatoriaBannerHTML(s) {
-  if (!s || !CONVOCADOS_10_1.includes(s.id)) return "";
+  if (!MOSTRAR_CONVOCATORIA_EST || !s || !CONVOCADOS_10_1.includes(s.id)) return "";
   setTimeout(async () => {
     const el = document.getElementById("conv-prog"); if (!el) return;
     const { data } = await sb.from("convocatoria_practicas").select("practica, aciertos, total").eq("estudiante_id", s.id);
