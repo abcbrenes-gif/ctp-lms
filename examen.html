@@ -838,7 +838,7 @@ async function resultados(id){$("#app").innerHTML='<p class="muted">Cargando res
   const filas=(es||[]).map(e=>{const a=(ae||[]).find(x=>x.estudiante_id===e.id),dp=(a&&a.datos_prueba)||{},c=a?calificar(ex,a.respuestas||{},dp.manual||{}):null;
     return {e,a,dp,c,nom:[e.apellido1,e.apellido2,e.nombre].filter(Boolean).join(" ")}}).sort((x,y)=>x.nom.localeCompare(y.nom,"es"));
   const ent=filas.filter(f=>f.a&&f.a.completado),pend=ent.filter(f=>f.c.pend.length).length;
-  $("#app").innerHTML=`<div class="row" style="margin:4px 0 12px"><div style="margin-right:auto"><h1>📊 ${esc(ex.titulo)}</h1><p class="muted" style="margin:0">${esc(nomMat(ex.materia_id))} · ${fmtPts(tot)} puntos · ${fmtPts(ex.peso)} %</p></div><button class="pri" onclick="location.href='hoja-convocatoria.html?examen=${t.id}'" title="Una hoja por estudiante con su nota y APROBÓ / NO APROBÓ, para imprimir">📄 Hoja de resultado</button><button id="resAct" title="Vuelve a leer quién entró, quién entregó y las salidas">🔄 Actualizar</button><button onclick="location.hash='#/'">← Exámenes</button></div>
+  $("#app").innerHTML=`<div class="row" style="margin:4px 0 12px"><div style="margin-right:auto"><h1>📊 ${esc(ex.titulo)}</h1><p class="muted" style="margin:0">${esc(nomMat(ex.materia_id))} · ${fmtPts(tot)} puntos · ${fmtPts(ex.peso)} %</p></div><button class="pri" onclick="location.href='hoja-convocatoria.html?examen=${t.id}'" title="Una hoja por estudiante con su nota y APROBÓ / NO APROBÓ, para imprimir">📄 Hoja de resultado</button><button id="impTodos" title="Todos los exámenes entregados, uno por página">🖨️ Exámenes entregados</button><button id="resAct" title="Vuelve a leer quién entró, quién entregó y las salidas">🔄 Actualizar</button><button onclick="location.hash='#/'">← Exámenes</button></div>
    <div class="card"><div class="row"><span class="chip ok">${ent.length} entregados</span><span class="chip warn">${filas.filter(f=>f.a&&!f.a.completado).length} en curso</span><span class="chip">${filas.filter(f=>!f.a).length} sin iniciar</span>${pend?`<span class="chip bad">${pend} con ítems por calificar a mano</span>`:""}
      <span style="margin-left:auto"></span>${ex.indicador_id?`<button class="pri" id="regTodos" ${ent.length?"":"disabled"}>📥 Pasar notas a «Pruebas»</button>`:'<span class="small muted">Se registra en «Pruebas» al publicarlo.</span>'}</div>
    <p class="small muted" style="margin:8px 0 0">La nota se pasa sola a «Pruebas» cuando el examen no tiene ítems de desarrollo. Si tiene, califíquelos en <b>Calificar</b> y luego use <b>Pasar notas a «Pruebas»</b>.</p></div>
@@ -848,10 +848,12 @@ async function resultados(id){$("#app").innerHTML='<p class="muted">Cargando res
      return `<tr><td><b>${esc(f.nom)}</b><br><small class="muted">${esc(f.e.id)}</small></td><td>${est}${f.c&&f.c.pend.length&&f.a.completado?`<br><span class="chip bad">${f.c.pend.length} por calificar</span>`:""}</td>
       <td class="r">${pts!=null?fmtPts(pts)+" / "+fmtPts(tot):"—"}</td><td class="r">${nota!=null?fmtPts(nota)+" %":"—"}</td><td class="r">${nota!=null?fmtPts(nota*(+ex.peso||0)/100)+" %":"—"}</td>
       <td class="r">${notaReg[f.e.id]!=null?fmtPts(notaReg[f.e.id])+" pts":"—"}</td><td>${salidasHTML(f)}</td>
-      <td><div class="row">${f.a?`<button class="sm" data-cal="${esc(f.e.id)}">✍️ Calificar</button>`:""}${f.a&&f.a.completado?`<button class="sm" data-reab="${esc(f.e.id)}" title="Le permite seguir respondiendo">↺ Reabrir</button>`:""}</div></td></tr>`}).join("")||'<tr><td colspan="8">No hay estudiantes en esta sección.</td></tr>'}
+      <td><div class="row">${f.a?`<button class="sm" data-cal="${esc(f.e.id)}">✍️ Calificar</button>`:""}${f.a&&f.a.completado?`<button class="sm" data-impest="${esc(f.e.id)}" title="Imprimir o guardar en PDF el examen que hizo, con sus respuestas y puntos">🖨️ Examen</button>`:""}${f.a&&f.a.completado?`<button class="sm" data-reab="${esc(f.e.id)}" title="Le permite seguir respondiendo">↺ Reabrir</button>`:""}</div></td></tr>`}).join("")||'<tr><td colspan="8">No hay estudiantes en esta sección.</td></tr>'}
    </tbody></table></div>`;
   const ra=$("#resAct");if(ra)ra.onclick=()=>resultados(id);
   $$("[data-cal]").forEach(b=>b.onclick=()=>calificarEst(t,filas.find(f=>f.e.id===b.dataset.cal)));
+  $$("[data-impest]").forEach(b=>b.onclick=()=>imprimirEntregados(t,[filas.find(f=>f.e.id===b.dataset.impest)]));
+  const ie=$("#impTodos");if(ie)ie.onclick=()=>{const L=filas.filter(f=>f.a&&f.a.completado);if(!L.length)return alert("Todavía nadie ha entregado.");imprimirEntregados(t,L)};
   $$("[data-reab]").forEach(b=>b.onclick=async()=>{const f=filas.find(x=>x.e.id===b.dataset.reab);if(!confirm(`¿Reabrir el examen de ${f.nom}? Conserva lo que respondió y puede seguir hasta la hora de cierre.${ex.duracion?" El tiempo vuelve a contar desde que entre.":""}`))return;
     const dp={...f.dp,reabierto_ts:new Date().toISOString(),inicio_ts:ex.duracion?null:f.dp.inicio_ts};
     await sb.from("actividades_estudiante").update({completado:false,datos_prueba:dp}).eq("id",f.a.id);toast("Reabierto");resultados(id)});
@@ -895,6 +897,18 @@ function calificarEst(t,f){const ex=t.ex,resp=(f.a&&f.a.respuestas)||{},dp=f.dp|
     toast("💾 Calificación guardada");dlg.close();resultados(t.id)}}
 
 // ── Imprimir (versión en papel o solucionario) ──
+// Imprime (o guarda en PDF) el examen que hizo cada estudiante: sus respuestas, la correcta, los puntos y la nota. Uno por página.
+function imprimirEntregados(t,L){const ex=t.ex,tot=totalPts(ex);const w=open("","_blank");if(!w)return alert("Permita las ventanas emergentes para imprimir.");
+  const css=[...document.querySelectorAll("style")].map(x=>x.outerHTML).join("");
+  const hojas=L.filter(Boolean).map(f=>{const resp=(f.a&&f.a.respuestas)||{},dp=(f.a&&f.a.datos_prueba)||f.dp||{},c=calificar(ex,resp,dp.manual||{});
+    const nota=tot?Math.floor(c.total/tot*100+0.5):null,fe=dp.entregado_ts?new Date(dp.entregado_ts).toLocaleString("es-CR"):"";
+    return `<section class="hojaEst">${encabezadoHTML(ex,{imprimir:true})}
+      <table style="width:100%;border-collapse:collapse;margin:8px 0 12px;font-size:11pt"><tr><td style="border:1px solid #888;padding:5px 8px"><b>Estudiante:</b> ${esc(f.nom)}</td><td style="border:1px solid #888;padding:5px 8px"><b>Cédula:</b> ${esc(f.e.id)}</td><td style="border:1px solid #888;padding:5px 8px"><b>Entregado:</b> ${esc(fe)}</td></tr>
+      <tr><td style="border:1px solid #888;padding:5px 8px"><b>Puntos:</b> ${fmtPts(c.total)} / ${fmtPts(tot)}</td><td style="border:1px solid #888;padding:5px 8px"><b>Nota:</b> ${nota??"—"}</td><td style="border:1px solid #888;padding:5px 8px">${c.pend.length?`<b>${c.pend.length} ítem(s) por calificar</b>`:"Calificado"}</td></tr></table>
+      ${revisionHTML(ex,resp,dp,{editable:false})}</section>`}).join("");
+  w.document.write(`<html><head><meta charset="utf-8"><title>${esc(titEst(ex))} · exámenes resueltos</title>${css}<style>body{background:#fff!important;color:#000;padding:18px;max-width:none}.hojaEst{page-break-after:always}.hojaEst:last-child{page-break-after:auto}.item{page-break-inside:avoid}@media print{button,.no-imp{display:none!important}body{padding:0}}</style></head><body>
+    <p class="no-imp" style="text-align:right"><button onclick="print()" style="padding:8px 14px;font-weight:700">🖨️ Imprimir / Guardar PDF</button></p>${hojas}</body></html>`);
+  w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},900)}
 function imprimir(t,soloVer){const ex=t.ex,sol=soloVer?true:confirm("¿Imprimir con las respuestas correctas (solucionario)?\n\nAceptar = solucionario · Cancelar = examen para el estudiante");
   const w=open("","_blank");if(!w)return alert("Permita las ventanas emergentes para imprimir.");
   const partes=ex.partes.map((p,pi)=>{const its=p.items;
