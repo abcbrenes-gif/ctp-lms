@@ -78,7 +78,7 @@ async function render() {
   if (hash === "#/herramientas-2027") return renderAnio2027("herramientas");
   if (hash === "#/2027/familias") return renderRegistroFamilias();
   if (hash === "#/bitacora") return renderBitacora();
-  if (hash === "#/ver-como") return renderVerComo();
+  if (hash === "#/ver-como") return typeof renderVerComo27 === "function" ? renderVerComo27() : renderVerComo();
   // Herramientas 2027 (js/profe-2027.js)
   const R27 = { "#/asistente": "renderAsistente27", "#/alertas": "renderAlertas27", "#/banco": "renderBanco27", "#/calificar-ia": "renderCalificarIA27", "#/portafolio": "renderPortafolio27", "#/insignias": "renderInsignias27", "#/avisos-celular": "renderAvisosCelular27" };
   if (R27[hash] && typeof window[R27[hash]] === "function") return window[R27[hash]]();
@@ -114,7 +114,7 @@ function topbar() {
 function menuLateralDocente(nombre) {
   const h = location.hash || "#/", pg = location.pathname.split("/").pop();
   const G = [
-    ["🏠 Principal", [["#/", "🏠", "Inicio"], ["#/materias", "📚", "Materias"], ["#/programa", "🗂️", "Programa"], ["planeamiento.html", "📘", "Planeamiento"], ["#/secciones-2027", "🏫", "Secciones 2027"], ["#/pendientes", "📝", "Pendientes e ideas"]]],
+    ["🏠 Principal", [["#/", "🏠", "Inicio"], ["#/materias", "📚", "Materias"], ["#/programa", "🗂️", "Programa"], ["planeamiento.html", "📘", "Planeamiento"], ["#/secciones-2027", "🏫", "Secciones 2027"], ["#/ver-como", "👀", "Ver como estudiante"], ["#/pendientes", "📝", "Pendientes e ideas"]]],
     ["✨ Inteligencia y seguimiento", [["#/asistente", "✨", "Asistente IA"], ["#/alertas", "⚠️", "Alerta temprana"], ["#/banco", "🗃️", "Banco de ítems"], ["#/calificar-ia", "🤖", "Calificación asistida"], ["#/portafolio", "📂", "Portafolio"], ["#/insignias", "🏅", "Insignias"]]],
     ["📊 Evaluación", [["#/evaluaciones", "📊", "Rúbrica y evaluaciones"], ["examen.html", "📝", "Exámenes"], ["#/evaluacion", "📑", "Evaluación por sección"], ["#/notas-periodo", "📄", "Notas por período"], ["#/boleta-notas", "🎓", "Boleta de notas"], ["#/puntos-extra", "➕", "Puntos extra"], ["#/periodos", "🗓️", "Períodos"], ["entregas-docente.html", "📤", "Entregas de tareas y proyectos"]]],
     ["✋ Asistencia", [["#/asistencia", "✋", "Asistencia"], ["#/justificaciones", "🧾", "Justificaciones"], ["asistencia-red-docente.html", "📶", "Asistencia por Wi-Fi"]]],
@@ -323,7 +323,7 @@ async function renderHome() {
     { grupo: "familias", href: "padres-docente.html#avisos", icono: "💬", titulo: "Avisos", sub: "Publique avisos para todas las familias, una sección o un estudiante", cta: "Escribir aviso →" },
     { grupo: "familias", href: "padres-docente.html#fechas", icono: "🗓️", titulo: "Fechas", sub: "Agenda: feriados, giras, reuniones y convocatorias (las pruebas y entregas salen solas)", cta: "Ver fechas →" },
     { grupo: "familias", href: "#/bitacora", icono: "🕓", titulo: "Ingresos a la plataforma", sub: "Quién entró, cuándo, a qué módulo y desde qué dispositivo (y los ingresos de las familias al portal)", cta: "Ver ingresos →" },
-    { grupo: "familias", href: "#/ver-como", icono: "🎒", titulo: "Ver la plataforma como alumno", sub: "Escoja un estudiante y vea su plataforma exactamente como la ve él", cta: "Ver como alumno →" },
+    { grupo: "familias", href: "#/ver-como", icono: "🎒", titulo: "Ver la plataforma como alumno", sub: "Entre como un estudiante a todas sus plataformas (solo lectura) y vea los juegos y simuladores que usan", cta: "Ver como alumno →" },
     { grupo: "juegos", href: AULA_CONTABLE_URL, icono: "🧮", titulo: "Aula de Conta", sub: "Simulador del ciclo contable (NIC/NIIF)", cta: "Abrir aula →" },
     { grupo: "juegos", href: "liquidaciones.html", icono: "📑", titulo: "Liquidaciones laborales", sub: "Preaviso, cesantía, vacaciones y aguinaldo: calculadora paso a paso y práctica", cta: "Abrir →" },
     { grupo: "juegos", href: SIMULADOR_B2B_URL, icono: "🏆", titulo: "ContaRed", sub: "Simulador B2B de firmas contables (gamificado)", cta: "Abrir ContaRed →" },
