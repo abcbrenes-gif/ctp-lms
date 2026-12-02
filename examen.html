@@ -163,6 +163,9 @@ function encabezadoHTML(ex,{imprimir}={}){const E=encDe(ex),td=imprimir?' style=
 // Lo que ve la persona estudiante como nombre de la prueba (el título interno no se muestra).
 const titEst=ex=>{const E=encDe(ex);return [E.tipo||"Prueba escrita",E.subarea,E.periodo].filter(x=>String(x||"").trim()).join(" · ")};
 const casoHTML=p=>String(p.caso||"").trim()?`<div class="aviso" style="background:var(--card);border-color:var(--line);border-left:4px solid var(--warn);white-space:pre-wrap;margin:6px 0 10px"><b>📂 ${esc(p.casoTitulo||"Caso")}</b><br>${esc(p.caso)}</div>`:"";
+// Examen solo para algunos estudiantes (p. ej. convocatoria): ex.solo = [cédulas]. Vacío = toda la sección.
+const soloDe=ex=>Array.isArray(ex&&ex.solo)?ex.solo.map(String).filter(Boolean):[];
+const paraMi=ex=>{const L=soloDe(ex);return !L.length||L.includes(String(EST_ID))};
 const nuevoEx=()=>({encabezado:{...ENC_DEF},materia_id:null,titulo:"",instrucciones:"Lea con atención cada parte. Trabaje en forma individual. Al terminar, presione «Entregar examen».",fecha:hoyISO(),inicio:null,cierre:null,duracion:80,peso:20,mezclar:true,mostrar_resultados:false,modo_examen:true,publicado:false,indicador_id:null,partes:[]});
 const itemsDe=ex=>(ex.partes||[]).flatMap(p=>(p.items||[]).map(it=>({p,it})));
 const totalPts=ex=>itemsDe(ex).reduce((s,{it})=>s+(+it.pts||0),0);
@@ -402,7 +405,7 @@ async function listaProfe(){$("#app").innerHTML='<p class="muted">Cargando exám
   ${S.exs.length?S.exs.map(t=>{const ex=t.ex,c=cnt[t.id]||{e:0,c:0},n=itemsDe(ex).length;
     return `<div class="card"><div class="row" style="align-items:flex-start"><div style="margin-right:auto;min-width:220px">
       <h2 style="margin:0 0 4px">${esc(ex.titulo||"(sin título)")}</h2>
-      <div class="row small"><span class="chip ${ex.publicado?"ok":"warn"}">${ex.publicado?"📢 Publicado":"✏️ Borrador (los estudiantes no lo ven)"}</span><span class="chip">${esc(nomMat(ex.materia_id))}</span><span class="chip">${n} ítems · ${fmtPts(totalPts(ex))} pts</span><span class="chip">${fmtPts(ex.peso)} %</span></div>
+      <div class="row small"><span class="chip ${ex.publicado?"ok":"warn"}">${ex.publicado?"📢 Publicado":"✏️ Borrador (los estudiantes no lo ven)"}</span><span class="chip">${esc(nomMat(ex.materia_id))}</span>${soloDe(ex).length?`<span class="chip warn">👥 Solo ${soloDe(ex).length} estudiante(s)</span>`:""}<span class="chip">${n} ítems · ${fmtPts(totalPts(ex))} pts</span><span class="chip">${fmtPts(ex.peso)} %</span></div>
       <p class="small muted" style="margin:6px 0 0">Inicia: ${fmtFH(ex.inicio)}${ex.cierre?" · Cierra: "+fmtFH(ex.cierre):""}${ex.duracion?" · "+ex.duracion+" min":""}${ex.publicado||c.e||c.c?` · <b>${c.e}</b> entregados${c.c?`, ${c.c} en curso`:""}`:""}</p></div>
       <div class="row"><button onclick="location.hash='#/editar/${t.id}'">✏️ Editar</button><button onclick="location.hash='#/previa/${t.id}'">👁 Ver como estudiante</button><button onclick="location.hash='#/resultados/${t.id}'">📊 Resultados</button>
       <button class="${ex.publicado?"":"pri"}" data-pub="${t.id}">${ex.publicado?"🙈 Ocultar":"📢 Publicar"}</button><button data-sol="${t.id}">🔑 Solucionario</button><button data-print="${t.id}">🖨️ Imprimir</button><button data-dup="${t.id}">⧉ Duplicar</button>${!ex.publicado&&!ex.indicador_id&&!(c.e||c.c)?`<button class="danger" data-del="${t.id}">🗑</button>`:""}</div></div></div>`}).join(""):`<div class="card"><p>Todavía no hay exámenes. Toque <b>＋ Nuevo examen</b> para armar el primero.</p></div>`}`;
@@ -627,7 +630,7 @@ async function publicar(t,btn){const ex=t.ex;
     ex.publicado=false;btn.disabled=true;await guardarExamen(t);toast("🙈 Examen oculto");return listaProfe()}
   const er=validar(ex);if(er.length)return alert("Antes de publicar, corrija:\n\n• "+er.join("\n• "));
   const mep=revisarMEP(ex);if(mep.length&&!confirm("Revisión según los lineamientos del MEP:\n\n• "+mep.slice(0,10).join("\n• ")+(mep.length>10?`\n… y ${mep.length-10} más`:"")+"\n\n¿Publicar de todos modos?"))return;
-  if(!confirm(`¿Publicar «${ex.titulo}» en ${nomMat(ex.materia_id)}?\n\n• ${itemsDe(ex).length} ítems · ${fmtPts(totalPts(ex))} puntos · ${fmtPts(ex.peso)} %\n• Inicia: ${fmtFH(ex.inicio)}${ex.cierre?"\n• Cierra: "+fmtFH(ex.cierre):""}\n\nSe registra en «Pruebas» con sus puntos reales.`))return;
+  if(!confirm(`¿Publicar «${ex.titulo}» en ${nomMat(ex.materia_id)}${soloDe(ex).length?` solo para ${soloDe(ex).length} estudiante(s)`:""}?\n\n• ${itemsDe(ex).length} ítems · ${fmtPts(totalPts(ex))} puntos · ${fmtPts(ex.peso)} %\n• Inicia: ${fmtFH(ex.inicio)}${ex.cierre?"\n• Cierra: "+fmtFH(ex.cierre):""}\n\nSe registra en «Pruebas» con sus puntos reales.`))return;
   btn.disabled=true;
   try{if(!ex.indicador_id){const {data:o}=await sb.from("indicadores").select("orden").eq("materia_id",ex.materia_id).eq("categoria","Pruebas").order("orden",{ascending:false}).limit(1);
       const base={materia_id:ex.materia_id,categoria:"Pruebas",descripcion:ex.titulo,puntaje_maximo:totalPts(ex),fecha_evaluacion:ex.fecha,peso_prueba:+ex.peso||0,orden:((o&&o[0]&&o[0].orden)||0)+1,resultado_id:null};
@@ -649,6 +652,9 @@ function pintarEditor(){const ex=ED.ex;
   <div class="card"><h2>Datos generales</h2><div class="grid">
     <label class="f" style="grid-column:1/-1">Nombre interno (solo lo ve usted en la lista; no sale en el examen)<input data-g="titulo" value="${esc(ex.titulo)}" placeholder="Ej.: Prueba escrita de Gestión Contable · II Período"></label>
     <label class="f">Sección<select data-g="materia_id">${S.mats.map(m=>`<option value="${m.id}" ${+m.id===+ex.materia_id?"selected":""}>${esc(nomMat(m.id))}</option>`).join("")}</select></label>
+    <div class="f" style="flex:1 1 100%;grid-column:1/-1"><b>👥 ¿Quiénes hacen este examen?</b>
+      <div class="row small" style="margin:4px 0"><label><input type="radio" name="quien" value="todos" ${soloDe(ex).length?"":"checked"}> Toda la sección</label><label><input type="radio" name="quien" value="solo" ${soloDe(ex).length?"checked":""}> Solo algunos estudiantes (por ejemplo, convocatoria)</label></div>
+      <div id="soloLista" class="small" style="${soloDe(ex).length?"":"display:none;"}columns:2 220px;border:1px solid var(--line);border-radius:8px;padding:6px 9px">Cargando estudiantes…</div></div>
     <label class="f">Fecha de la prueba<input type="date" data-g="fecha" value="${esc(ex.fecha)}"></label>
     <label class="f">Inicia (fecha y hora)<input type="datetime-local" data-g="inicio" value="${aLocal(ex.inicio)}"></label>
     <label class="f">Cierra (opcional)<input type="datetime-local" data-g="cierre" value="${aLocal(ex.cierre)}"></label>
@@ -739,7 +745,16 @@ function ligarEditor(){const ex=ED.ex,ap=$("#app");
   ap.addEventListener("change",()=>setTimeout(pintaMEP,0));
   ap.querySelectorAll("[data-h]").forEach(el=>el.oninput=()=>{ex.encabezado={...encDe(ex),[el.dataset.h]:el.value};const pv=$("#encPrev");if(pv)pv.innerHTML=encabezadoHTML(ex);sucio()});
   ap.querySelectorAll("[data-g]").forEach(el=>el.oninput=el.onchange=()=>{const k=el.dataset.g;
-    ex[k]=el.type==="checkbox"?el.checked:k==="inicio"||k==="cierre"?deLocal(el.value):k==="materia_id"?+el.value:k==="duracion"||k==="peso"?+el.value||0:el.value;sucio()});
+    ex[k]=el.type==="checkbox"?el.checked:k==="inicio"||k==="cierre"?deLocal(el.value):k==="materia_id"?+el.value:k==="duracion"||k==="peso"?+el.value||0:el.value;sucio();if(k==="materia_id"){ex.solo=[];pintarSolo()}});
+  const pintarSolo=async()=>{const box=$("#soloLista");if(!box)return;const mid=ex.materia_id;
+    const {data:em}=await sb.from("estudiante_materias").select("estudiante_id").eq("materia_id",mid);const ids=(em||[]).map(x=>String(x.estudiante_id));
+    const {data:es}=ids.length?await sb.from("estudiantes").select("id,nombre,apellido1,apellido2").in("id",ids):{data:[]};
+    const L=(es||[]).map(e=>({id:String(e.id),n:[e.apellido1,e.apellido2,e.nombre].filter(Boolean).join(" ")})).sort((a,b)=>a.n.localeCompare(b.n,"es"));
+    if(+ex.materia_id!==+mid)return;
+    box.innerHTML=L.length?L.map(e=>`<label style="display:block;break-inside:avoid"><input type="checkbox" data-solo="${esc(e.id)}" ${soloDe(ex).includes(e.id)?"checked":""}> ${esc(e.n)}</label>`).join(""):"No hay estudiantes en esta sección.";
+    box.querySelectorAll("[data-solo]").forEach(c=>c.onchange=()=>{const S2=new Set(soloDe(ex));c.checked?S2.add(c.dataset.solo):S2.delete(c.dataset.solo);ex.solo=[...S2];sucio()})};
+  ap.querySelectorAll('input[name="quien"]').forEach(r=>r.onchange=()=>{const solo=r.value==="solo"&&r.checked;const box=$("#soloLista");if(r.value==="todos"&&r.checked){ex.solo=[];if(box)box.style.display="none";sucio()}else if(solo&&box){box.style.display="";pintarSolo()}});
+  if(soloDe(ex).length)pintarSolo();
   ap.querySelectorAll("[data-pi]").forEach(card=>{const p=ex.partes[+card.dataset.pi];
     card.querySelectorAll("[data-p]").forEach(el=>el.oninput=()=>{const k=el.dataset.p;p[k]=k==="extras"?el.value.split("\n").map(s=>s.trim()).filter(Boolean):el.value;sucio()});
     const pf=card.querySelector("[data-pfijo]");if(pf)pf.onchange=()=>{p.ordenFijo=pf.checked;sucio()};
@@ -816,7 +831,7 @@ function salidasHTML(f){const n=(f.a&&f.a.intentos_salida)||0,L=Array.isArray(f.
   return `${n?`<span class="chip warn" title="Veces que ocultó la pestaña o cambió de aplicación">${n}</span>`:""}${vent?` <span class="chip" title="Veces que la ventana perdió el foco 3 s o más">🪟 ${vent}</span>`:""}${L.length?`<details style="margin-top:4px"><summary class="small muted" style="cursor:pointer">${seg?dur(seg)+" fuera":"ver detalle"}</summary><ul class="small" style="margin:4px 0 0;padding-left:16px">${L.map(x=>`<li>${hora(x.s)} · ${x.seg?dur(+x.seg):"sin regreso registrado"} · ${x.tipo==="v"?"cambió de ventana":"salió de la pantalla"}</li>`).join("")}</ul></details>`:""}`}
 async function resultados(id){$("#app").innerHTML='<p class="muted">Cargando resultados…</p>';await cargarExamenes();const t=S.exs.find(x=>x.id===id);if(!t)throw new Error("No se encontró el examen.");const ex=t.ex;
   const [{data:em},{data:ae}]=await Promise.all([sb.from("estudiante_materias").select("estudiante_id").eq("materia_id",ex.materia_id),sb.from("actividades_estudiante").select("*").eq("trabajo_id",t.id)]);
-  const ids=(em||[]).map(x=>x.estudiante_id);const {data:es}=ids.length?await sb.from("estudiantes").select("id,nombre,apellido1,apellido2").in("id",ids):{data:[]};
+  const ids=(em||[]).map(x=>x.estudiante_id).filter(x=>!soloDe(ex).length||soloDe(ex).includes(String(x)));const {data:es}=ids.length?await sb.from("estudiantes").select("id,nombre,apellido1,apellido2").in("id",ids):{data:[]};
   const {data:cal}=ex.indicador_id?await sb.from("calificaciones_indicador").select("estudiante_id,puntaje_obtenido").eq("indicador_id",ex.indicador_id):{data:[]};
   const notaReg={};(cal||[]).forEach(c=>notaReg[c.estudiante_id]=c.puntaje_obtenido);
   const tot=totalPts(ex);
@@ -904,7 +919,7 @@ function estadoEx(ex,a){const ahora=Date.now();
   if(ex.cierre&&ahora>new Date(ex.cierre))return {k:"cerrado",t:"Cerrado"};
   return {k:"abierto",t:a?"En curso":"Disponible"}}
 async function listaEst(){$("#app").innerHTML='<p class="muted">Cargando…</p>';await cargarExamenes();
-  const mios=S.exs.filter(t=>t.habilitado&&t.ex.publicado&&S.mats.some(m=>+m.id===+t.ex.materia_id));
+  const mios=S.exs.filter(t=>t.habilitado&&t.ex.publicado&&S.mats.some(m=>+m.id===+t.ex.materia_id)&&paraMi(t.ex));
   const {data:ae}=mios.length?await sb.from("actividades_estudiante").select("trabajo_id,completado,puntaje,datos_prueba").eq("estudiante_id",EST_ID).in("trabajo_id",mios.map(t=>t.id)):{data:[]};
   $("#app").innerHTML=`<h1>📝 Mis exámenes</h1>${mios.length?mios.map(t=>{const ex=t.ex,a=(ae||[]).find(x=>x.trabajo_id===t.id),st=estadoEx(ex,a);
     return `<div class="card"><div class="row"><div style="margin-right:auto"><h2 style="margin:0 0 4px">${esc(titEst(ex))}</h2><div class="row small"><span class="chip ${st.k==="entregado"?"ok":st.k==="abierto"?"pri":st.k==="cerrado"?"bad":"warn"}">${esc(st.t)}</span><span class="chip">${fmtPts(totalPts(ex))} pts</span><span class="chip">${fmtPts(ex.peso)} %</span>${ex.duracion?`<span class="chip">⏱ ${ex.duracion} min</span>`:""}</div>
@@ -913,7 +928,7 @@ async function listaEst(){$("#app").innerHTML='<p class="muted">Cargando…</p>'
 
 let RUN=null;
 async function hacer(id){await cargarExamenes();const t=S.exs.find(x=>x.id===id&&x.habilitado&&x.ex.publicado);if(!t)throw new Error("Este examen no está disponible.");
-  const ex=t.ex;if(!S.mats.some(m=>+m.id===+ex.materia_id))throw new Error("Este examen no es de su sección.");
+  const ex=t.ex;if(!S.mats.some(m=>+m.id===+ex.materia_id))throw new Error("Este examen no es de su sección.");if(!paraMi(ex))throw new Error("Este examen no está asignado a su usuario.");
   const {data:a}=await sb.from("actividades_estudiante").select("*").eq("trabajo_id",t.id).eq("estudiante_id",EST_ID).limit(1).maybeSingle();
   const st=estadoEx(ex,a);
   if(st.k==="entregado"){const dp=a.datos_prueba||{};
@@ -1046,6 +1061,6 @@ async function entregar(forzado){if(!RUN||RUN.entregado)return;const {t,ex,resp,
 window.salirPrevia=()=>{clearInterval(RUN&&RUN.timer);RUN=null;document.querySelector("header.top").classList.remove("hidden");location.hash="#/"};
 iniciar();
 </script>
-<script src="js/volver-plataforma.js?v=20261116a"></script>
+<script src="js/volver-plataforma.js?v=20261202a"></script>
 </body>
 </html>
