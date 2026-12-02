@@ -26,10 +26,10 @@ async function renderVerComo27() {
   // Plataformas tal como las ve el estudiante (con un estudiante de ejemplo para armar los enlaces).
   const ej = ests.find(e => String(e.seccion || "").trim() === sec) || ests[0] || { id: "", nombre: "", seccion: "" };
   const grupos = typeof gruposMenuEstudiante === "function" ? gruposMenuEstudiante(ej) : [];
-  const RUTA_EST = { "materias-est": "Sus materias", infografias: "Sus infografías", "aula-informe": "Informe de Aula de Conta", "ac-material": "Material entregado" };
+  const RUTA_EST = { "link:#/mis-trabajos": "Mis trabajos", "materias-est": "Sus materias", infografias: "Sus infografías", "aula-informe": "Informe de Aula de Conta", "ac-material": "Material entregado" };
   const platHTML = grupos.map(g => `<div class="vc27-grupo"><div class="vc27-gcab" style="--c:${esc27(g.color)}"><span>${g.ic}</span><div><b>${esc27(g.t)}</b><small>${esc27(g.sub || "")}</small></div></div>
     <div class="vc27-items">${g.items.map(([dest, ic, txt]) => {
-      if (String(dest).startsWith("link:")) { let url = dest.slice(5); if (/[?&](como_estudiante|est)=/.test(url)) url = url.split("?")[0]; /* sin datos del estudiante de ejemplo: se abre en modo docente */ return `<a class="vc27-it" href="${esc27(url)}" target="_blank" rel="noopener">${ic} ${esc27(txt)} <small>↗</small></a>`; }
+      if (String(dest).startsWith("link:") && !String(dest).startsWith("link:#")) { let url = dest.slice(5); if (/[?&](como_estudiante|est)=/.test(url)) url = url.split("?")[0]; /* sin datos del estudiante de ejemplo: se abre en modo docente */ return `<a class="vc27-it" href="${esc27(url)}" target="_blank" rel="noopener">${ic} ${esc27(txt)} <small>↗</small></a>`; }
       return `<span class="vc27-it vc27-solo" title="Se ve entrando como un estudiante">${ic} ${esc27(RUTA_EST[dest] || txt)} <small>👀</small></span>`;
     }).join("")}</div></div>`).join("");
 

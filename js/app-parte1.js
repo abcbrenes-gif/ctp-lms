@@ -45,6 +45,7 @@ async function render() {
     if (cursoMatch) return renderCurso(Number(cursoMatch[1]), true);
     if (hash === "#/estrategias") return renderEstrategiasEvaluacion(true);
     if (hash === "#/mi-portafolio" && typeof renderMiPortafolio27 === "function") return renderMiPortafolio27();
+    if (hash === "#/mis-trabajos" && typeof renderMisTrabajos27 === "function") return renderMisTrabajos27();
     if (demoEstrategiaMatch) return renderDemoEstrategia(decodeURIComponent(demoEstrategiaMatch[1]), true);
     return renderPerfil(previewEstudianteId || session.id, true);
   }
@@ -3045,7 +3046,7 @@ function gruposMenuEstudiante(s) {
 function gruposMenuEstudianteTodos(s) {
   return [
     { k: "notas", ic: "📝", svg: ICO_EST.notas, color: "#5b8def", t: "Calificaciones", sub: "Trabajo cotidiano, notas, tareas, rúbrica y asistencia.", items: [...(typeof EXAMENES_ABIERTOS !== "undefined" && EXAMENES_ABIERTOS === true ? [["link:examen.html", "📝", "Exámenes"]] : []), ["calif", "📈", "Mi calificación"], ["tc", "📋", "Trabajo cotidiano"], ["notas", "📝", "Notas y Tareas"], ["rubrica", "📊", "Rúbrica"], ["asistencia", "🗓️", "Asistencia"]] },
-    { k: "materias", ic: "📚", svg: ICO_EST.materias, color: "#f07b7b", t: "Mis materias", sub: "Temas, trabajos y material de clase.", items: [["materias-est", "📚", "Materias"], ...(esSeccion113(s.seccion) ? [["infografias", "🖼️", "Mis infografías"]] : [])] },
+    { k: "materias", ic: "📚", svg: ICO_EST.materias, color: "#f07b7b", t: "Mis materias", sub: "Temas, trabajos, material de clase y tu expediente de trabajos.", items: [["materias-est", "📚", "Materias"], ["link:#/mis-trabajos", "🗂️", "Mis trabajos"], ...(esSeccion113(s.seccion) ? [["infografias", "🖼️", "Mis infografías"]] : [])] },
     { k: "simuladores", ic: "🧮", svg: ICO_EST.simuladores, color: "#f5a04a", t: "Simuladores", sub: "Aula de Conta, Liquidaciones, Ruta Laboral CR y Misión Seguros.", items: [
       ["link:" + AULA_CONTABLE_URL + "?como_estudiante=" + encodeURIComponent(s.id), "🧮", "Aula de Conta"],
       ["link:liquidaciones.html", "📑", "Liquidaciones"],

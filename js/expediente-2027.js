@@ -7,6 +7,7 @@
 //      evidenciasMateria27, nivelDe27, tipoSim27 (evidencias-2027.js) · retroCargar27 (retro-2027.js)
 //      construirRetroalimentacionActividad, TIPOS_CON_RETRO (app-parte2.js / actividades.js).
 
+const esEst27 = () => typeof session !== "undefined" && session && session.role === "estudiante";
 const NO_TRABAJO27 = /^(portal_padres|plan_2027|plan_practica|encargados|notas_periodo|ajustes_nota|retroalimentaciones)$/;
 const fechaCorta27 = f => f ? String(f).slice(0, 10) : "";
 const urlArchivo27 = ruta => { try { return /^https?:/i.test(ruta) ? ruta : sb.storage.from("materiales").getPublicUrl(ruta).data.publicUrl; } catch (e) { return ""; } };
@@ -125,7 +126,7 @@ async function expedienteEstudiante27(m, d, ev, e, box) {
     <section><h3>📊 Calificaciones</h3>${califHTML}</section>
     <section><h3>🎮 Trabajo en las plataformas <small class="p27-mut">(juegos, actividades, pruebas, simuladores, convocatoria y Aula de Conta)</small></h3>${platHTML || `<p class="p27-mut">Todavía no tiene trabajos en las plataformas para esta materia.</p>`}</section>
     <section><h3>📎 Archivos que subió</h3>${arch || `<p class="p27-mut">Todavía no ha subido archivos para esta materia.</p>`}</section>
-    <section><h3>🗂️ Portafolio${x.insig.length ? " e insignias" : ""}</h3>${portHTML || `<p class="p27-mut">Su portafolio está vacío. Use «➕ Al portafolio» en la pestaña 🎮 Actividades.</p>`}</section>
+    <section><h3>🗂️ Portafolio${x.insig.length ? " e insignias" : ""}</h3>${portHTML || (esEst27() ? `<p class="p27-mut">Tu portafolio todavía está vacío. Aquí aparecen los trabajos que el profe destaque.</p>` : `<p class="p27-mut">Su portafolio está vacío. Use «➕ Al portafolio» en la pestaña 🎮 Actividades.</p>`)}</section>
     <p class="xp27-pie">Generado el ${new Date().toLocaleDateString("es-CR")} · Reglamento de Evaluación de los Aprendizajes, Decreto 45509-MEP.</p></div>`;
 
   // Respuestas pregunta por pregunta (selección única, falso/verdadero y pruebas): se cargan al abrir.
@@ -145,4 +146,34 @@ async function expedienteEstudiante27(m, d, ev, e, box) {
     w.document.write(`<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Expediente ${esc27(nom27(e))}</title>${css}<style>body{background:#fff!important;color:#111!important;padding:18px;font-family:system-ui,sans-serif}.xp27-acc{display:none}details>summary{list-style:none}@media print{.xp27 section{break-inside:auto}.xp27-it,.xp27-act,.xp27-arch{break-inside:avoid}}</style></head><body class="xp27-print">${box.querySelector("#xp27-doc").outerHTML}</body></html>`);
     w.document.close(); setTimeout(() => { w.focus(); w.print(); }, 700);
   };
+}
+
+// ═════════════ 🗂️ Mis trabajos (vista del ESTUDIANTE, ruta #/mis-trabajos) ═════════════
+// El estudiante ve su propio expediente de cada materia: notas con retroalimentación, todo lo que hizo en las
+// plataformas con sus respuestas, los archivos que subió y su portafolio; y lo guarda en PDF con 🖨️.
+async function renderMisTrabajos27() {
+  const id = (typeof previewEstudianteId !== "undefined" && previewEstudianteId) || session.id;
+  app.innerHTML = `${topbar()}<div class="wrap p27"><a href="#/" class="btn secondary small">&larr; Volver</a>
+    <h1>🗂️ Mis trabajos</h1><p class="p27-mut">Todo lo que has hecho en cada materia: tus notas con la retroalimentación del profe, lo que hiciste en las plataformas, juegos y simuladores (con tus respuestas), los archivos que subiste y tu portafolio. Se guarda solo cada vez que trabajas. Con <b>🖨️ Imprimir / PDF</b> lo guardas en tu celular o computadora.</p>
+    <div id="mt27-sel" class="vc27-chips" style="margin:.4rem 0 .2rem"></div><div id="mt27-box"><p class="p27-mut">Cargando…</p></div></div>`;
+  if (typeof bindTopbar === "function") bindTopbar();
+  const box = document.getElementById("mt27-box"), selBox = document.getElementById("mt27-sel");
+  try {
+    const [{ data: em }, { data: e }] = await Promise.all([
+      sb.from("estudiante_materias").select("materia_id").eq("estudiante_id", id),
+      sb.from("estudiantes").select("id,nombre,apellido1,apellido2,seccion").eq("id", id).maybeSingle()]);
+    const mids = (em || []).map(x => x.materia_id);
+    const { data: M } = mids.length ? await sb.from("materias").select("id,nombre,seccion,color").in("id", mids).order("id") : { data: [] };
+    if (!e || !(M || []).length) { box.innerHTML = `<div class="p27-vacio">Todavía no tienes materias asignadas.</div>`; return; }
+    let sel = +(sessionStorage.getItem("mt27_m") || 0); if (!M.some(m => m.id === sel)) sel = M[0].id;
+    const abrir = async () => {
+      selBox.innerHTML = M.length > 1 ? M.map(m => `<button type="button" class="${m.id === sel ? "on" : ""}" data-m="${m.id}">${esc27(m.nombre)}</button>`).join("") : "";
+      selBox.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { sel = +b.dataset.m; try { sessionStorage.setItem("mt27_m", sel); } catch (er) {} abrir(); });
+      const m = M.find(x => x.id === sel);
+      box.innerHTML = `<p class="p27-mut">Armando tu expediente de ${esc27(m.nombre)}…</p>`;
+      const [d, ev] = await Promise.all([datosEval27(m.id), evidenciasMateria27(m.id)]);
+      await expedienteEstudiante27(m, d, ev, e, box);
+    };
+    await abrir();
+  } catch (er) { box.innerHTML = `<p class="p27-mal">No se pudo cargar: ${esc27(er.message || er)}</p>`; }
 }
