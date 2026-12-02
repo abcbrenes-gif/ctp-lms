@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoja de resultado · Convocatoria</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js?v=20261116b"></script>
+<style>
+:root{--pri:#0f766e;--line:#cbd5e1;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f1f5f9;color:#0f172a}
+.barra{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;background:#0f172a;color:#fff}
+.barra b{margin-right:auto}.barra button,.barra a{border:0;border-radius:8px;padding:8px 14px;font:600 14px system-ui;cursor:pointer;text-decoration:none}
+.pri{background:#14b8a6;color:#fff}.sec{background:#fff;color:#0f172a}
+main{max-width:900px;margin:16px auto;padding:0 12px}
+.aviso{background:#fff7ed;border:1px solid #fdba74;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:14px}
+.hoja{background:#fff;border:1px solid var(--line);border-radius:12px;padding:28px 34px;margin:0 0 18px;box-shadow:0 4px 18px rgba(15,23,42,.06)}
+.enc{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid var(--pri);padding-bottom:10px;margin-bottom:14px}
+.enc h1{margin:0;font-size:20px;color:var(--pri)}.enc p{margin:2px 0;font-size:13px;color:var(--muted)}
+.tit{text-align:center;margin:6px 0 16px}.tit h2{margin:0;font-size:19px;letter-spacing:.5px}.tit p{margin:4px 0 0;color:var(--muted);font-size:13px}
+table.dat{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:14px}table.dat td{border:1px solid var(--line);padding:7px 10px}table.dat td:first-child{width:34%;background:#f8fafc;font-weight:600}
+.nota{display:flex;gap:14px;align-items:stretch;margin:6px 0 16px}
+.caja{flex:1;border:2px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.caja small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}.caja b{font-size:30px}
+.res{display:flex;gap:12px;margin:4px 0 14px}
+.res label{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:14px;font:800 18px system-ui;cursor:pointer;user-select:none}
+.res input{width:22px;height:22px}
+.res label.si.on{border-color:#16a34a;background:#dcfce7;color:#166534}.res label.no.on{border-color:#dc2626;background:#fee2e2;color:#991b1b}
+.sug{font-size:13px;color:var(--muted);margin:-6px 0 12px}
+textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px system-ui;resize:vertical}
+.firmas{display:flex;gap:24px;margin-top:46px}.firmas div{flex:1;border-top:1px solid #0f172a;text-align:center;padding-top:6px;font-size:12.5px}
+.pie{margin-top:14px;font-size:11px;color:var(--muted);text-align:center}
+.estado{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.e-ok{background:#dcfce7;color:#166534}.e-curso{background:#fef9c3;color:#854d0e}.e-no{background:#e2e8f0;color:#334155}.e-pend{background:#ffedd5;color:#9a3412}
+.solo-pantalla{}
+@media print{body{background:#fff}.barra,.aviso,.solo-pantalla,.sug{display:none!important}main{margin:0;max-width:none;padding:0}
+  .hoja{border:0;box-shadow:none;border-radius:0;padding:10mm 12mm;margin:0;page-break-after:always}.hoja:last-child{page-break-after:auto}
+  .hoja.noimp{display:none}textarea{border:1px solid #999}.res label{-webkit-print-color-adjust:exact;print-color-adjust:exact}.res label:not(.on){color:#94a3b8}}
+</style>
+</head>
+<body>
+<div class="barra"><b>📄 Hoja de resultado · Convocatoria</b><button class="sec" id="recargar">🔄 Actualizar notas</button><button class="pri" id="imprimir">🖨️ Imprimir / PDF</button><a class="sec" href="examen.html">← Exámenes</a></div>
+<main id="app"><p>Cargando…</p></main>
+<script>
+// Hoja de resultado de la convocatoria (pedido del docente, 02-12-2026): una página por estudiante con su nota del
+// examen y el resultado APROBÓ / NO APROBÓ que marca el docente. Solo lee las notas; lo que el docente marca
+// (resultado y observaciones) se guarda en este navegador.
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const SES=(()=>{try{return JSON.parse(sessionStorage.getItem("ctp_lms_session_v2")||"null")}catch(e){return null}})();
+const EXID=+(new URLSearchParams(location.search).get("examen")||126);
+const MINIMA=70, CLAVE="hoja_conv_"+EXID;
+const red=x=>Math.floor(x+0.5);
+const fmt=x=>x==null?"—":(Math.round(x*100)/100).toLocaleString("es-CR",{maximumFractionDigits:2});
+let marcas={};try{marcas=JSON.parse(localStorage.getItem(CLAVE)||"{}")}catch(e){}
+const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(marcas))}catch(e){}};
+function totalPts(ex){return (ex.partes||[]).reduce((s,p)=>s+(p.items||[]).reduce((a,i)=>a+(+i.pts||0),0),0)}
+async function cargar(){
+  if(!SES||SES.role==="estudiante"){$("#app").innerHTML='<div class="hoja"><h2>Solo para el docente</h2><p>Entre primero a la plataforma con su PIN de docente y vuelva a abrir esta página.</p></div>';return}
+  const {data:t,error}=await sb.from("trabajos_cotidianos").select("id,titulo,contenido_actividad").eq("id",EXID).maybeSingle();
+  if(error||!t){$("#app").innerHTML=`<div class="hoja">No se encontró el examen ${EXID}.</div>`;return}
+  const ex=(t.contenido_actividad||{}).ex||{},tot=totalPts(ex),enc=ex.encabezado||{};
+  let ids=Array.isArray(ex.solo)&&ex.solo.length?ex.solo.map(String):null;
+  if(!ids){const {data:em}=await sb.from("estudiante_materias").select("estudiante_id").eq("materia_id",ex.materia_id);ids=(em||[]).map(x=>String(x.estudiante_id))}
+  const [{data:es},{data:ae},{data:cal},{data:mat}]=await Promise.all([
+    sb.from("estudiantes").select("id,nombre,apellido1,apellido2,seccion").in("id",ids),
+    sb.from("actividades_estudiante").select("estudiante_id,completado,puntaje,datos_prueba,actualizado_en").eq("trabajo_id",EXID),
+    ex.indicador_id?sb.from("calificaciones_indicador").select("estudiante_id,puntaje_obtenido").eq("indicador_id",ex.indicador_id):Promise.resolve({data:[]}),
+    sb.from("materias").select("id,nombre,seccion").eq("id",ex.materia_id).maybeSingle()]);
+  const L=(es||[]).sort((a,b)=>`${a.apellido1} ${a.apellido2}`.localeCompare(`${b.apellido1} ${b.apellido2}`,"es"));
+  const reg={};(cal||[]).forEach(c=>reg[c.estudiante_id]=c.puntaje_obtenido);
+  const hoy=new Date().toLocaleDateString("es-CR",{day:"numeric",month:"long",year:"numeric"});
+  const nDesarrollo=(ex.partes||[]).filter(p=>p.tipo==="des").reduce((s,p)=>s+(p.items||[]).length,0);
+  $("#app").innerHTML=`<div class="aviso">Toque <b>✅ APROBÓ</b> o <b>❌ NO APROBÓ</b> en cada hoja (la plataforma le sugiere según la nota mínima de ${MINIMA}). Escriba observaciones si quiere y luego <b>🖨️ Imprimir / PDF</b>: sale una hoja por estudiante. Use <b>🔄 Actualizar notas</b> cuando terminen o cuando califique el desarrollo en 📊 Resultados.</div>`+
+  L.map(e=>{const a=(ae||[]).find(x=>String(x.estudiante_id)===String(e.id)),dp=(a&&a.datos_prueba)||{};
+    const obt=reg[e.id]!=null?+reg[e.id]:dp.puntos_obtenidos_total!=null?+dp.puntos_obtenidos_total:(a&&a.completado&&a.puntaje!=null?+a.puntaje:null);
+    const manual=dp.manual||{},pendManual=nDesarrollo&&Object.keys(manual).length<nDesarrollo;
+    const estado=!a?["e-no","No ha iniciado"]:!a.completado?["e-curso","Haciendo el examen"]:pendManual&&reg[e.id]==null?["e-pend","Entregado · falta calificar el desarrollo"]:["e-ok","Entregado y calificado"];
+    const nota=obt!=null&&tot?red(obt/tot*100):null,sug=nota==null?null:nota>=MINIMA?"si":"no";
+    const m=marcas[e.id]||{},dec=m.r||"";
+    const nom=[e.nombre,e.apellido1,e.apellido2].filter(Boolean).join(" ");
+    return `<section class="hoja ${dec?"":"noimp"}" data-e="${esc(e.id)}">
+      <div class="enc"><div><h1>${esc(enc.institucion||"CTP Mercedes Norte")}</h1><p>Especialidad: ${esc(enc.especialidad||"Contabilidad")} · Subárea: ${esc(enc.subarea||(mat&&mat.nombre)||"")}</p><p>Docente: ${esc(enc.docente||"Andrés Brenes Conejo")}</p></div><div style="text-align:right"><p>${esc(enc.periodo||"")}</p><p>Fecha: ${esc(hoy)}</p></div></div>
+      <div class="tit"><h2>RESULTADO DE CONVOCATORIA</h2><p>${esc(ex.titulo||t.titulo)}</p></div>
+      <table class="dat"><tr><td>Estudiante</td><td><b>${esc(nom)}</b></td></tr><tr><td>Cédula</td><td>${esc(e.id)}</td></tr><tr><td>Sección</td><td>${esc(e.seccion||(mat&&mat.seccion)||"")}</td></tr>
+        <tr class="solo-pantalla"><td>Estado del examen</td><td><span class="estado ${estado[0]}">${estado[1]}</span></td></tr></table>
+      <div class="nota"><div class="caja"><small>Puntos obtenidos</small><b>${fmt(obt)}</b><small>de ${fmt(tot)}</small></div><div class="caja"><small>Nota</small><b>${nota??"—"}</b><small>de 100</small></div><div class="caja"><small>Nota mínima</small><b>${MINIMA}</b><small>para aprobar</small></div></div>
+      ${sug?`<p class="sug">Según la nota, la plataforma sugiere: <b>${sug==="si"?"APROBÓ":"NO APROBÓ"}</b>. El resultado final lo marca usted.</p>`:`<p class="sug">Todavía no hay nota: marque el resultado cuando termine.</p>`}
+      <div class="res"><label class="si ${dec==="si"?"on":""}"><input type="radio" name="r-${esc(e.id)}" value="si" ${dec==="si"?"checked":""}>✅ APROBÓ</label><label class="no ${dec==="no"?"on":""}"><input type="radio" name="r-${esc(e.id)}" value="no" ${dec==="no"?"checked":""}>❌ NO APROBÓ</label></div>
+      <p style="margin:0 0 4px;font-weight:600;font-size:14px">Observaciones</p><textarea data-obs placeholder="Opcional">${esc(m.obs||"")}</textarea>
+      <div class="firmas"><div>Firma del docente</div><div>Firma del estudiante</div><div>Firma de la persona encargada</div></div>
+      <p class="pie">Reglamento de Evaluación de los Aprendizajes, Decreto 45509-MEP.</p></section>`}).join("");
+  document.querySelectorAll(".hoja[data-e]").forEach(h=>{const id=h.dataset.e;
+    h.querySelectorAll('input[type=radio]').forEach(r=>r.onchange=()=>{marcas[id]={...(marcas[id]||{}),r:r.value};guardar();h.classList.remove("noimp");h.querySelectorAll(".res label").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked))});
+    h.querySelector("[data-obs]").oninput=ev=>{marcas[id]={...(marcas[id]||{}),obs:ev.target.value};guardar()}});
+}
+$("#recargar").onclick=cargar;
+$("#imprimir").onclick=()=>{const sin=[...document.querySelectorAll(".hoja.noimp")].length;if(sin&&!confirm(`${sin} estudiante(s) todavía sin marcar APROBÓ / NO APROBÓ no se imprimen. ¿Continuar?`))return;window.print()};
+cargar();
+</script>
+</body>
+</html>
