@@ -2966,9 +2966,10 @@ const ICO_EST = {
 };
 // Interruptores de la vista del estudiante (pedido del docente, 02-12-2026: se quitan los dos).
 const MOSTRAR_CONVOCATORIA_EST = false;   // tarjeta «Convocatoria» de los convocados
-const MOSTRAR_CALIFICACIONES_EST = false; // grupo «Calificaciones» (Exámenes, Mi calificación, Trabajo cotidiano, Notas y Tareas, Rúbrica, Asistencia)
+const MOSTRAR_CALIFICACIONES_EST = false; // false: de «Calificaciones» solo queda «Mi calificación» (sin Exámenes, Trabajo cotidiano, Notas y Tareas, Rúbrica ni Asistencia)
 function gruposMenuEstudiante(s) {
-  return gruposMenuEstudianteTodos(s).filter(g => MOSTRAR_CALIFICACIONES_EST || g.k !== "notas");
+  return gruposMenuEstudianteTodos(s).map(g => MOSTRAR_CALIFICACIONES_EST || g.k !== "notas" ? g
+    : { ...g, sub: "Tu calificación del período: el aporte de cada componente.", items: g.items.filter(it => it[0] === "calif") });
 }
 function gruposMenuEstudianteTodos(s) {
   return [
