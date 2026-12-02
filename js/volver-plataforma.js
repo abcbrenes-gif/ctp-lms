@@ -79,17 +79,18 @@
     var id = null;
     try {
       var r = await sb.from("trabajos_cotidianos")
-        .select("id,publicado:contenido_actividad->ex->publicado,modo:contenido_actividad->ex->modo_examen,inicio:contenido_actividad->ex->>inicio,cierre:contenido_actividad->ex->>cierre,duracion:contenido_actividad->ex->duracion,materia:contenido_actividad->ex->materia_id")
+        .select("id,publicado:contenido_actividad->ex->publicado,modo:contenido_actividad->ex->modo_examen,inicio:contenido_actividad->ex->>inicio,cierre:contenido_actividad->ex->>cierre,duracion:contenido_actividad->ex->duracion,materia:contenido_actividad->ex->materia_id,solo:contenido_actividad->ex->solo")
         .eq("contenido_actividad->>estrategia", "examen_modulo").eq("habilitado", true);
       if (r.error) {
         // Respaldo: si la consulta resumida falla, se lee el examen completo y se arma igual.
         var r2 = await sb.from("trabajos_cotidianos").select("id,contenido_actividad").eq("contenido_actividad->>estrategia", "examen_modulo").eq("habilitado", true);
         if (r2.error) return null;
-        r = { data: (r2.data || []).map(function (t) { var x = (t.contenido_actividad || {}).ex || {}; return { id: t.id, publicado: x.publicado, modo: x.modo_examen, inicio: x.inicio, cierre: x.cierre, duracion: x.duracion, materia: x.materia_id }; }) };
+        r = { data: (r2.data || []).map(function (t) { var x = (t.contenido_actividad || {}).ex || {}; return { id: t.id, publicado: x.publicado, modo: x.modo_examen, inicio: x.inicio, cierre: x.cierre, duracion: x.duracion, materia: x.materia_id, solo: x.solo }; }) };
       }
       var ahora = Date.now();
       var act = (r.data || []).filter(function (t) {
         if (t.publicado !== true || t.modo === false || !t.inicio) return false;
+        if (Array.isArray(t.solo) && t.solo.length && t.solo.map(String).indexOf(String(ses.id)) < 0) return false; // examen solo para algunos (convocatoria)
         var ini = Date.parse(t.inicio); if (isNaN(ini) || ahora < ini) return false;
         var fin = t.cierre ? Date.parse(t.cierre) : ini + ((+t.duracion || 120) + 30) * 60000;
         return ahora <= fin;
