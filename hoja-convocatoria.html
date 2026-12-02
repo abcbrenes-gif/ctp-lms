@@ -39,7 +39,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:8
 </style>
 </head>
 <body>
-<div class="barra"><b>📄 Hoja de resultado · Convocatoria</b><button class="sec" id="recargar">🔄 Actualizar notas</button><button class="pri" id="imprimir">🖨️ Imprimir / PDF</button><a class="sec" href="examen.html">← Exámenes</a></div>
+<div class="barra"><b>📄 Hoja de resultado · Convocatoria</b><button class="sec" id="recargar">🔄 Actualizar notas</button><button class="pri" id="imprimir">🖨️ Imprimir / PDF</button><a class="sec" href="examen.html">← Exámenes</a><a class="sec" href="examen.html#/resultados/126" id="aRes">📊 Calificar desarrollo</a></div>
 <main id="app"><p>Cargando…</p></main>
 <script>
 // Hoja de resultado de la convocatoria (pedido del docente, 02-12-2026): una página por estudiante con su nota del
@@ -48,6 +48,7 @@ textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:8
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const SES=(()=>{try{return JSON.parse(sessionStorage.getItem("ctp_lms_session_v2")||"null")}catch(e){return null}})();
 const EXID=+(new URLSearchParams(location.search).get("examen")||126);
+document.addEventListener("DOMContentLoaded",()=>{const a=document.getElementById("aRes");if(a)a.href="examen.html#/resultados/"+EXID});
 const MINIMA=70, CLAVE="hoja_conv_"+EXID;
 const red=x=>Math.floor(x+0.5);
 const fmt=x=>x==null?"—":(Math.round(x*100)/100).toLocaleString("es-CR",{maximumFractionDigits:2});
