@@ -46,6 +46,7 @@ async function render() {
     if (hash === "#/estrategias") return renderEstrategiasEvaluacion(true);
     if (hash === "#/mi-portafolio" && typeof renderMiPortafolio27 === "function") return renderMiPortafolio27();
     if (hash === "#/mis-trabajos" && typeof renderMisTrabajos27 === "function") return renderMisTrabajos27();
+    if (hash === "#/repaso" && typeof renderRepaso27 === "function") return renderRepaso27();
     if (demoEstrategiaMatch) return renderDemoEstrategia(decodeURIComponent(demoEstrategiaMatch[1]), true);
     return renderPerfil(previewEstudianteId || session.id, true);
   }
@@ -81,7 +82,7 @@ async function render() {
   if (hash === "#/bitacora") return renderBitacora();
   if (hash === "#/ver-como") return typeof renderVerComo27 === "function" ? renderVerComo27() : renderVerComo();
   // Herramientas 2027 (js/profe-2027.js)
-  const R27 = { "#/asistente": "renderAsistente27", "#/alertas": "renderAlertas27", "#/banco": "renderBanco27", "#/calificar-ia": "renderCalificarIA27", "#/portafolio": "renderPortafolio27", "#/insignias": "renderInsignias27", "#/avisos-celular": "renderAvisosCelular27" };
+  const R27 = { "#/asistente": "renderAsistente27", "#/alertas": "renderAlertas27", "#/banco": "renderBanco27", "#/calificar-ia": "renderCalificarIA27", "#/portafolio": "renderPortafolio27", "#/insignias": "renderInsignias27", "#/avisos-celular": "renderAvisosCelular27", "#/repaso": "renderRepaso27" };
   if (R27[hash] && typeof window[R27[hash]] === "function") return window[R27[hash]]();
   if (hash === "#/evaluacion") return renderEvaluacionInforme();
   const progUnidadMatch = hash.match(/^#\/programa\/(.+)$/);
@@ -119,7 +120,7 @@ function menuLateralDocente(nombre) {
     ["✨ Inteligencia y seguimiento", [["#/asistente", "✨", "Asistente IA"], ["#/alertas", "⚠️", "Alerta temprana"], ["#/banco", "🗃️", "Banco de ítems"], ["#/calificar-ia", "🤖", "Calificación asistida"], ["#/portafolio", "📂", "Portafolio"], ["#/insignias", "🏅", "Insignias"]]],
     ["📊 Evaluación", [["#/evaluaciones", "📊", "Rúbrica y evaluaciones"], ["examen.html", "📝", "Exámenes"], ["#/evaluacion", "📑", "Evaluación por sección"], ["#/notas-periodo", "📄", "Notas por período"], ["#/boleta-notas", "🎓", "Boleta de notas"], ["#/puntos-extra", "➕", "Puntos extra"], ["#/periodos", "🗓️", "Períodos"], ["entregas-docente.html", "📤", "Entregas de tareas y proyectos"]]],
     ["✋ Asistencia", [["#/asistencia", "✋", "Asistencia"], ["#/justificaciones", "🧾", "Justificaciones"], ["asistencia-red-docente.html", "📶", "Asistencia por Wi-Fi"]]],
-    ["🧪 Clase", [["#/estrategias", "🧪", "Estrategias de evaluación"], ["#/mediacion", "🎓", "Estrategias de mediación"], ["tiradera.html", "⚡", "La Tiradera"], ["practicas-convocatoria.html", "🎯", "Convocatoria 10-1"]]],
+    ["🧪 Clase", [["#/estrategias", "🧪", "Estrategias de evaluación"], ["#/repaso", "📖", "Temas de estudio"], ["#/mediacion", "🎓", "Estrategias de mediación"], ["tiradera.html", "⚡", "La Tiradera"], ["practicas-convocatoria.html", "🎯", "Convocatoria 10-1"]]],
     ["🎮 Juegos y simuladores", [[AULA_CONTABLE_URL, "🧮", "Aula de Conta"], ["liquidaciones.html", "📑", "Liquidaciones laborales"], ["laboral.html", "⚖️", "Ruta Laboral CR"], ["seguros.html", "🛡️", "Misión Seguros"], ["taller-contable.html", "🧮", "Taller del Ciclo Contable"], ["contabilidad-basica.html", "🧭", "Ruta Contable Básica"], ["iva-150.html", "🧾", "Declaración del IVA"], ["planilla-opoly.html", "🎲", "Planilla Opoly"], [SIMULADOR_B2B_URL, "🏆", "ContaRed"], ["tiradera.html?historial=1", "📚", "Resultados de La Tiradera"], ["ciudad-contable.html", "🏙️", "Ciudad Contable"], ["auditoria.html", "🔎", "Auditoría"], ["auditpro.html", "🔍", "AuditPro CTP"], ["auditoria-integral.html", "🗂️", "Auditoría integral"], ["memoria.html", "🧠", "Memoria Contable"], ["#/herramientas-2027", "🎯", "Qué usa cada nivel"]]],
     ["👪 Familias", [["padres-docente.html#vista", "👪", "Lo que ven los padres"], ["padres-docente.html#avisos", "💬", "Avisos"], ["padres-docente.html#fechas", "📅", "Fechas"], ["#/bitacora", "🕓", "Ingresos"], ["#/ver-como", "🎒", "Ver como alumno"], ["#/avisos-celular", "📱", "Avisos al celular"], ["registro-docente.html", "📋", "Registro de estudiantes y encargados"], ["#/2027/familias", "🔳", "Registro de familias (QR)"], ["/padres", "👀", "Ver el Portal de familias"]]]
   ];
@@ -3046,7 +3047,7 @@ function gruposMenuEstudiante(s) {
 function gruposMenuEstudianteTodos(s) {
   return [
     { k: "notas", ic: "📝", svg: ICO_EST.notas, color: "#5b8def", t: "Calificaciones", sub: "Trabajo cotidiano, notas, tareas, rúbrica y asistencia.", items: [...(typeof EXAMENES_ABIERTOS !== "undefined" && EXAMENES_ABIERTOS === true ? [["link:examen.html", "📝", "Exámenes"]] : []), ["calif", "📈", "Mi calificación"], ["tc", "📋", "Trabajo cotidiano"], ["notas", "📝", "Notas y Tareas"], ["rubrica", "📊", "Rúbrica"], ["asistencia", "🗓️", "Asistencia"]] },
-    { k: "materias", ic: "📚", svg: ICO_EST.materias, color: "#f07b7b", t: "Mis materias", sub: "Temas, trabajos, material de clase y tu expediente de trabajos.", items: [["materias-est", "📚", "Materias"], ["link:#/mis-trabajos", "🗂️", "Mis trabajos"], ...(esSeccion113(s.seccion) ? [["infografias", "🖼️", "Mis infografías"]] : [])] },
+    { k: "materias", ic: "📚", svg: ICO_EST.materias, color: "#f07b7b", t: "Mis materias", sub: "Temas, trabajos, material de clase y tu expediente de trabajos.", items: [["materias-est", "📚", "Materias"], ["link:#/mis-trabajos", "🗂️", "Mis trabajos"], ["link:#/repaso", "📖", "Temas de estudio"], ...(esSeccion113(s.seccion) ? [["infografias", "🖼️", "Mis infografías"]] : [])] },
     { k: "simuladores", ic: "🧮", svg: ICO_EST.simuladores, color: "#f5a04a", t: "Simuladores", sub: "Aula de Conta, Liquidaciones, Ruta Laboral CR y Misión Seguros.", items: [
       ["link:" + AULA_CONTABLE_URL + "?como_estudiante=" + encodeURIComponent(s.id), "🧮", "Aula de Conta"],
       ["link:liquidaciones.html", "📑", "Liquidaciones"],
