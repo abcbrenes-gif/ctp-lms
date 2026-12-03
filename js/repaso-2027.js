@@ -105,13 +105,13 @@ async function practicaRep27(t) {
   .rep27-lista{display:flex;flex-direction:column;gap:.45rem}
   .rep27-item{display:flex;gap:.5rem;align-items:center}
   .rep27-item.oculto{opacity:.6}
-  .rep27-abrir{flex:1;display:flex;align-items:center;gap:.7rem;text-align:left;background:var(--card,#fff);border:1px solid var(--border,#e3e3ee);border-radius:12px;padding:.7rem .9rem;cursor:pointer;font:inherit;color:inherit}
+  .rep27-abrir{flex:1;display:flex;align-items:center;gap:.7rem;text-align:left;background:var(--card,#fff);border:1px solid var(--border,#e3e3ee);border-radius:12px;padding:.7rem .9rem;cursor:pointer;font:inherit;color:#1f2330;background:#fff}
   .rep27-abrir:hover{border-color:#5b5bf0;box-shadow:0 2px 10px rgba(91,91,240,.12)}
   .rep27-n{display:inline-grid;place-items:center;min-width:1.9rem;height:1.9rem;border-radius:50%;background:#eef0ff;color:#3b3bb3;font-weight:700}
   .rep27-ir{margin-left:auto;color:#5b5bf0;font-size:.85rem;white-space:nowrap}
   .rep27-barra{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.6rem}
-  .rep27-tema{background:var(--card,#fff);border:1px solid var(--border,#e3e3ee);border-radius:14px;padding:1rem 1.2rem;line-height:1.55}
-  .rep27-tema h2{margin:.1rem 0 .6rem}.rep27-tema h3{color:#3b3bb3;margin:1.1rem 0 .4rem}
+  .rep27-tema{background:#fff;color:#1f2330;border:1px solid var(--border,#e3e3ee);border-radius:14px;padding:1rem 1.2rem;line-height:1.55}
+  .rep27-tema h2{margin:.1rem 0 .6rem;color:#1f2330}.rep27-tema b,.rep27-tema strong,.rep27-tema summary{color:#1f2330}.rep27-tema h3{color:#3b3bb3;margin:1.1rem 0 .4rem}
   .rep27-tema table{border-collapse:collapse;width:100%;margin:.4rem 0;font-size:.92rem}
   .rep27-tema th,.rep27-tema td{border:1px solid var(--border,#dcdcea);padding:.35rem .5rem;text-align:left;vertical-align:top}
   .rep27-tema th{background:rgba(91,91,240,.08)}
@@ -121,9 +121,9 @@ async function practicaRep27(t) {
   .rep27-area{color:#777;font-size:.85rem;margin:0}.rep27-fuente{color:#888;font-size:.8rem;margin-top:1rem}
   .rep27-nav{display:flex;justify-content:space-between;gap:.5rem;margin:1rem 0;flex-wrap:wrap}
   #rep27-practica{margin-top:1rem}
-  .rep27-p{background:var(--card,#fff);border:1px solid var(--border,#e3e3ee);border-radius:12px;padding:.7rem .9rem;margin:.6rem 0}
+  .rep27-p{background:#fff;color:#1f2330;border:1px solid var(--border,#e3e3ee);border-radius:12px;padding:.7rem .9rem;margin:.6rem 0}
   .rep27-ops{display:grid;gap:.35rem}
-  .rep27-ops button{text-align:left;background:transparent;border:1px solid var(--border,#d7d7e6);border-radius:9px;padding:.45rem .6rem;cursor:pointer;font:inherit;color:inherit}
+  .rep27-ops button{text-align:left;background:transparent;border:1px solid var(--border,#d7d7e6);border-radius:9px;padding:.45rem .6rem;cursor:pointer;font:inherit;color:#1f2330}
   .rep27-ops button.ok{background:#e3f7ec;border-color:#1e9e5a}.rep27-ops button.mal{background:#fde8e8;border-color:#d64545}
   .rep27-just p{margin:.45rem 0 0}.rep27-score{font-weight:700}`;
   document.head.appendChild(s);
