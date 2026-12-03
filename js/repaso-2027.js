@@ -7,8 +7,8 @@
 //  · Profesor: #/repaso → lo mismo, más 👁️ ocultar/mostrar cada tema a los estudiantes.
 // Requiere js/profe-2027.js (esc27, toast27).
 
-const AREAS_REP27 = ["Fundamentos de contabilidad", "Normativa legal", "Auditoría y control interno", "Presupuesto", "Estadística", "Salud ocupacional"];
-const ICO_REP27 = { "Fundamentos de contabilidad": "📗", "Normativa legal": "⚖️", "Auditoría y control interno": "🔍", "Presupuesto": "📊", "Estadística": "📈", "Salud ocupacional": "🦺" };
+const AREAS_REP27 = ["Fundamentos de contabilidad", "Sistemas contables", "Contabilidades especiales", "Normativa legal", "Gestión tributaria", "Auditoría y control interno", "Presupuesto", "Estadística", "Salud ocupacional"];
+const ICO_REP27 = { "Fundamentos de contabilidad": "📗", "Normativa legal": "⚖️", "Auditoría y control interno": "🔍", "Presupuesto": "📊", "Estadística": "📈", "Salud ocupacional": "🦺", "Sistemas contables": "🗂️", "Contabilidades especiales": "🌾", "Gestión tributaria": "🧾" };
 
 function esProfeRep27() { return typeof session !== "undefined" && session && session.role === "docente" && !(typeof previewEstudianteId !== "undefined" && previewEstudianteId); }
 
