@@ -411,3 +411,7 @@ a.vc27-it:hover { border-color: var(--c, #7c3aed); background: rgba(124,58,237,.
 .bk27-t.cero { background: rgba(220,38,38,.14); border-color: rgba(220,38,38,.35); }
 .bk27-t.poco { background: rgba(234,179,8,.18); border-color: rgba(234,179,8,.4); }
 .bk27-t.ok { background: rgba(22,163,74,.16); border-color: rgba(22,163,74,.4); }
+.bk27-gt { margin: 1.2rem 0 .2rem; font-size: 1.05rem; padding: .35rem .6rem; border-radius: 10px; background: rgba(124,58,237,.12); }
+.bk27-gs { margin: .6rem 0 .3rem .2rem; font-size: .95rem; }
+.bk27-asig { display: flex; flex-wrap: wrap; gap: .4rem; margin: .3rem 0; }
+.bk27-sel { max-width: 100%; font-size: .82rem; padding: .25rem .4rem; border-radius: 8px; }

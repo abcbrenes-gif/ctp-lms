@@ -283,9 +283,39 @@ const TEMARIO27 = [
   ["TD-1.1","Internet de todo",1],["TD-1.2","Seguridad de dispositivos y redes",1],["TD-2.1","SINPE",1],["TD-3.1","Firma digital y cuenta IBAN",1],["TD-4.1","Tarjetas de crédito y débito",1],["TD-5.1","Derecho mercantil",1],["TD-5.2","Auxiliares del comercio",1],
   ["GE-1.1","Modelos de negocio",1],["GE-2.1","SICOP",2],["GE-3.1","Tesorería",1],["GE-4.1","Cartel de licitación",2],["GE-5.1","Pymes: Ley 8262",1],
   ["CO-1.1","Presupuesto de operación",1],["CO-2.1","Producción equivalente y costo unitario",2],["CO-3.1","Elementos y principios del costo",1],["CO-3.2","PCGA en costos",1],["CO-4.1","Órdenes específicas: sobre y subaplicación",1]];
+// Subtemas de cada tema (saberes del programa). En cada ítem se escogen de una lista; «➕ Otro…» agrega uno nuevo.
+const SUBTEMAS27 = {
+  "GC-1.1": ["Interés simple", "Interés compuesto", "Descuento simple o bancario", "Descuentos comerciales en serie"],
+  "GC-1.2": ["Tasa básica pasiva", "Tasa activa", "Tasa efectiva", "Libor y tasas de referencia"],
+  "GC-2.1": ["Fundamento legal", "Tipos de comprobantes electrónicos", "Emisión y recepción"],
+  "GC-3.1": ["Tipos de catálogo", "Codificación de cuentas"],
+  "GC-4.1": ["Ecuación contable", "Clasificación de cuentas", "Registro de transacciones", "Asientos de ajuste", "Balance de comprobación", "Estados financieros", "PCGA", "Terminología en inglés"],
+  "GC-5.1": ["Razones de liquidez", "Razones de endeudamiento", "Razones de rentabilidad", "Razones de actividad"],
+  "GC-6.1": ["Hecho generador", "Cálculo del impuesto por pagar", "Canasta básica", "Ley 9635"],
+  "GC-7.1": ["Señales de alerta", "Consecuencias"],
+  "GC-7.2": ["Caja chica", "Conciliación bancaria", "Cuentas por cobrar e incobrables", "Inventarios", "Inversiones", "Activos fijos y depreciación", "Intangibles y amortización", "Moneda extranjera"],
+  "GC-8.1": ["Medidas de prevención"],
+  "GC-8.2": ["Jornadas y horas extra", "Feriados", "Aguinaldo", "Vacaciones", "Preaviso", "Cesantía", "Liquidación laboral", "Planilla y cargas sociales"],
+  "GC-9.1": ["Capital social", "Reservas", "Dividendos", "Utilidades retenidas"],
+  "GC-10.1": ["Principios cooperativos", "Distribución de excedentes", "Tipos de cooperativas"],
+  "GC-11.1": ["Características", "Aportes y ahorros"],
+  "GC-12.1": ["Papeles de trabajo", "Normas y principios de auditoría", "Control interno del efectivo", "Control interno de cuentas por cobrar", "Ética y NIA"],
+  "GC-13.1": ["Carga física y mental", "Riesgos laborales", "Normativa del CSO"],
+  "GC-14.1": ["Conceptos estadísticos", "Cuadros estadísticos", "Distribución de frecuencias", "Gráficos"],
+  "GC-15.1": ["Datos no agrupados", "Datos agrupados"],
+  "GT-2.2": ["Impuesto sobre la renta", "Otros casos tributarios"],
+  "CO-1.1": ["Presupuesto de ventas", "Presupuesto de materiales", "Presupuesto de mano de obra", "Presupuesto de CIF"],
+  "CO-2.1": ["Costos por procesos", "Producción equivalente"],
+  "CO-3.1": ["Elementos del costo", "Clasificación de costos", "Costo unitario"],
+  "CO-4.1": ["Tasa de aplicación de CIF", "Sobre y subaplicación"],
+  "OT": ["Bonos y pasivos a largo plazo", "Flujo de efectivo", "Punto de equilibrio", "Arrendamientos", "Matriz y subsidiaria", "Empresas agropecuarias", "Comercio internacional", "Costos estándar", "Documentos comerciales", "Administración", "Mercadeo", "Calidad", "Procesador de texto"]
+};
+const temaTexto27 = c => c === "OT" ? "OT · Otros (fuera del temario 2026)" : (x => x ? `${x[0]} · ${x[1]}` : c)(TEMARIO27.find(x => x[0] === c));
+// Lista de subtemas de un tema: los del catálogo más los que ya se usaron en el banco.
+const subtemasDe27 = (c, L) => [...new Set([...(SUBTEMAS27[c] || []), ...(L || []).filter(i => (codTema27(i.tema) || "OT") === c && i.subtema).map(i => i.subtema)])];
 const SUBAREAS27 = { GC: "Gestión contable", GT: "Gestión tributaria", TD: "Tecnologías digitales contables", GE: "Gestión empresarial", CO: "Gestión en costos", OT: "Otros (fuera del temario 2026)" };
 const codTema27 = t => (String(t || "").match(/^([A-Z]{2}(?:-\d+\.\d+)?)\b/) || [])[1] || "";
-const ordenItem27 = i => { const c = codTema27(i.tema), k = TEMARIO27.findIndex(x => x[0] === c), n = +((String(i.fuente || "").match(/ítem (\d+)/) || [])[1] || 0); return [k < 0 ? 999 : k, String(i.fuente || ""), n, i.id]; };
+const ordenItem27 = i => { const c = codTema27(i.tema), k = TEMARIO27.findIndex(x => x[0] === c), L = SUBTEMAS27[c || "OT"] || [], ks = i.subtema ? (L.indexOf(i.subtema) < 0 ? 900 : L.indexOf(i.subtema)) : 999, n = +((String(i.fuente || "").match(/ítem (\d+)/) || [])[1] || 0); return [k < 0 ? 999 : k, ks, String(i.subtema || ""), String(i.fuente || ""), n, i.id]; };
 const TIPOS27 = { seleccion: "Selección única", verdadero_falso: "Falso o verdadero", respuesta_corta: "Respuesta corta", desarrollo: "Desarrollo", resolucion: "Resolución de caso o ejercicio" };
 const NIV27 = { conocimiento: "Conocimiento", aplicacion: "Aplicación", razonamiento: "Razonamiento" };
 const DIF27 = { facil: "Fácil", media: "Media", dificil: "Difícil" };
@@ -301,6 +331,7 @@ async function renderBanco27() {
     </div>
     <div class="p27-barra">
       <label>Tema del temario 2026 <select id="bk-tema"><option value="">Todos los temas</option>${Object.entries(SUBAREAS27).map(([k, v]) => `<optgroup label="${esc27(v)}">${k === "OT" ? `<option value="OT" ${f.tema === "OT" ? "selected" : ""}>Otros (fuera del temario)</option>` : TEMARIO27.filter(x => x[0].startsWith(k)).map(x => `<option value="${x[0]}" ${f.tema === x[0] ? "selected" : ""}>${x[0]} · ${esc27(x[1])}</option>`).join("")}</optgroup>`).join("")}</select></label>
+      <label>Subtema <select id="bk-sub"><option value="">Todos</option></select></label>
       <label>Fuente <select id="bk-fu"><option value="">Todas</option></select></label>
     </div>
     <details class="bk27-cob" id="bk-cob"><summary>📊 Cobertura del temario de la prueba nacional 2026</summary><div id="bk-cob-c"><p class="p27-mut">Cargando…</p></div></details>
@@ -308,9 +339,10 @@ async function renderBanco27() {
       <button class="btn secondary" id="bk-armar">🧩 Armar prueba con los marcados (<span id="bk-nsel">${BANCO_SEL.size}</span>)</button></div>
     <div id="bk-lista"><p class="p27-mut">Cargando…</p></div></div>`;
   bindTopbar();
-  const guardarF = () => { sessionStorage.setItem("bk27_f", JSON.stringify({ m: bkV("bk-m"), t: bkV("bk-t"), n: bkV("bk-n"), q: bkV("bk-q"), tema: bkV("bk-tema"), fu: bkV("bk-fu") })); pintarBanco27(); };
-  ["bk-m", "bk-t", "bk-n", "bk-tema", "bk-fu"].forEach(id => document.getElementById(id).onchange = guardarF);
-  window._bkFu = f.fu || "";
+  const guardarF = () => { sessionStorage.setItem("bk27_f", JSON.stringify({ m: bkV("bk-m"), t: bkV("bk-t"), n: bkV("bk-n"), q: bkV("bk-q"), tema: bkV("bk-tema"), fu: bkV("bk-fu"), sub: bkV("bk-sub") })); pintarBanco27(); };
+  ["bk-m", "bk-t", "bk-n", "bk-fu", "bk-sub"].forEach(id => document.getElementById(id).onchange = guardarF);
+  document.getElementById("bk-tema").onchange = () => { document.getElementById("bk-sub").value = ""; window._bkSub = ""; guardarF(); };
+  window._bkFu = f.fu || ""; window._bkSub = f.sub || "";
   document.getElementById("bk-q").oninput = () => { clearTimeout(window._bkq); window._bkq = setTimeout(guardarF, 350); };
   document.getElementById("bk-ia").onclick = () => modalGenerarItems27();
   document.getElementById("bk-nuevo").onclick = () => modalItem27(null);
@@ -344,15 +376,23 @@ async function pintarBanco27() {
   const selFu = document.getElementById("bk-fu");
   if (selFu) { const F = [...new Set((data || []).map(fuenteDe).filter(Boolean))].sort(); selFu.innerHTML = `<option value="">Todas</option>` + F.map(x => `<option ${x === fu ? "selected" : ""}>${esc27(x)}</option>`).join(""); window._bkFu = ""; }
   pintarCobertura27(data || []);
+  const sub = bkV("bk-sub") || window._bkSub || "", selSub = document.getElementById("bk-sub");
+  if (selSub) { const S = tema ? subtemasDe27(tema, data) : [...new Set((data || []).map(i => i.subtema).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es")); selSub.innerHTML = `<option value="">Todos</option><option value="-" ${sub === "-" ? "selected" : ""}>(sin subtema)</option>` + S.map(x => `<option ${x === sub ? "selected" : ""}>${esc27(x)}</option>`).join(""); window._bkSub = ""; }
   BANCO_CACHE = (data || []).filter(i => (!txt || (i.enunciado + " " + (i.tema || "") + " " + (i.fuente || "")).toLowerCase().includes(txt))
       && (!tema || (tema === "OT" ? codTema27(i.tema).startsWith("OT") || !codTema27(i.tema) : codTema27(i.tema) === tema))
-      && (!fu || fuenteDe(i) === fu))
-    .sort((a, b) => { const x = ordenItem27(a), y = ordenItem27(b); for (let k = 0; k < 4; k++) { if (x[k] < y[k]) return -1; if (x[k] > y[k]) return 1; } return 0; });
+      && (!fu || fuenteDe(i) === fu) && (!sub || (sub === "-" ? !i.subtema : i.subtema === sub)))
+    .sort((a, b) => { const x = ordenItem27(a), y = ordenItem27(b); for (let k = 0; k < x.length; k++) { if (x[k] < y[k]) return -1; if (x[k] > y[k]) return 1; } return 0; });
   const M = await materias27(), mN = id => { const m = M.find(x => x.id === id); return m ? m.seccion : ""; };
   const hace = d => d && (Date.now() - new Date(d + "T12:00:00")) < 365 * 864e5;
-  caja.innerHTML = BANCO_CACHE.length ? `<p class="p27-mut">${BANCO_CACHE.length} ítem${BANCO_CACHE.length === 1 ? "" : "s"}. Marque los que quiere usar en la prueba.</p>` + BANCO_CACHE.map(i => `
+  let grupoAnt = "";
+  const cabGrupo = i => { const c = codTema27(i.tema) || "OT", g = `${c}|${i.subtema || ""}`; if (g === grupoAnt) return ""; const nuevoTema = grupoAnt.split("|")[0] !== c; grupoAnt = g;
+    return `${nuevoTema ? `<h3 class="bk27-gt">${esc27(temaTexto27(c))}</h3>` : ""}<h4 class="bk27-gs">${i.subtema ? "› " + esc27(i.subtema) : "› (sin subtema)"} <small class="p27-mut">${BANCO_CACHE.filter(x => (codTema27(x.tema) || "OT") === c && (x.subtema || "") === (i.subtema || "")).length}</small></h4>`; };
+  const selTema = i => { const c = codTema27(i.tema) || "OT"; return `<select class="bk27-sel" data-tema-it="${i.id}" title="Tema del temario 2026">${TEMARIO27.map(x => `<option value="${x[0]}" ${x[0] === c ? "selected" : ""}>${x[0]} · ${esc27(x[1])}</option>`).join("")}<option value="OT" ${c === "OT" ? "selected" : ""}>OT · Otros (fuera del temario)</option></select>`; };
+  const selSubIt = i => { const c = codTema27(i.tema) || "OT", L = subtemasDe27(c, data); return `<select class="bk27-sel" data-sub-it="${i.id}" title="Subtema"><option value="">— Subtema —</option>${L.map(x => `<option ${x === i.subtema ? "selected" : ""}>${esc27(x)}</option>`).join("")}<option value="__otro">➕ Otro subtema…</option></select>`; };
+  caja.innerHTML = BANCO_CACHE.length ? `<p class="p27-mut">${BANCO_CACHE.length} ítem${BANCO_CACHE.length === 1 ? "" : "s"}. Asigne el tema y el subtema con las listas de cada pregunta; se guarda solo. Marque los que quiere usar en la prueba.</p>` + BANCO_CACHE.map(i => `${cabGrupo(i)}
     <div class="it27 ${BANCO_SEL.has(i.id) ? "sel" : ""}"><label class="it27-chk"><input type="checkbox" data-sel="${i.id}" ${BANCO_SEL.has(i.id) ? "checked" : ""}></label>
-      <div class="it27-c"><div class="it27-tags"><span>${esc27(mN(i.materia_id))}</span><span>${TIPOS27[i.tipo] || esc27(i.tipo)}</span><span>${NIV27[i.nivel_cognitivo] || ""}</span><span>${DIF27[i.dificultad] || ""}</span><span>${r1(i.puntos)} pt${Number(i.puntos) === 1 ? "" : "s"}</span>${i.tema ? `<span>${esc27(i.tema)}</span>` : ""}${i.creado_por_ia ? "<span>✨ IA</span>" : ""}${hace(i.ultimo_uso) ? `<span class="it27-uso">Usado ${esc27(i.ultimo_uso)}</span>` : ""}</div>
+      <div class="it27-c"><div class="it27-tags">${mN(i.materia_id) ? `<span>${esc27(mN(i.materia_id))}</span>` : ""}<span>${TIPOS27[i.tipo] || esc27(i.tipo)}</span><span>${NIV27[i.nivel_cognitivo] || ""}</span><span>${DIF27[i.dificultad] || ""}</span><span>${r1(i.puntos)} pt${Number(i.puntos) === 1 ? "" : "s"}</span>${i.creado_por_ia ? "<span>✨ IA</span>" : ""}${hace(i.ultimo_uso) ? `<span class="it27-uso">Usado ${esc27(i.ultimo_uso)}</span>` : ""}</div>
+        <div class="bk27-asig">${selTema(i)}${selSubIt(i)}</div>
         <div class="it27-e">${esc27(i.enunciado)}</div>
         ${(i.opciones || []).length ? `<ol type="A" class="it27-o">${i.opciones.map(o => `<li>${esc27(o)}</li>`).join("")}</ol>` : ""}
         <details><summary>Respuesta y justificación</summary><p><b>${esc27(i.respuesta || "")}</b></p><p class="p27-mut">${esc27(i.justificacion || "")}</p>${i.fuente ? `<p class="p27-mut">Fuente: ${esc27(i.fuente)}</p>` : ""}</details></div>
@@ -360,6 +400,17 @@ async function pintarBanco27() {
     : `<div class="p27-vacio">Todavía no hay ítems con esos filtros. Toque <b>✨ Generar ítems con IA</b> para empezar.</div>`;
   caja.querySelectorAll("[data-sel]").forEach(c => c.onchange = () => { const id = Number(c.dataset.sel); c.checked ? BANCO_SEL.add(id) : BANCO_SEL.delete(id); c.closest(".it27").classList.toggle("sel", c.checked); document.getElementById("bk-nsel").textContent = BANCO_SEL.size; });
   caja.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => modalItem27(BANCO_CACHE.find(i => i.id === Number(b.dataset.ed))));
+  // Asignar tema y subtema desde las listas desplegables (se guarda al instante).
+  caja.querySelectorAll("[data-tema-it]").forEach(s => s.onchange = async () => {
+    const id = Number(s.dataset.temaIt), { error } = await sb.from("banco_items").update({ tema: temaTexto27(s.value), subtema: null }).eq("id", id);
+    if (error) return toast27(error.message, 1); toast27("Tema guardado. Ahora escoja el subtema."); pintarBanco27();
+  });
+  caja.querySelectorAll("[data-sub-it]").forEach(s => s.onchange = async () => {
+    let v = s.value; const id = Number(s.dataset.subIt);
+    if (v === "__otro") { v = (prompt("Nombre del nuevo subtema:") || "").trim(); if (!v) { s.value = (BANCO_CACHE.find(i => i.id === id) || {}).subtema || ""; return; } }
+    const { error } = await sb.from("banco_items").update({ subtema: v || null }).eq("id", id);
+    if (error) return toast27(error.message, 1); toast27("Subtema guardado"); pintarBanco27();
+  });
   caja.querySelectorAll("[data-bo]").forEach(b => b.onclick = async () => {
     if (!confirm("¿Borrar este ítem del banco? (No afecta pruebas ya impresas ni notas.)")) return;
     const { error: e } = await sb.from("banco_items").delete().eq("id", b.dataset.bo); if (e) return toast27(e.message, 1);
