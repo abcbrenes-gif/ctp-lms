@@ -400,3 +400,14 @@ button.ru27-it:hover { border-color: var(--mc); } .ru27-mio { cursor: default; b
 .vc27-it { display: inline-flex; gap: .3rem; align-items: center; padding: .35rem .7rem; border-radius: 10px; border: 1px solid var(--border, rgba(148,163,184,.35)); text-decoration: none; color: inherit; font-weight: 600; font-size: .9rem; }
 a.vc27-it:hover { border-color: var(--c, #7c3aed); background: rgba(124,58,237,.08); }
 .vc27-solo { opacity: .7; }
+
+/* 🏦 Banco de ítems: cobertura del temario 2026 */
+.bk27-cob { margin: .4rem 0 .8rem; border: 1px solid var(--border, rgba(148,163,184,.3)); border-radius: 12px; padding: .5rem .8rem; }
+.bk27-cob > summary { cursor: pointer; font-weight: 700; }
+.bk27-sub { margin: .55rem 0; }
+.bk27-temas { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .3rem; }
+.bk27-t { display: inline-flex; gap: .35rem; align-items: center; border: 1px solid transparent; border-radius: 8px; padding: .2rem .5rem; font: 600 .8rem system-ui, sans-serif; cursor: pointer; color: inherit; }
+.bk27-t b { font-size: .85rem; }
+.bk27-t.cero { background: rgba(220,38,38,.14); border-color: rgba(220,38,38,.35); }
+.bk27-t.poco { background: rgba(234,179,8,.18); border-color: rgba(234,179,8,.4); }
+.bk27-t.ok { background: rgba(22,163,74,.16); border-color: rgba(22,163,74,.4); }

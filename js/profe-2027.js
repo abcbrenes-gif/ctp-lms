@@ -276,6 +276,16 @@ function fab27() {
 }
 
 // ═════════════ 🗃️ Banco de ítems MEP ═════════════
+// Temario de la Prueba Nacional de Especialidades Técnicas 2026 · Contabilidad (DGEC 3010): código, tema e ítems que pide.
+const TEMARIO27 = [
+  ["GC-1.1","Interés simple, compuesto y descuentos",1],["GC-1.2","Tasas: básica pasiva, activa, efectiva y Libor",1],["GC-2.1","Comprobantes electrónicos",1],["GC-3.1","Catálogos de cuentas",1],["GC-4.1","Ciclo contable y PCGA",2],["GC-5.1","Razones financieras",1],["GC-6.1","IVA, Ley 9635 y canasta básica",2],["GC-7.1","Legitimación de capitales en activos",1],["GC-7.2","Cuentas de activo",2],["GC-8.1","Legitimación de capitales en pasivos",1],["GC-8.2","Preaviso, cesantía, aguinaldo y vacaciones",2],["GC-9.1","Cuentas de patrimonio",1],["GC-10.1","Cooperativas",1],["GC-11.1","Asociaciones solidaristas",1],["GC-12.1","Auditoría: ética, NIA y control interno",1],["GC-13.1","Salud ocupacional",2],["GC-14.1","Distribución de frecuencias y gráficos",2],["GC-15.1","Medidas de tendencia central",2],
+  ["GT-1.1","Tributos vigentes",2],["GT-2.1","Código, ley, reglamento y decreto",1],["GT-2.2","Casos tributarios sencillos",1],["GT-3.1","Calendarios tributarios",1],["GT-3.2","Tipología tributaria",1],["GT-4.1","Registro Único Tributario",1],["GT-5.1","Regímenes aduaneros",1],["GT-6.1","Impuesto de salida",1],["GT-7.1","Impuesto a la propiedad de vehículos",1],["GT-8.1","Impuesto de traspaso de inmuebles",1],["GT-9.1","Régimen de Tributación Simplificada",1],["GT-10.1","Ley 7600",1],["GT-11.1","Mercado de seguros",1],["GT-12.1","Leyes de seguros",1],
+  ["TD-1.1","Internet de todo",1],["TD-1.2","Seguridad de dispositivos y redes",1],["TD-2.1","SINPE",1],["TD-3.1","Firma digital y cuenta IBAN",1],["TD-4.1","Tarjetas de crédito y débito",1],["TD-5.1","Derecho mercantil",1],["TD-5.2","Auxiliares del comercio",1],
+  ["GE-1.1","Modelos de negocio",1],["GE-2.1","SICOP",2],["GE-3.1","Tesorería",1],["GE-4.1","Cartel de licitación",2],["GE-5.1","Pymes: Ley 8262",1],
+  ["CO-1.1","Presupuesto de operación",1],["CO-2.1","Producción equivalente y costo unitario",2],["CO-3.1","Elementos y principios del costo",1],["CO-3.2","PCGA en costos",1],["CO-4.1","Órdenes específicas: sobre y subaplicación",1]];
+const SUBAREAS27 = { GC: "Gestión contable", GT: "Gestión tributaria", TD: "Tecnologías digitales contables", GE: "Gestión empresarial", CO: "Gestión en costos", OT: "Otros (fuera del temario 2026)" };
+const codTema27 = t => (String(t || "").match(/^([A-Z]{2}(?:-\d+\.\d+)?)\b/) || [])[1] || "";
+const ordenItem27 = i => { const c = codTema27(i.tema), k = TEMARIO27.findIndex(x => x[0] === c), n = +((String(i.fuente || "").match(/ítem (\d+)/) || [])[1] || 0); return [k < 0 ? 999 : k, String(i.fuente || ""), n, i.id]; };
 const TIPOS27 = { seleccion: "Selección única", verdadero_falso: "Falso o verdadero", respuesta_corta: "Respuesta corta", desarrollo: "Desarrollo", resolucion: "Resolución de caso o ejercicio" };
 const NIV27 = { conocimiento: "Conocimiento", aplicacion: "Aplicación", razonamiento: "Razonamiento" };
 const DIF27 = { facil: "Fácil", media: "Media", dificil: "Difícil" };
@@ -289,12 +299,18 @@ async function renderBanco27() {
       <label>Nivel <select id="bk-n"><option value="">Todos</option>${Object.entries(NIV27).map(([k, v]) => `<option value="${k}" ${f.n === k ? "selected" : ""}>${v}</option>`).join("")}</select></label>
       <label>Buscar <input id="bk-q" value="${esc27(f.q || "")}" placeholder="tema o palabra"></label>
     </div>
+    <div class="p27-barra">
+      <label>Tema del temario 2026 <select id="bk-tema"><option value="">Todos los temas</option>${Object.entries(SUBAREAS27).map(([k, v]) => `<optgroup label="${esc27(v)}">${k === "OT" ? `<option value="OT" ${f.tema === "OT" ? "selected" : ""}>Otros (fuera del temario)</option>` : TEMARIO27.filter(x => x[0].startsWith(k)).map(x => `<option value="${x[0]}" ${f.tema === x[0] ? "selected" : ""}>${x[0]} · ${esc27(x[1])}</option>`).join("")}</optgroup>`).join("")}</select></label>
+      <label>Fuente <select id="bk-fu"><option value="">Todas</option></select></label>
+    </div>
+    <details class="bk27-cob" id="bk-cob"><summary>📊 Cobertura del temario de la prueba nacional 2026</summary><div id="bk-cob-c"><p class="p27-mut">Cargando…</p></div></details>
     <div class="p27-barra"><button class="btn" id="bk-ia">✨ Generar ítems con IA</button><button class="btn secondary" id="bk-nuevo">➕ Escribir un ítem</button>
       <button class="btn secondary" id="bk-armar">🧩 Armar prueba con los marcados (<span id="bk-nsel">${BANCO_SEL.size}</span>)</button></div>
     <div id="bk-lista"><p class="p27-mut">Cargando…</p></div></div>`;
   bindTopbar();
-  const guardarF = () => { sessionStorage.setItem("bk27_f", JSON.stringify({ m: bkV("bk-m"), t: bkV("bk-t"), n: bkV("bk-n"), q: bkV("bk-q") })); pintarBanco27(); };
-  ["bk-m", "bk-t", "bk-n"].forEach(id => document.getElementById(id).onchange = guardarF);
+  const guardarF = () => { sessionStorage.setItem("bk27_f", JSON.stringify({ m: bkV("bk-m"), t: bkV("bk-t"), n: bkV("bk-n"), q: bkV("bk-q"), tema: bkV("bk-tema"), fu: bkV("bk-fu") })); pintarBanco27(); };
+  ["bk-m", "bk-t", "bk-n", "bk-tema", "bk-fu"].forEach(id => document.getElementById(id).onchange = guardarF);
+  window._bkFu = f.fu || "";
   document.getElementById("bk-q").oninput = () => { clearTimeout(window._bkq); window._bkq = setTimeout(guardarF, 350); };
   document.getElementById("bk-ia").onclick = () => modalGenerarItems27();
   document.getElementById("bk-nuevo").onclick = () => modalItem27(null);
@@ -303,15 +319,35 @@ async function renderBanco27() {
 }
 const bkV = id => (document.getElementById(id) || {}).value || "";
 let BANCO_CACHE = [];
+// Cuántos ítems hay en el banco por cada tema del temario frente a los que pide la prueba nacional.
+function pintarCobertura27(L) {
+  const c = document.getElementById("bk-cob-c"); if (!c) return;
+  const cuenta = {}; L.forEach(i => { const k = codTema27(i.tema) || "OT"; cuenta[k] = (cuenta[k] || 0) + 1; });
+  const conItems = TEMARIO27.filter(x => cuenta[x[0]]).length, otros = Object.entries(cuenta).filter(([k]) => !TEMARIO27.some(x => x[0] === k)).reduce((s, [, n]) => s + n, 0);
+  c.innerHTML = `<p class="p27-mut">${L.length} ítems en el banco · ${conItems} de ${TEMARIO27.length} temas con preguntas · ${otros} fuera del temario 2026. Toque un tema para verlo.</p>
+    ${Object.entries(SUBAREAS27).filter(([k]) => k !== "OT").map(([k, v]) => { const T = TEMARIO27.filter(x => x[0].startsWith(k)), tot = T.reduce((s, x) => s + (cuenta[x[0]] || 0), 0);
+      return `<div class="bk27-sub"><b>${esc27(v)}</b> <small class="p27-mut">${tot} ítems en el banco · la prueba pide ${T.reduce((s, x) => s + x[2], 0)}</small><div class="bk27-temas">${T.map(x => { const n = cuenta[x[0]] || 0;
+        return `<button type="button" class="bk27-t ${n === 0 ? "cero" : n < x[2] * 3 ? "poco" : "ok"}" data-tema="${x[0]}" title="${esc27(x[1])} · la prueba pide ${x[2]}"><span>${x[0]}</span><b>${n}</b></button>`; }).join("")}</div></div>`; }).join("")}
+    <p class="p27-mut" style="margin-top:.4rem">🟥 sin preguntas · 🟨 pocas (menos del triple de lo que pide la prueba) · 🟩 suficientes</p>`;
+  c.querySelectorAll("[data-tema]").forEach(b => b.onclick = () => { const s = document.getElementById("bk-tema"); s.value = b.dataset.tema; s.onchange(); });
+}
 async function pintarBanco27() {
-  let q = sb.from("banco_items").select("*").order("id", { ascending: false }).limit(500);
+  let q = sb.from("banco_items").select("*").order("id", { ascending: true }).limit(2000);
   if (bkV("bk-m")) q = q.eq("materia_id", bkV("bk-m"));
   if (bkV("bk-t")) q = q.eq("tipo", bkV("bk-t"));
   if (bkV("bk-n")) q = q.eq("nivel_cognitivo", bkV("bk-n"));
   const { data, error } = await q; const caja = document.getElementById("bk-lista"); if (!caja) return;
   if (error) { caja.innerHTML = `<p class="p27-mal">${esc27(error.message)}</p>`; return; }
-  const txt = bkV("bk-q").toLowerCase();
-  BANCO_CACHE = (data || []).filter(i => !txt || (i.enunciado + " " + (i.tema || "")).toLowerCase().includes(txt));
+  const txt = bkV("bk-q").toLowerCase(), tema = bkV("bk-tema"), fu = bkV("bk-fu") || window._bkFu || "";
+  // Fuentes (examen de origen) para el filtro: «Prueba de Peritazgo Contabilidad 2003 (MEP)».
+  const fuenteDe = i => String(i.fuente || "").replace(/\s*·\s*ítem \d+$/, "");
+  const selFu = document.getElementById("bk-fu");
+  if (selFu) { const F = [...new Set((data || []).map(fuenteDe).filter(Boolean))].sort(); selFu.innerHTML = `<option value="">Todas</option>` + F.map(x => `<option ${x === fu ? "selected" : ""}>${esc27(x)}</option>`).join(""); window._bkFu = ""; }
+  pintarCobertura27(data || []);
+  BANCO_CACHE = (data || []).filter(i => (!txt || (i.enunciado + " " + (i.tema || "") + " " + (i.fuente || "")).toLowerCase().includes(txt))
+      && (!tema || (tema === "OT" ? codTema27(i.tema).startsWith("OT") || !codTema27(i.tema) : codTema27(i.tema) === tema))
+      && (!fu || fuenteDe(i) === fu))
+    .sort((a, b) => { const x = ordenItem27(a), y = ordenItem27(b); for (let k = 0; k < 4; k++) { if (x[k] < y[k]) return -1; if (x[k] > y[k]) return 1; } return 0; });
   const M = await materias27(), mN = id => { const m = M.find(x => x.id === id); return m ? m.seccion : ""; };
   const hace = d => d && (Date.now() - new Date(d + "T12:00:00")) < 365 * 864e5;
   caja.innerHTML = BANCO_CACHE.length ? `<p class="p27-mut">${BANCO_CACHE.length} ítem${BANCO_CACHE.length === 1 ? "" : "s"}. Marque los que quiere usar en la prueba.</p>` + BANCO_CACHE.map(i => `
