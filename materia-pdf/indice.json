@@ -466,5 +466,23 @@
   "pe": 7,
   "ps": 5,
   "min": 125
+ },
+ "11.3": {
+  "t": "11.3-teoria.pdf",
+  "e": "11.3-ejercicios.pdf",
+  "s": "11.3-solucionario-ef344052db.pdf",
+  "pt": 10,
+  "pe": 7,
+  "ps": 5,
+  "min": 125
+ },
+ "11.4": {
+  "t": "11.4-teoria.pdf",
+  "e": "11.4-ejercicios.pdf",
+  "s": "11.4-solucionario-465e6773f1.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 5,
+  "min": 125
  }
 }
