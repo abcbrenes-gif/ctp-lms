@@ -169,5 +169,59 @@
   "pe": 6,
   "ps": 4,
   "min": 130
+ },
+ "5.1": {
+  "t": "5.1-teoria.pdf",
+  "e": "5.1-ejercicios.pdf",
+  "s": "5.1-solucionario-24386ea548.pdf",
+  "pt": 11,
+  "pe": 7,
+  "ps": 6,
+  "min": 130
+ },
+ "5.2": {
+  "t": "5.2-teoria.pdf",
+  "e": "5.2-ejercicios.pdf",
+  "s": "5.2-solucionario-b708eda9f2.pdf",
+  "pt": 11,
+  "pe": 6,
+  "ps": 6,
+  "min": 120
+ },
+ "5.3": {
+  "t": "5.3-teoria.pdf",
+  "e": "5.3-ejercicios.pdf",
+  "s": "5.3-solucionario-ecb909c619.pdf",
+  "pt": 11,
+  "pe": 7,
+  "ps": 6,
+  "min": 145
+ },
+ "5.4": {
+  "t": "5.4-teoria.pdf",
+  "e": "5.4-ejercicios.pdf",
+  "s": "5.4-solucionario-bcf996ed8e.pdf",
+  "pt": 11,
+  "pe": 8,
+  "ps": 6,
+  "min": 125
+ },
+ "5.5": {
+  "t": "5.5-teoria.pdf",
+  "e": "5.5-ejercicios.pdf",
+  "s": "5.5-solucionario-62a0c0f0a2.pdf",
+  "pt": 11,
+  "pe": 7,
+  "ps": 5,
+  "min": 135
+ },
+ "5.6": {
+  "t": "5.6-teoria.pdf",
+  "e": "5.6-ejercicios.pdf",
+  "s": "5.6-solucionario-6d150e606c.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 4,
+  "min": 135
  }
 }
