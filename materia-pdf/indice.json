@@ -430,5 +430,23 @@
   "pe": 6,
   "ps": 4,
   "min": 130
+ },
+ "10.4": {
+  "t": "10.4-teoria.pdf",
+  "e": "10.4-ejercicios.pdf",
+  "s": "10.4-solucionario-782a76f7d3.pdf",
+  "pt": 10,
+  "pe": 7,
+  "ps": 5,
+  "min": 125
+ },
+ "10.5": {
+  "t": "10.5-teoria.pdf",
+  "e": "10.5-ejercicios.pdf",
+  "s": "10.5-solucionario-0fc8f77ea9.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 4,
+  "min": 120
  }
 }
