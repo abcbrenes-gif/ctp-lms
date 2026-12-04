@@ -340,5 +340,23 @@
   "pe": 5,
   "ps": 4,
   "min": 125
+ },
+ "8.4": {
+  "t": "8.4-teoria.pdf",
+  "e": "8.4-ejercicios.pdf",
+  "s": "8.4-solucionario-6dacae45a1.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 5,
+  "min": 130
+ },
+ "8.5": {
+  "t": "8.5-teoria.pdf",
+  "e": "8.5-ejercicios.pdf",
+  "s": "8.5-solucionario-0f4ca34359.pdf",
+  "pt": 9,
+  "pe": 5,
+  "ps": 4,
+  "min": 110
  }
 }
