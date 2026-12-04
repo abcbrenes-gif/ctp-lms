@@ -309,9 +309,36 @@
   "t": "7.5-teoria.pdf",
   "e": "7.5-ejercicios.pdf",
   "s": "7.5-solucionario-39cc1d4d52.pdf",
-  "pt": 9,
+  "pt": 10,
   "pe": 6,
   "ps": 5,
   "min": 130
+ },
+ "8.1": {
+  "t": "8.1-teoria.pdf",
+  "e": "8.1-ejercicios.pdf",
+  "s": "8.1-solucionario-c31d06a75f.pdf",
+  "pt": 11,
+  "pe": 8,
+  "ps": 6,
+  "min": 130
+ },
+ "8.2": {
+  "t": "8.2-teoria.pdf",
+  "e": "8.2-ejercicios.pdf",
+  "s": "8.2-solucionario-a4b0439aa0.pdf",
+  "pt": 10,
+  "pe": 7,
+  "ps": 5,
+  "min": 125
+ },
+ "8.3": {
+  "t": "8.3-teoria.pdf",
+  "e": "8.3-ejercicios.pdf",
+  "s": "8.3-solucionario-3dc4c79622.pdf",
+  "pt": 10,
+  "pe": 5,
+  "ps": 4,
+  "min": 125
  }
 }
