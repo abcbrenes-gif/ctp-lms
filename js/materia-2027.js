@@ -38,15 +38,23 @@ async function renderMateria27() {
   pintar();
 }
 
+let PDF_MAT27 = null;
+async function pdfsMat27() {
+  if (PDF_MAT27) return PDF_MAT27;
+  try { const r = await fetch("materia-pdf/indice.json?v=" + Date.now()); PDF_MAT27 = r.ok ? await r.json() : {}; } catch (e) { PDF_MAT27 = {}; }
+  return PDF_MAT27;
+}
 async function abrirParteMat27(id, L, volver) {
   const box = document.getElementById("mat27-box");
   box.innerHTML = `<p class="p27-mut">Abriendo…</p>`;
   const { data: p, error } = await sb.from("materia_partes").select("*").eq("id", id).maybeSingle();
   if (error || !p) { box.innerHTML = `<p class="p27-mal">No se pudo abrir la parte.</p>`; return; }
   const i = L.findIndex(x => x.id === id), ant = L[i - 1], sig = L[i + 1];
+  const pf = (await pdfsMat27())[p.codigo];
+  const pdfHtml = pf ? `<div class="mat27-pdf"><b>Material en PDF:</b> ${pf.t ? `<a class="btn small" target="_blank" href="materia-pdf/${pf.t}">📘 Teoría</a>` : ""} ${pf.e ? `<a class="btn small" target="_blank" href="materia-pdf/${pf.e}">✏️ Ejercicios</a>` : ""} ${pf.s ? `<a class="btn secondary small" target="_blank" href="materia-pdf/${pf.s}">🔑 Solucionario</a>` : ""}</div>` : "";
   box.innerHTML = `<div class="rep27-barra"><button type="button" class="btn secondary small" id="mat27-volver">&larr; Índice</button>
       <span><button type="button" class="btn small ${p.impartida_en ? "secondary" : ""}" id="mat27-ok">${p.impartida_en ? "✅ Impartida " + esc27(p.impartida_en) : "Marcar como impartida"}</button> <button type="button" class="btn secondary small" id="mat27-imp" title="Imprimir o guardar en PDF">🖨️</button></span></div>
-    <article class="rep27-tema mat27-art"><p class="rep27-area">Capítulo ${p.capitulo} · ${esc27(p.cap_titulo)}</p><h2>${esc27(p.codigo)} ${esc27(p.titulo)}</h2>${p.contenido}
+    <article class="rep27-tema mat27-art"><p class="rep27-area">Capítulo ${p.capitulo} · ${esc27(p.cap_titulo)}</p><h2>${esc27(p.codigo)} ${esc27(p.titulo)}</h2>${pdfHtml}${p.contenido}
       <div class="mat27-refs">${p.refs ? `<p><b>En los libros:</b> ${esc27(p.refs)}</p>` : ""}${p.programa ? `<p><b>Programa 10.º:</b> ${esc27(p.programa)}</p>` : ""}</div></article>
     <div class="rep27-nav">${ant ? `<button type="button" class="btn secondary small" data-ir="${ant.id}">← ${esc27(ant.codigo)} ${esc27(ant.titulo)}</button>` : "<span></span>"}${sig ? `<button type="button" class="btn secondary small" data-ir="${sig.id}">${esc27(sig.codigo)} ${esc27(sig.titulo)} →</button>` : ""}</div>`;
   window.scrollTo(0, 0);
@@ -79,6 +87,7 @@ async function abrirParteMat27(id, L, volver) {
   .mat27-partes{display:grid;gap:.3rem;padding:.2rem .4rem .6rem 2.9rem}
   .mat27-parte{text-align:left;background:#fafaff;color:#1f2330;border:1px solid #e6e6f2;border-radius:9px;padding:.45rem .65rem;cursor:pointer;font:inherit}
   .mat27-parte:hover{border-color:#5b5bf0}.mat27-parte.ok{background:#eefaf3;border-color:#b6e3c8}.mat27-parte small{color:#1e7a4f}
+  .mat27-pdf{background:#eef4fb;border:1px solid #c9d8ea;border-radius:8px;padding:.6rem .8rem;margin:.6rem 0 1rem;color:#1f2330}.mat27-pdf a{margin:.15rem .2rem;text-decoration:none}
   .mat27-refs{margin-top:1rem;padding-top:.6rem;border-top:1px dashed #ccd;font-size:.88rem;color:#444}.mat27-refs p{margin:.2rem 0}
   .mat27-art .nota{background:#fff8e6;border-left:4px solid #e0a800;padding:.5rem .7rem;border-radius:6px}`;
   document.head.appendChild(s);
