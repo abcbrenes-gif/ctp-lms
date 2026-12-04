@@ -16,7 +16,7 @@ async function renderMateria27() {
     <div id="mat27-box"><p class="p27-mut">Cargando…</p></div></div>`;
   if (typeof bindTopbar === "function") bindTopbar();
   const box = document.getElementById("mat27-box");
-  const { data, error } = await sb.from("materia_partes").select("id,subarea,capitulo,cap_titulo,orden,codigo,titulo,refs,impartida_en").order("capitulo").order("orden");
+  const { data, error } = await sb.from("materia_partes").select("id,subarea,capitulo,cap_titulo,orden,codigo,titulo,refs,impartida_en").order("capitulo").order("orden").order("codigo");
   if (error) { box.innerHTML = `<p class="p27-mal">No se pudo cargar la materia: ${esc27(error.message)}</p>`; return; }
   const TODO = data || [];
   if (!TODO.length) { box.innerHTML = `<div class="p27-vacio">Todavía no hay partes cargadas.</div>`; return; }

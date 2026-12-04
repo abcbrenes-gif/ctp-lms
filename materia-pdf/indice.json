@@ -674,6 +674,24 @@
   "ps": 4,
   "min": 145
  },
+ "GE1.2.1": {
+  "t": "GE1.2.1-teoria.pdf",
+  "e": "GE1.2.1-ejercicios.pdf",
+  "s": "GE1.2.1-solucionario-b75ab3f70c.pdf",
+  "pt": 17,
+  "pe": 7,
+  "ps": 5,
+  "min": 160
+ },
+ "GE1.2.2": {
+  "t": "GE1.2.2-teoria.pdf",
+  "e": "GE1.2.2-ejercicios.pdf",
+  "s": "GE1.2.2-solucionario-9160f3581b.pdf",
+  "pt": 13,
+  "pe": 8,
+  "ps": 6,
+  "min": 170
+ },
  "GE1.3": {
   "t": "GE1.3-teoria.pdf",
   "e": "GE1.3-ejercicios.pdf",
