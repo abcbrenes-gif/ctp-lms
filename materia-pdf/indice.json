@@ -574,5 +574,23 @@
   "pe": 7,
   "ps": 6,
   "min": 125
+ },
+ "14.1": {
+  "t": "14.1-teoria.pdf",
+  "e": "14.1-ejercicios.pdf",
+  "s": "14.1-solucionario-4671910afb.pdf",
+  "pt": 10,
+  "pe": 5,
+  "ps": 5,
+  "min": 120
+ },
+ "14.2": {
+  "t": "14.2-teoria.pdf",
+  "e": "14.2-ejercicios.pdf",
+  "s": "14.2-solucionario-40c74fd367.pdf",
+  "pt": 11,
+  "pe": 6,
+  "ps": 4,
+  "min": 125
  }
 }
