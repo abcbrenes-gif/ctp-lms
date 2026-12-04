@@ -592,5 +592,23 @@
   "pe": 6,
   "ps": 4,
   "min": 125
+ },
+ "14.3": {
+  "t": "14.3-teoria.pdf",
+  "e": "14.3-ejercicios.pdf",
+  "s": "14.3-solucionario-f662cc15de.pdf",
+  "pt": 10,
+  "pe": 5,
+  "ps": 4,
+  "min": 125
+ },
+ "14.4": {
+  "t": "14.4-teoria.pdf",
+  "e": "14.4-ejercicios.pdf",
+  "s": "14.4-solucionario-03a89be0fd.pdf",
+  "pt": 11,
+  "pe": 6,
+  "ps": 4,
+  "min": 130
  }
 }
