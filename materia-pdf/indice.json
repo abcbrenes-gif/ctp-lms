@@ -655,5 +655,59 @@
   "pe": 5,
   "ps": 4,
   "min": 120
+ },
+ "GE1.1": {
+  "t": "GE1.1-teoria.pdf",
+  "e": "GE1.1-ejercicios.pdf",
+  "s": "GE1.1-solucionario-20a1620f41.pdf",
+  "pt": 10,
+  "pe": 7,
+  "ps": 4,
+  "min": 155
+ },
+ "GE1.2": {
+  "t": "GE1.2-teoria.pdf",
+  "e": "GE1.2-ejercicios.pdf",
+  "s": "GE1.2-solucionario-60b94a7cf7.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 4,
+  "min": 145
+ },
+ "GE1.3": {
+  "t": "GE1.3-teoria.pdf",
+  "e": "GE1.3-ejercicios.pdf",
+  "s": "GE1.3-solucionario-2800e7894b.pdf",
+  "pt": 11,
+  "pe": 6,
+  "ps": 5,
+  "min": 130
+ },
+ "GE1.4": {
+  "t": "GE1.4-teoria.pdf",
+  "e": "GE1.4-ejercicios.pdf",
+  "s": "GE1.4-solucionario-46028fc552.pdf",
+  "pt": 10,
+  "pe": 5,
+  "ps": 4,
+  "min": 135
+ },
+ "GE1.5": {
+  "t": "GE1.5-teoria.pdf",
+  "e": "GE1.5-ejercicios.pdf",
+  "s": "GE1.5-solucionario-15788700c8.pdf",
+  "pt": 10,
+  "pe": 5,
+  "ps": 4,
+  "min": 120
+ },
+ "GE1.6": {
+  "t": "GE1.6-teoria.pdf",
+  "e": "GE1.6-ejercicios.pdf",
+  "s": "GE1.6-solucionario-6c587a20b9.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 4,
+  "min": 130
  }
 }
