@@ -394,5 +394,14 @@
   "pe": 6,
   "ps": 5,
   "min": 125
+ },
+ "9.5": {
+  "t": "9.5-teoria.pdf",
+  "e": "9.5-ejercicios.pdf",
+  "s": "9.5-solucionario-150b7e18df.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 4,
+  "min": 120
  }
 }
