@@ -619,5 +619,41 @@
   "pe": 5,
   "ps": 4,
   "min": 120
+ },
+ "15.2": {
+  "t": "15.2-teoria.pdf",
+  "e": "15.2-ejercicios.pdf",
+  "s": "15.2-solucionario-7076925d79.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 5,
+  "min": 125
+ },
+ "15.3": {
+  "t": "15.3-teoria.pdf",
+  "e": "15.3-ejercicios.pdf",
+  "s": "15.3-solucionario-14764acc9d.pdf",
+  "pt": 10,
+  "pe": 7,
+  "ps": 5,
+  "min": 120
+ },
+ "15.4": {
+  "t": "15.4-teoria.pdf",
+  "e": "15.4-ejercicios.pdf",
+  "s": "15.4-solucionario-fe030dcfc6.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 4,
+  "min": 130
+ },
+ "15.5": {
+  "t": "15.5-teoria.pdf",
+  "e": "15.5-ejercicios.pdf",
+  "s": "15.5-solucionario-aa515f3bf2.pdf",
+  "pt": 10,
+  "pe": 5,
+  "ps": 4,
+  "min": 120
  }
 }
