@@ -529,5 +529,23 @@
   "pe": 6,
   "ps": 5,
   "min": 130
+ },
+ "13.1": {
+  "t": "13.1-teoria.pdf",
+  "e": "13.1-ejercicios.pdf",
+  "s": "13.1-solucionario-f49ea98785.pdf",
+  "pt": 10,
+  "pe": 7,
+  "ps": 5,
+  "min": 125
+ },
+ "13.2": {
+  "t": "13.2-teoria.pdf",
+  "e": "13.2-ejercicios.pdf",
+  "s": "13.2-solucionario-145cc31d3a.pdf",
+  "pt": 10,
+  "pe": 8,
+  "ps": 6,
+  "min": 125
  }
 }
