@@ -709,5 +709,41 @@
   "pe": 6,
   "ps": 4,
   "min": 130
+ },
+ "GE2.1": {
+  "t": "GE2.1-teoria.pdf",
+  "e": "GE2.1-ejercicios.pdf",
+  "s": "GE2.1-solucionario-38e3e2230f.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 5,
+  "min": 135
+ },
+ "GE2.2": {
+  "t": "GE2.2-teoria.pdf",
+  "e": "GE2.2-ejercicios.pdf",
+  "s": "GE2.2-solucionario-0218fc7522.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 5,
+  "min": 135
+ },
+ "GE2.3": {
+  "t": "GE2.3-teoria.pdf",
+  "e": "GE2.3-ejercicios.pdf",
+  "s": "GE2.3-solucionario-f089d5c409.pdf",
+  "pt": 10,
+  "pe": 5,
+  "ps": 4,
+  "min": 120
+ },
+ "GE2.4": {
+  "t": "GE2.4-teoria.pdf",
+  "e": "GE2.4-ejercicios.pdf",
+  "s": "GE2.4-solucionario-6f2d6c538d.pdf",
+  "pt": 10,
+  "pe": 5,
+  "ps": 4,
+  "min": 125
  }
 }
