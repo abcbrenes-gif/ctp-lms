@@ -665,6 +665,15 @@
   "ps": 4,
   "min": 155
  },
+ "GE1.1.1": {
+  "t": "GE1.1.1-teoria.pdf",
+  "e": "GE1.1.1-ejercicios.pdf",
+  "s": "GE1.1.1-solucionario-7a8f94de6b.pdf",
+  "pt": 15,
+  "pe": 8,
+  "ps": 5,
+  "min": 165
+ },
  "GE1.2": {
   "t": "GE1.2-teoria.pdf",
   "e": "GE1.2-ejercicios.pdf",
