@@ -502,5 +502,14 @@
   "pe": 6,
   "ps": 5,
   "min": 120
+ },
+ "12.3": {
+  "t": "12.3-teoria.pdf",
+  "e": "12.3-ejercicios.pdf",
+  "s": "12.3-solucionario-2486fbeef9.pdf",
+  "pt": 11,
+  "pe": 6,
+  "ps": 5,
+  "min": 125
  }
 }
