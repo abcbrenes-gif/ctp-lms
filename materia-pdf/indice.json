@@ -133,5 +133,41 @@
   "pe": 6,
   "ps": 5,
   "min": 120
+ },
+ "4.1": {
+  "t": "4.1-teoria.pdf",
+  "e": "4.1-ejercicios.pdf",
+  "s": "4.1-solucionario-1b53a65965.pdf",
+  "pt": 12,
+  "pe": 6,
+  "ps": 6,
+  "min": 125
+ },
+ "4.2": {
+  "t": "4.2-teoria.pdf",
+  "e": "4.2-ejercicios.pdf",
+  "s": "4.2-solucionario-f1935eab6c.pdf",
+  "pt": 11,
+  "pe": 8,
+  "ps": 6,
+  "min": 145
+ },
+ "4.3": {
+  "t": "4.3-teoria.pdf",
+  "e": "4.3-ejercicios.pdf",
+  "s": "4.3-solucionario-d2e908b6b4.pdf",
+  "pt": 11,
+  "pe": 7,
+  "ps": 6,
+  "min": 125
+ },
+ "4.4": {
+  "t": "4.4-teoria.pdf",
+  "e": "4.4-ejercicios.pdf",
+  "s": "4.4-solucionario-e713a0a738.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 4,
+  "min": 130
  }
 }
