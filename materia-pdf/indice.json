@@ -223,5 +223,50 @@
   "pe": 6,
   "ps": 4,
   "min": 135
+ },
+ "6.1": {
+  "t": "6.1-teoria.pdf",
+  "e": "6.1-ejercicios.pdf",
+  "s": "6.1-solucionario-ce381a5e03.pdf",
+  "pt": 11,
+  "pe": 5,
+  "ps": 4,
+  "min": 135
+ },
+ "6.2": {
+  "t": "6.2-teoria.pdf",
+  "e": "6.2-ejercicios.pdf",
+  "s": "6.2-solucionario-b9e8a30abc.pdf",
+  "pt": 12,
+  "pe": 7,
+  "ps": 6,
+  "min": 135
+ },
+ "6.3": {
+  "t": "6.3-teoria.pdf",
+  "e": "6.3-ejercicios.pdf",
+  "s": "6.3-solucionario-b6690cc261.pdf",
+  "pt": 10,
+  "pe": 7,
+  "ps": 6,
+  "min": 130
+ },
+ "6.4": {
+  "t": "6.4-teoria.pdf",
+  "e": "6.4-ejercicios.pdf",
+  "s": "6.4-solucionario-b74ae86a62.pdf",
+  "pt": 12,
+  "pe": 7,
+  "ps": 6,
+  "min": 140
+ },
+ "6.5": {
+  "t": "6.5-teoria.pdf",
+  "e": "6.5-ejercicios.pdf",
+  "s": "6.5-solucionario-55bfaeadac.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 5,
+  "min": 135
  }
 }
