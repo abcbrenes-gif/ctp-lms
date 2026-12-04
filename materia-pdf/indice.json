@@ -403,5 +403,32 @@
   "pe": 6,
   "ps": 4,
   "min": 120
+ },
+ "10.1": {
+  "t": "10.1-teoria.pdf",
+  "e": "10.1-ejercicios.pdf",
+  "s": "10.1-solucionario-b3fd2087e7.pdf",
+  "pt": 12,
+  "pe": 6,
+  "ps": 6,
+  "min": 130
+ },
+ "10.2": {
+  "t": "10.2-teoria.pdf",
+  "e": "10.2-ejercicios.pdf",
+  "s": "10.2-solucionario-edb8e674d1.pdf",
+  "pt": 11,
+  "pe": 6,
+  "ps": 5,
+  "min": 120
+ },
+ "10.3": {
+  "t": "10.3-teoria.pdf",
+  "e": "10.3-ejercicios.pdf",
+  "s": "10.3-solucionario-84ab4ef08a.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 4,
+  "min": 130
  }
 }
