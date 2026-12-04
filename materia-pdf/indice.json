@@ -547,5 +547,23 @@
   "pe": 8,
   "ps": 6,
   "min": 125
+ },
+ "13.3": {
+  "t": "13.3-teoria.pdf",
+  "e": "13.3-ejercicios.pdf",
+  "s": "13.3-solucionario-6e5faabf60.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 5,
+  "min": 125
+ },
+ "13.4": {
+  "t": "13.4-teoria.pdf",
+  "e": "13.4-ejercicios.pdf",
+  "s": "13.4-solucionario-6c459ee44f.pdf",
+  "pt": 10,
+  "pe": 7,
+  "ps": 5,
+  "min": 125
  }
 }
