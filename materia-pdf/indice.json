@@ -745,5 +745,23 @@
   "pe": 5,
   "ps": 4,
   "min": 125
+ },
+ "GE2.5": {
+  "t": "GE2.5-teoria.pdf",
+  "e": "GE2.5-ejercicios.pdf",
+  "s": "GE2.5-solucionario-e31ec9060e.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 4,
+  "min": 130
+ },
+ "GE2.6": {
+  "t": "GE2.6-teoria.pdf",
+  "e": "GE2.6-ejercicios.pdf",
+  "s": "GE2.6-solucionario-82c59704fe.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 4,
+  "min": 125
  }
 }
