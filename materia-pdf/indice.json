@@ -610,5 +610,14 @@
   "pe": 6,
   "ps": 4,
   "min": 130
+ },
+ "15.1": {
+  "t": "15.1-teoria.pdf",
+  "e": "15.1-ejercicios.pdf",
+  "s": "15.1-solucionario-9624cf0ce8.pdf",
+  "pt": 10,
+  "pe": 5,
+  "ps": 4,
+  "min": 120
  }
 }
