@@ -7,5 +7,32 @@
   "pe": 13,
   "ps": 9,
   "min": 165
+ },
+ "1.2": {
+  "t": "1.2-teoria.pdf",
+  "e": "1.2-ejercicios.pdf",
+  "s": "1.2-solucionario-a4313e614c.pdf",
+  "pt": 14,
+  "pe": 8,
+  "ps": 6,
+  "min": 160
+ },
+ "1.3": {
+  "t": "1.3-teoria.pdf",
+  "e": "1.3-ejercicios.pdf",
+  "s": "1.3-solucionario-6bf661e50e.pdf",
+  "pt": 12,
+  "pe": 8,
+  "ps": 6,
+  "min": 150
+ },
+ "1.4": {
+  "t": "1.4-teoria.pdf",
+  "e": "1.4-ejercicios.pdf",
+  "s": "1.4-solucionario-d4372af9e3.pdf",
+  "pt": 13,
+  "pe": 8,
+  "ps": 6,
+  "min": 150
  }
 }
