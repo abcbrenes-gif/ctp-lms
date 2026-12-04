@@ -376,5 +376,23 @@
   "pe": 5,
   "ps": 4,
   "min": 130
+ },
+ "9.3": {
+  "t": "9.3-teoria.pdf",
+  "e": "9.3-ejercicios.pdf",
+  "s": "9.3-solucionario-254a6ca63b.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 4,
+  "min": 120
+ },
+ "9.4": {
+  "t": "9.4-teoria.pdf",
+  "e": "9.4-ejercicios.pdf",
+  "s": "9.4-solucionario-36ff6d38c9.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 5,
+  "min": 125
  }
 }
