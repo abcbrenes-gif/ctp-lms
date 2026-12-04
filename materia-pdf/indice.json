@@ -565,5 +565,14 @@
   "pe": 7,
   "ps": 5,
   "min": 125
+ },
+ "13.5": {
+  "t": "13.5-teoria.pdf",
+  "e": "13.5-ejercicios.pdf",
+  "s": "13.5-solucionario-da6ae56302.pdf",
+  "pt": 10,
+  "pe": 7,
+  "ps": 6,
+  "min": 125
  }
 }
