@@ -511,5 +511,23 @@
   "pe": 6,
   "ps": 5,
   "min": 125
+ },
+ "12.4": {
+  "t": "12.4-teoria.pdf",
+  "e": "12.4-ejercicios.pdf",
+  "s": "12.4-solucionario-871bf9538b.pdf",
+  "pt": 10,
+  "pe": 7,
+  "ps": 6,
+  "min": 125
+ },
+ "12.5": {
+  "t": "12.5-teoria.pdf",
+  "e": "12.5-ejercicios.pdf",
+  "s": "12.5-solucionario-5bbd87ad5e.pdf",
+  "pt": 11,
+  "pe": 6,
+  "ps": 5,
+  "min": 130
  }
 }
