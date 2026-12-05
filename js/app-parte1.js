@@ -200,9 +200,57 @@ function renderLogin() {
           <label for="pin-doc">PIN de profesor</label>
           <input id="pin-doc" type="password" inputmode="numeric" placeholder="••••••" required />
           <button class="btn" type="submit" style="width:100%">Entrar</button>
+          <p style="text-align:center;margin:0.7rem 0 0;"><a href="#" id="olvide-pin" style="font-size:0.85rem;">¿Olvidó su PIN? Recupérelo por correo</a></p>
         </form>`;
     }
     document.getElementById("login-form").addEventListener("submit", handleSubmit);
+    const olv = document.getElementById("olvide-pin");
+    if (olv) olv.addEventListener("click", ev => { ev.preventDefault(); recuperarPin(); });
+  }
+
+  // Recuperar el PIN de profesor: código de 6 dígitos al correo registrado (lib/recuperar-pin.js).
+  function recuperarPin() {
+    errorEl.style.display = "none";
+    const llamar = async cuerpo => {
+      try { const r = await fetch("/api/recuperar-pin", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) }); return await r.json(); }
+      catch (e) { return { ok: false, msg: "No hay conexión con el servidor." }; }
+    };
+    const aviso = (t, ok) => { const m = document.getElementById("rec-msg"); m.textContent = t; m.style.color = ok ? "var(--success, #1a7f37)" : "var(--danger, #b42318)"; m.style.display = "block"; };
+    wrap.innerHTML = `
+      <form id="rec-form">
+        <p style="margin:0 0 0.6rem;font-size:0.9rem;">Escriba el correo registrado del profesor. Le enviaremos un código de 6 dígitos.</p>
+        <label for="rec-correo">Correo electrónico</label>
+        <input id="rec-correo" type="email" autocomplete="email" required />
+        <button class="btn" type="submit" style="width:100%" id="rec-pedir">Enviar código</button>
+        <div id="rec-paso2" style="display:none;margin-top:0.8rem;">
+          <label for="rec-codigo">Código recibido</label>
+          <input id="rec-codigo" type="text" inputmode="numeric" maxlength="6" placeholder="000000" />
+          <label for="rec-nuevo">PIN nuevo (6 números)</label>
+          <input id="rec-nuevo" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" />
+          <label for="rec-nuevo2">Repita el PIN nuevo</label>
+          <input id="rec-nuevo2" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" />
+          <button class="btn" type="button" style="width:100%" id="rec-cambiar">Cambiar PIN</button>
+        </div>
+        <p id="rec-msg" style="display:none;font-size:0.85rem;margin:0.6rem 0 0;"></p>
+        <p style="text-align:center;margin:0.7rem 0 0;"><a href="#" id="rec-volver" style="font-size:0.85rem;">← Volver a entrar</a></p>
+      </form>`;
+    document.getElementById("rec-volver").onclick = ev => { ev.preventDefault(); renderForm(); };
+    document.getElementById("rec-form").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const bt = document.getElementById("rec-pedir"); bt.disabled = true;
+      const r = await llamar({ accion: "pedir", correo: document.getElementById("rec-correo").value });
+      bt.disabled = false; aviso(r.msg || "No se pudo enviar.", !!r.ok);
+      if (r.ok) { document.getElementById("rec-paso2").style.display = "block"; bt.textContent = "Reenviar código"; }
+    });
+    document.getElementById("rec-cambiar").onclick = async () => {
+      const nuevo = document.getElementById("rec-nuevo").value.trim();
+      if (!/^\d{6}$/.test(nuevo)) return aviso("El PIN nuevo debe tener 6 números.", false);
+      if (nuevo !== document.getElementById("rec-nuevo2").value.trim()) return aviso("Los dos PIN nuevos no coinciden.", false);
+      const bt = document.getElementById("rec-cambiar"); bt.disabled = true;
+      const r = await llamar({ accion: "cambiar", correo: document.getElementById("rec-correo").value, codigo: document.getElementById("rec-codigo").value, nuevo });
+      bt.disabled = false; aviso(r.msg || "No se pudo cambiar.", !!r.ok);
+      if (r.ok) setTimeout(renderForm, 2500);
+    };
   }
 
   document.querySelectorAll(".role-tab").forEach(btn => {

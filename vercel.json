@@ -40,6 +40,10 @@
     {
       "source": "/api/push",
       "destination": "/api/ia?fn=push"
+    },
+    {
+      "source": "/api/recuperar-pin",
+      "destination": "/api/ia?fn=recuperar-pin"
     }
   ]
 }
