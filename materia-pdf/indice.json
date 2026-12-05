@@ -656,6 +656,123 @@
   "ps": 4,
   "min": 120
  },
+ "AU1.1": {
+  "t": "AU1.1-teoria.pdf",
+  "e": "AU1.1-ejercicios.pdf",
+  "s": "AU1.1-solucionario-6925349b17.pdf",
+  "pt": 12,
+  "pe": 7,
+  "ps": 5,
+  "min": 135
+ },
+ "AU1.2": {
+  "t": "AU1.2-teoria.pdf",
+  "e": "AU1.2-ejercicios.pdf",
+  "s": "AU1.2-solucionario-6ee47139be.pdf",
+  "pt": 11,
+  "pe": 7,
+  "ps": 5,
+  "min": 130
+ },
+ "AU1.3": {
+  "t": "AU1.3-teoria.pdf",
+  "e": "AU1.3-ejercicios.pdf",
+  "s": "AU1.3-solucionario-48a7f3ded5.pdf",
+  "pt": 11,
+  "pe": 6,
+  "ps": 5,
+  "min": 125
+ },
+ "AU1.4": {
+  "t": "AU1.4-teoria.pdf",
+  "e": "AU1.4-ejercicios.pdf",
+  "s": "AU1.4-solucionario-7f3cd63f42.pdf",
+  "pt": 10,
+  "pe": 5,
+  "ps": 4,
+  "min": 120
+ },
+ "AU1.5": {
+  "t": "AU1.5-teoria.pdf",
+  "e": "AU1.5-ejercicios.pdf",
+  "s": "AU1.5-solucionario-0e6e254cb2.pdf",
+  "pt": 10,
+  "pe": 7,
+  "ps": 5,
+  "min": 125
+ },
+ "AU1.6": {
+  "t": "AU1.6-teoria.pdf",
+  "e": "AU1.6-ejercicios.pdf",
+  "s": "AU1.6-solucionario-0e30d1d57e.pdf",
+  "pt": 11,
+  "pe": 7,
+  "ps": 5,
+  "min": 125
+ },
+ "AU1.7": {
+  "t": "AU1.7-teoria.pdf",
+  "e": "AU1.7-ejercicios.pdf",
+  "s": "AU1.7-solucionario-9553849d54.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 4,
+  "min": 125
+ },
+ "AU2.1": {
+  "t": "AU2.1-teoria.pdf",
+  "e": "AU2.1-ejercicios.pdf",
+  "s": "AU2.1-solucionario-505a59f5db.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 4,
+  "min": 120
+ },
+ "AU2.2": {
+  "t": "AU2.2-teoria.pdf",
+  "e": "AU2.2-ejercicios.pdf",
+  "s": "AU2.2-solucionario-fa65085dcd.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 4,
+  "min": 125
+ },
+ "AU3.1": {
+  "t": "AU3.1-teoria.pdf",
+  "e": "AU3.1-ejercicios.pdf",
+  "s": "AU3.1-solucionario-d1e54ce023.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 5,
+  "min": 125
+ },
+ "AU3.2": {
+  "t": "AU3.2-teoria.pdf",
+  "e": "AU3.2-ejercicios.pdf",
+  "s": "AU3.2-solucionario-ee57b5b3d9.pdf",
+  "pt": 10,
+  "pe": 6,
+  "ps": 4,
+  "min": 120
+ },
+ "AU4.1": {
+  "t": "AU4.1-teoria.pdf",
+  "e": "AU4.1-ejercicios.pdf",
+  "s": "AU4.1-solucionario-3a4e5ae80d.pdf",
+  "pt": 10,
+  "pe": 7,
+  "ps": 5,
+  "min": 130
+ },
+ "AU5.1": {
+  "t": "AU5.1-teoria.pdf",
+  "e": "AU5.1-ejercicios.pdf",
+  "s": "AU5.1-solucionario-314716e64f.pdf",
+  "pt": 11,
+  "pe": 6,
+  "ps": 4,
+  "min": 125
+ },
  "GE1.1": {
   "t": "GE1.1-teoria.pdf",
   "e": "GE1.1-ejercicios.pdf",

@@ -20,7 +20,8 @@ async function renderMateria27() {
   if (error) { box.innerHTML = `<p class="p27-mal">No se pudo cargar la materia: ${esc27(error.message)}</p>`; return; }
   const TODO = data || [];
   if (!TODO.length) { box.innerHTML = `<div class="p27-vacio">Todavía no hay partes cargadas.</div>`; return; }
-  const SUBS = [...new Set(TODO.map(p => p.subarea || ""))];
+  const nivelSub = x => { const k = /(\d+)\.º/.exec(x || ""); return k ? +k[1] : 99; };
+  const SUBS = [...new Set(TODO.map(p => p.subarea || ""))].sort((a, b) => nivelSub(a) - nivelSub(b) || a.localeCompare(b));
   let sub = sessionStorage.getItem("mat27_sub"); if (!SUBS.includes(sub)) sub = SUBS[0];
   let L = TODO.filter(p => (p.subarea || "") === sub);
   const subsBox = document.getElementById("mat27-subs");
