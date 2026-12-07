@@ -21,10 +21,11 @@ echo "   listo"
 cadena() { # $1 = VIEJO / NUEVO  → deja la cadena completa en $URI
   echo
   echo "Proyecto $1: en Supabase toque «Connect» (arriba) → «Session pooler» y copie la cadena"
-  echo "que empieza con postgresql://postgres.  (trae el texto [YOUR-PASSWORD])"
+  echo "que empieza con postgresql://postgres.  (trae el texto [YOUR-PASSWORD] o [YOUR-DATABASE-PASSWORD])"
   read -r -p "   Péguela y presione Enter: " C
   read -r -s -p "   Contraseña de la base de datos del proyecto $1 (no se ve al escribir): " P; echo
   P_ENC=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$P")
+  C="${C/\[YOUR-DATABASE-PASSWORD\]/[YOUR-PASSWORD]}"
   URI="${C/\[YOUR-PASSWORD\]/$P_ENC}"
   case "$URI" in *\?*) URI="$URI&sslmode=require";; *) URI="$URI?sslmode=require";; esac
 }
