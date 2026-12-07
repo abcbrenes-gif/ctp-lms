@@ -18,26 +18,22 @@ fi
 [ -x "$PGBIN/pg_dump" ] || { echo "❌ No se pudo instalar postgresql-client-17."; exit 1; }
 echo "   listo"
 
-cadena() { # $1 = VIEJO / NUEVO  → deja la cadena completa en $URI
+enc() { python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$1"; }
+conectar() { # $1 nombre, $2 ref, $3 region → deja la cadena en $URI (prueba los servidores aws-0, aws-1, aws-2)
   echo
-  echo "Proyecto $1: en Supabase toque «Connect» (arriba) → «Session pooler» y copie la cadena"
-  echo "que empieza con postgresql://postgres.  (trae el texto [YOUR-PASSWORD] o [YOUR-DATABASE-PASSWORD])"
-  read -r -p "   Péguela y presione Enter: " C
-  read -r -s -p "   Contraseña de la base de datos del proyecto $1 (no se ve al escribir): " P; echo
-  P_ENC=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$P")
-  C="${C/\[YOUR-DATABASE-PASSWORD\]/[YOUR-PASSWORD]}"
-  URI="${C/\[YOUR-PASSWORD\]/$P_ENC}"
-  case "$URI" in *\?*) URI="$URI&sslmode=require";; *) URI="$URI?sslmode=require";; esac
+  read -r -s -p "   Escriba la contraseña de la base de datos del proyecto $1 y presione Enter (no se ve al escribir): " P; echo
+  for H in 0 1 2; do
+    URI="postgresql://postgres.$2:$(enc "$P")@aws-$H-$3.pooler.supabase.com:5432/postgres?sslmode=require"
+    if "$PGBIN/psql" "$URI" -Atc "select 1" >/dev/null 2>/tmp/mudar-err; then echo "   ✅ Conecta al proyecto $1"; return 0; fi
+  done
+  echo "   ❌ No conecta al proyecto $1. Revise la contraseña. Detalle:"; sed 's/postgresql:[^ ]*/[cadena]/g' /tmp/mudar-err | head -3
+  return 1
 }
 
 echo; echo "== 2/5 Conexiones =="
-cadena VIEJO; VIEJO="$URI"
-cadena NUEVO; NUEVO="$URI"
-for X in VIEJO NUEVO; do
-  U="${!X}"
-  if "$PGBIN/psql" "$U" -Atc "select 1" >/dev/null 2>/tmp/mudar-err; then echo "   ✅ Conecta al $X"
-  else echo "   ❌ No conecta al $X:"; sed 's/postgresql:[^ ]*/[cadena]/g' /tmp/mudar-err | head -3; exit 1; fi
-done
+echo "   Primero el proyecto VIEJO (ctp-lms-2027), luego el NUEVO (aula-facil-2027)."
+conectar VIEJO ixhjwsysennbboqpfweg ca-central-1 || exit 1; VIEJO="$URI"
+conectar NUEVO ggtktdjqlfljztabrcia us-east-1 || exit 1; NUEVO="$URI"
 
 echo; echo "== 3/5 Copiando la base (puede tardar un par de minutos) =="
 "$PGBIN/pg_dump" "$VIEJO" --schema=public --no-owner --no-acl --format=custom -f /tmp/aula-facil.dump || { echo "❌ Falló la copia del VIEJO."; exit 1; }
