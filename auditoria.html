@@ -17,6 +17,7 @@ nav.sec a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-s
 main{max-width:1000px;margin:0 auto;padding:16px}.card{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 16px}
 h2{margin:0 0 6px;font-size:1.2rem;color:var(--pri)}h3{margin:14px 0 6px;font-size:.95rem}
 .abr{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px}.ab{display:flex;gap:8px;align-items:center;text-align:left;background:var(--bg,#f6f8ff);border:2px solid var(--line);border-radius:12px;padding:9px 12px;font:600 .9rem inherit;cursor:pointer;color:inherit}.ab span{flex:1}.ab b{font-size:.75rem;color:#b42318}.ab.on{border-color:#16a34a;background:var(--ok)}.ab.on b{color:#15803d}
+h4{margin:14px 0 4px;color:var(--pri)}.tiempo.sub30{height:22px;font-size:.7rem}
 .muted{color:var(--mut);font-size:.86rem}.aviso{background:var(--wa);border-radius:10px;padding:8px 12px;font-size:.88rem;margin:8px 0}
 .btn{display:inline-block;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:600 .9rem inherit;text-decoration:none;cursor:pointer;margin:4px 6px 4px 0}.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.sm{padding:6px 10px;font-size:.82rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
@@ -56,6 +57,7 @@ table{border-collapse:collapse;width:100%;font-size:.86rem;margin:6px 0}th,td{bo
 <div id="expo" role="dialog" aria-label="Modo exposición"><div class="bar"><i id="xbar"></i></div><div class="top"><b id="xtit"></b><span id="xnum"></span><button id="xfs">⛶ Pantalla completa</button><button id="xcer">✕ Cerrar</button></div><div class="slide" id="xsl"></div><div class="nav"><button id="xant">← Anterior</button><button id="xsig">Siguiente →</button></div></div>
 <script src="js/auditoria-unidades-datos.js?v=20261125a"></script>
 <script src="js/auditoria-banco.js?v=20261125a"></script>
+<script src="js/auditoria-explica-30.js?v=20261209a"></script>
 <script src="js/nia-datos.js?v=20261209b"></script>
 <script src="js/aperturas.js?v=20261209a"></script>
 <script>
@@ -64,6 +66,10 @@ var s=null;try{s=JSON.parse(sessionStorage.getItem("ctp_lms_session_v2")||"null"
 var app=document.getElementById("app"),nav=document.getElementById("nav");
 if(!(s&&s.role==="docente")){app.innerHTML='<section class="card"><h2>Solo para el profe</h2><p class="muted">Esta app se abre desde la plataforma, en <b>📅 2027</b>, con la sesión del docente.</p><a class="btn" href="index.html">Ir a la plataforma</a></section>';return}
 var U=window.AUD_UNIDADES||[],L=[];U.forEach(function(u){u.lecciones.forEach(function(l){l.u=u.n;L.push(l)})});
+// Explicación de al menos 30 minutos en cada lección (pedido del docente, 09-12-2026): se suman 30′ de explicación
+// a la formación, el trabajo y el cierre que ya tenía la lección.
+var X30=window.AUD_EXPLICA30||{},G30=window.AUD_EXPLICA_GUION||[];
+L.forEach(function(l){var c=reparto(l.min);l.min0=l.min;l.x30=X30[l.id]||null;l.rep=[Math.max(30,c[0]),c[1],c[2],c[3]];l.min=l.rep[0]+c[1]+c[2]+c[3]});
 var esc=function(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var sinTag=function(t){var d=document.createElement("div");d.innerHTML=t;return d.textContent};
 var lec=function(id){return L.find(function(l){return l.id===id})};
@@ -74,7 +80,7 @@ function horas(m){return String(Math.round(m/60*10)/10).replace(".",",")}
 // ── Inicio ──
 function inicio(){
   var tot=L.reduce(function(a,l){return a+l.min},0);
-  app.innerHTML='<section class="card"><h2>¿Qué quiere hacer?</h2><p class="muted">'+U.length+' unidades · '+L.length+' lecciones de 30 a 45 minutos · '+horas(tot)+' horas reloj. Todo sale del programa de estudio del MEP.</p></section><div class="grid">'+
+  app.innerHTML='<section class="card"><h2>¿Qué quiere hacer?</h2><p class="muted">'+U.length+' unidades · '+L.length+' lecciones de '+Math.min.apply(null,L.map(function(l){return l.min}))+' a '+Math.max.apply(null,L.map(function(l){return l.min}))+' minutos (explicación de 30 min o más) · '+horas(tot)+' horas reloj. Todo sale del programa de estudio del MEP.</p></section><div class="grid">'+
   [["mision","🎮","Misión Auditoría (estudiantes)","Versión interactiva: 40 misiones con retos, XP, rachas, estrellas e insignias. Una misión por lección."],
    ["abrir","🔓","Abrir a estudiantes","Usted decide qué ven: abra una por una las 17 NIA, los 5 niveles de la Misión Auditoría y las 13 clases en PDF."],
    ["nia","📏","Las NIA (17 × 20 min)","Un apartado por cada NIA del programa, actualizado a 2026: enganche, lo esencial, ejemplo tico, práctica y cierre, con reloj de 20 minutos."],
@@ -90,17 +96,26 @@ function inicio(){
 
 // ── Clases (plan de cada lección) ──
 function leccionHTML(l){
-  var r=reparto(l.min);
+  var r=l.rep;
   return '<details class="lec" id="l'+l.id+'"><summary><span class="num">'+esc(l.id)+'</span><span class="tit">'+esc(l.tit)+'</span><span class="chip">⏱ '+l.min+' min</span></summary><div class="lbody">'+
    '<p><a class="btn sm" href="mision-auditoria.html#/m/'+l.id+'">🎮 Misión</a><a class="btn sm" href="#exponer/'+l.id+'">🎤 Exponer</a><a class="btn sm sec" href="#trabajos/'+l.id+'">✍️ Hoja de trabajo</a></p>'+
    '<p class="muted"><b>Contenidos del programa:</b> '+esc(l.contenidos)+'</p><div class="ind"><b>Indicador:</b> '+esc(l.ind)+'</div>'+
    '<div class="tiempo"><span style="flex:'+r[0]+';background:#1d63e8">Explicación '+r[0]+'′</span><span style="flex:'+r[1]+';background:#0e7490">Formación '+r[1]+'′</span><span style="flex:'+r[2]+';background:#7c3aed">Trabajo '+r[2]+'′</span><span style="flex:'+r[3]+';background:#b45309">Cierre '+r[3]+'′</span></div>'+
-   '<h3>1. Explicación</h3><ul>'+l.explica.map(function(x){return"<li>"+x+"</li>"}).join("")+'</ul>'+
+   explicaHTML(l)+
    (l.fuentes&&l.fuentes.length?'<p class="muted"><b>Fuentes:</b> '+l.fuentes.map(esc).join(' · ')+'</p>':'')+
    '<h3>2. Formación (práctica guiada)</h3><p>'+esc(l.formacion)+'</p>'+
    '<h3>3. Trabajo del estudiante · '+esc(l.trabajo.tipo)+'</h3><p>'+esc(l.trabajo.txt)+'</p>'+
    '<h3>4. Cierre</h3>'+l.cierre.map(function(q){return'<details class="q"><summary>'+esc(q[0])+'</summary><div>'+esc(q[1])+'</div></details>'}).join("")+
    escalaHTML(l)+'</div></details>'}
+function explicaHTML(l){var x=l.x30;
+  if(!x)return '<h3>1. Explicación ('+l.rep[0]+' min)</h3><ul>'+l.explica.map(function(t){return"<li>"+t+"</li>"}).join("")+'</ul>';
+  var c=["#60a5fa","#1d63e8","#1e40af","#0e7490","#475569"];
+  return '<h3>1. Explicación ('+l.rep[0]+' min)</h3><div class="tiempo sub30">'+G30.map(function(g,i){return'<span style="flex:'+g[1]+';background:'+c[i]+'">'+g[0]+' '+g[1]+'′</span>'}).join("")+'</div>'+
+   '<h4>a) Activación · '+G30[0][1]+' min</h4><p>'+esc(x.act)+'</p>'+
+   '<h4>b) Ideas clave · '+G30[1][1]+' min</h4><ul>'+l.explica.map(function(t){return"<li>"+t+"</li>"}).join("")+'</ul>'+
+   '<h4>c) Profundización · '+G30[2][1]+' min</h4><ul>'+x.mas.map(function(t){return"<li>"+t+"</li>"}).join("")+'</ul>'+
+   '<h4>d) Ejemplo resuelto · '+G30[3][1]+' min</h4><div class="ind">'+esc(x.ej)+'</div>'+
+   '<h4>e) Verificación · '+G30[4][1]+' min</h4>'+x.ver.map(function(q){return'<details class="q"><summary>'+esc(q[0])+'</summary><div>'+esc(q[1])+'</div></details>'}).join("")}
 function escalaHTML(l){return '<h3>Instrumento (escala de desempeño)</h3><div style="overflow-x:auto"><table><thead><tr><th>Indicador</th><th>Inicial (1)</th><th>Intermedio (2)</th><th>Avanzado (3)</th></tr></thead><tbody><tr><td>'+esc(l.ind)+'</td><td>'+esc(l.niveles[0])+'</td><td>'+esc(l.niveles[1])+'</td><td>'+esc(l.niveles[2])+'</td></tr></tbody></table></div><p class="muted">0 = sin evidencia.</p>'}
 function tabsU(sel,ruta){return '<div class="tabs noprint">'+U.map(function(x){return'<button data-u="'+x.n+'" aria-pressed="'+(x.n===sel)+'">Unidad '+x.n+'</button>'}).join("")+'</div>'}
 function bindTabs(ruta){app.querySelectorAll("[data-u]").forEach(function(b){b.onclick=function(){location.hash=ruta+"/u"+b.dataset.u}})}
@@ -130,7 +145,12 @@ var X={sl:[],i:0,l:null};
 function diapositivas(l){
   var u=U.find(function(x){return x.n===l.u}),out=[];
   out.push('<div class="k">Unidad '+u.n+' · Lección '+l.id+' · '+l.min+' minutos</div><h2>'+esc(l.tit)+'</h2><div class="t"><b>Hoy vamos a:</b> '+esc(l.ind)+'</div>');
-  for(var i=0;i<l.explica.length;i+=2){out.push('<div class="k">Explicación</div><div class="t"><ul>'+l.explica.slice(i,i+2).map(function(x){return"<li>"+x+"</li>"}).join("")+'</ul></div>')}
+  var x=l.x30;
+  if(x)out.push('<div class="k">Explicación · Activación</div><h2>Pensemos…</h2><div class="t">'+esc(x.act)+'</div>');
+  for(var i=0;i<l.explica.length;i+=2){out.push('<div class="k">Explicación · Ideas clave</div><div class="t"><ul>'+l.explica.slice(i,i+2).map(function(t){return"<li>"+t+"</li>"}).join("")+'</ul></div>')}
+  if(x){for(var j=0;j<x.mas.length;j+=2){out.push('<div class="k">Explicación · Profundización</div><div class="t"><ul>'+x.mas.slice(j,j+2).map(function(t){return"<li>"+t+"</li>"}).join("")+'</ul></div>')}
+    out.push('<div class="k">Explicación · Ejemplo resuelto</div><h2>Veamos un caso</h2><div class="t">'+esc(x.ej)+'</div>');
+    out.push('<div class="k">Explicación · Verificación · toque cada pregunta</div><h2>¿Quedó claro?</h2><div class="t">'+x.ver.map(function(q){return'<div class="preg">❓ '+esc(q[0])+'<div class="resp">✔ '+esc(q[1])+'</div></div>'}).join("")+'</div>')}
   out.push('<div class="k">Practiquemos juntos</div><h2>Formación</h2><div class="t">'+esc(l.formacion)+'</div>');
   out.push('<div class="k">Trabajo del estudiante</div><h2>'+esc(l.trabajo.tipo)+'</h2><div class="t">'+esc(l.trabajo.txt)+'</div>');
   out.push('<div class="k">Cierre · toque cada pregunta para ver la respuesta</div><h2>¿Qué aprendimos?</h2><div class="t">'+l.cierre.map(function(q){return'<div class="preg">❓ '+esc(q[0])+'<div class="resp">✔ '+esc(q[1])+'</div></div>'}).join("")+'</div>');
