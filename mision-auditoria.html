@@ -69,6 +69,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 <script src="js/auditoria-unidades-datos.js?v=20261125a"></script>
 <script src="js/mision-auditoria-retos.js?v=20261117a"></script>
 <script src="js/abierto-2027.js?v=20261208g"></script>
+<script src="js/aperturas.js?v=20261209a"></script>
 <script>
 // Misión Auditoría: la versión interactiva para estudiantes de las 40 lecciones de Auditoría (2027).
 // Por ahora solo la abre el docente (todo lo de 2027 es solo-profe). Para abrirla a estudiantes: ABIERTA_ESTUDIANTES = true.
@@ -90,7 +91,9 @@ function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify(EST))}catch(e){
 const libre=()=>ES_DOCENTE&&!EST.comoEst;
 const misUnidad=n=>TODAS.filter(m=>m.u===n);
 const hechasU=n=>misUnidad(n).filter(m=>EST.hechas[m.id]).length;
-const unidadAbierta=n=>libre()||n===1||hechasU(n-1)===misUnidad(n-1).length;
+let AP={nia:[],mision:[],clases:[]};
+// El profe abre cada nivel en Auditoría → 🔓 Abrir a estudiantes (09-12-2026).
+const unidadAbierta=n=>libre()||AP.mision.includes(n);
 const misionAbierta=m=>{if(libre())return true;if(!unidadAbierta(m.u))return false;const l=misUnidad(m.u),i=l.indexOf(m);return i===0||!!EST.hechas[l[i-1].id]};
 
 // ═══ Barra, sonido, confeti ═══
@@ -118,13 +121,14 @@ function mapa(){
    <h1>🔎 Tu carrera como auditor</h1>
    <p class="sub">Empiezas como auditor junior en <b>Auditores Mercedes & Asociados</b>. Supera las misiones para ganar XP e insignias. ${tot} de ${TODAS.length} misiones · mejor racha 🔥 ${EST.mejorRacha}</p>
    <p><a class="btn sec" href="practicas-auditoria.html">📝 Prácticas de marque con X (100 preguntas)</a> <a class="btn sec" href="nia-auditoria.html">📏 Las NIA (17 apartados de 20 min)</a></p>
+   ${(()=>{const L=AP_CLASES.filter(c=>ES_DOCENTE||AP.clases.includes(c[0]));return L.length?`<details class="panel" style="margin:10px 0"><summary><b>📘 Clases en PDF</b> (${L.length})</summary><ul style="margin:8px 0">${L.map(c=>`<li style="margin:6px 0"><b>${c[0]}</b> ${esc(c[1])}${ES_DOCENTE?(AP.clases.includes(c[0])?" · 🔓":" · 🔒 cerrada"):""}<br><a class="btn sec" style="padding:4px 10px;margin:4px 6px 0 0" href="materia-pdf/${c[0]}-teoria.pdf" target="_blank" rel="noopener">📖 Teoría</a><a class="btn sec" style="padding:4px 10px;margin-top:4px" href="materia-pdf/${c[0]}-ejercicios.pdf" target="_blank" rel="noopener">✍️ Ejercicios</a></li>`).join("")}</ul></details>`:""})()}
    <div class="badges">${U.map(u=>`<span class="badge ${hechasU(u.n)===misUnidad(u.n).length?"":"off"}">${esc(NV[u.n].insignia)}</span>`).join("")}</div>
    <div class="levels">${U.map(u=>{const ms=misUnidad(u.n),h=hechasU(u.n),p=Math.round(100*h/ms.length),ab=unidadAbierta(u.n),done=h===ms.length,sig=ms.find(m=>!EST.hechas[m.id])||ms[0];
     return `<section class="lvl ${ab?"":"lock"} ${done?"done":""}">
      <div style="display:flex;gap:12px;align-items:center"><div class="n">${ab?NV[u.n].ic:"🔒"}</div><div><small>NIVEL ${u.n}</small><h3>${esc(NV[u.n].nombre)}</h3></div></div>
      <p>${esc(u.ra)}</p><div class="prog"><span style="width:${p}%"></span></div><small>${h}/${ms.length} misiones · ${p} %</small>
      <div class="dots">${ms.map(m=>{const ok=EST.hechas[m.id],a=misionAbierta(m);return `<button class="dot ${ok?"done":a?"":"lock"}" ${a?`data-m="${m.id}"`:"disabled"} title="${esc(m.lec.tit)}" aria-label="Misión ${m.id}: ${esc(m.lec.tit)}${ok?" (completada)":""}">${ok?"✓":m.id}${ok?`<span class="st">${"★".repeat(ok.estrellas)}</span>`:""}</button>`}).join("")}</div>
-     ${ab?`<button class="btn ${done?"sec":""}" data-m="${sig.id}">${done?"🔁 Repasar":h?"▶ Continuar":"▶ Empezar"}</button>`:`<small>🔒 Completa el nivel ${u.n-1} para desbloquearlo</small>`}</section>`}).join("")}</div>
+     ${ab?`<button class="btn ${done?"sec":""}" data-m="${sig.id}">${done?"🔁 Repasar":h?"▶ Continuar":"▶ Empezar"}</button>`:`<small>🔒 Se abre cuando tu profe lo indique</small>`}</section>`}).join("")}</div>
    <p class="sub" style="margin-top:18px">Tu avance se guarda en este dispositivo.</p>`;
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>location.hash="#/m/"+b.dataset.m);
   if(ES_DOCENTE){$("#comoEst").onclick=()=>{EST.comoEst=!EST.comoEst;guardar();mapa()};
@@ -237,7 +241,7 @@ function ruta(){
 (async()=>{const ABIERTO=ABIERTA_ESTUDIANTES||await abierto2027();
 if(!SES||!(ES_DOCENTE||(ABIERTO&&SES.role==="estudiante"))){
   $("#app").innerHTML=`<div class="panel"><h3>🔒 Misión Auditoría</h3><p class="sub">${SES?"Esta misión se abre en 2027. Tu profe te avisará.":"Entra desde la plataforma con tu usuario."}</p><a class="btn" href="index.html">Ir a la plataforma</a></div>`;
-}else{stats();addEventListener("hashchange",ruta);ruta()}
+}else{try{AP=await leerAperturas()}catch(e){}stats();addEventListener("hashchange",ruta);ruta()}
 })();
 </script>
 <script src="js/volver-plataforma.js?v=20261202a"></script>

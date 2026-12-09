@@ -54,6 +54,7 @@ table.cru td.bien{background:#c9f7d6}table.cru td.mal{background:#ffd0d0}
 <script src="js/nia-datos.js?v=20261209b"></script>
 <script src="js/nia-practica.js?v=20261209b"></script>
 <script src="js/abierto-2027.js?v=20261208g"></script>
+<script src="js/aperturas.js?v=20261209a"></script>
 <script>
 // Las NIA del programa de Auditoría (Duodécimo): un apartado de 20 minutos por cada norma.
 const ABIERTA_ESTUDIANTES=false;
@@ -64,6 +65,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const D=(window.NIA_DATOS||[]).map(n=>{const x=(window.NIA_PRAC||{})[n.id]||{};return{...n,
   prac:n.prac.concat((x.x||[]).map(a=>({q:a[0],o:a[1],c:a[2],fb:a[3]}))),vf:(x.vf||[]).map(a=>({q:a[0],v:a[1],fb:a[2]})),voc:(x.voc||[]).map(a=>({w:a[0],p:a[1]}))}});
 const T=window.NIA_TIEMPOS||[],L="abcd",COL=["#ffd43b","#4c8dff","#a78bfa","#22c55e","#fb923c"],ICO=["⚡","🧠","🇨🇷","✍️","🎯"];
+let AB=new Set();const abierta=n=>AB.has(n.id);
 const CLAVE="ctp_nia_auditoria_v1_"+((SES&&SES.id)||"anon");
 let EST={};try{EST=JSON.parse(localStorage.getItem(CLAVE)||"{}")}catch(e){}
 const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(EST))}catch(e){}};
@@ -116,14 +118,15 @@ function lista(){
   const tot=D.length*20;
   $("#app").innerHTML=`<h1>Las Normas Internacionales de Auditoría</h1>
   <p class="sub">Un apartado por cada NIA del programa del MEP (Duodécimo · Auditoría · RA 1). Cada clase dura <b>20 minutos</b>: enganche, lo esencial, un ejemplo de Costa Rica, práctica y cierre. La práctica completa de cada NIA trae 15 preguntas de marque con X, 10 de falso o verdadero, un crucigrama de 10 palabras y un caso. ${D.length} apartados · ${Math.floor(tot/60)} h ${tot%60} min en total. Versiones actualizadas a diciembre de 2026.</p>
-  <div class="grid">${D.map(n=>{const r=est(n.id),h=Object.keys(r.r).length+Object.keys(r.vf||{}).length,a=totalOk(n),tt=totalItems(n);return`<div class="card"><div class="n">${esc(n.num)} · ⏱️ 20 min</div><h3>${esc(n.tit)}</h3><p>Programa: ${esc(n.prog)}</p>
+  ${ES_DOCENTE?`<p class="sub">👩‍🏫 Estudiantes: ${AB.size} de ${D.length} NIA abiertas. Se abren o cierran en Auditoría → 🔓 Abrir a estudiantes.</p>`:""}
+  <div class="grid">${D.map(n=>{if(!ES_DOCENTE&&!abierta(n))return`<div class="card" style="opacity:.55"><div class="n">${esc(n.num)}</div><h3>🔒 ${esc(n.tit)}</h3><p>Se abre cuando tu profe lo indique.</p></div>`;const r=est(n.id),h=Object.keys(r.r).length+Object.keys(r.vf||{}).length,a=totalOk(n),tt=totalItems(n);return`<div class="card"><div class="n">${esc(n.num)} · ⏱️ 20 min${ES_DOCENTE?(abierta(n)?" · 🔓 abierta":" · 🔒 cerrada"):""}</div><h3>${esc(n.tit)}</h3><p>Programa: ${esc(n.prog)}</p>
   <div class="prog"><span style="width:${Math.round(100*a/tt)}%"></span></div><p>${a} de ${tt} logrados · ${n.prac.length} X · ${n.vf.length} V/F · crucigrama de ${n.voc.length}</p>
   <a class="btn" href="#/${n.id}">${h?"Continuar":"Empezar"} ▶</a></div>`}).join("")}</div>`;
 }
 
 let reloj=null;
 function detalle(n,i){
-  const r=est(n.id),ant=D[i-1],sig=D[i+1],tot=T.reduce((a,b)=>a+b[1],0);
+  const r=est(n.id),vis=D.filter(x=>ES_DOCENTE||abierta(x)),iv=vis.indexOf(n),ant=vis[iv-1],sig=vis[iv+1],tot=T.reduce((a,b)=>a+b[1],0);
   const bloques=[
     `<p>${n.eng}</p><p class="sub">Comenten en parejas durante un minuto y compartan una idea.</p>`,
     `<p class="idea">${n.idea}</p><ul>${n.claves.map(c=>`<li>${c}</li>`).join("")}</ul><div class="vig">📅 ${n.vig}</div>`,
@@ -191,11 +194,11 @@ function detalle(n,i){
     if(reloj){acum+=Date.now()-desde;clearInterval(reloj);reloj=null;$("#ini").textContent="▶ Reanudar";return}
     desde=Date.now();reloj=setInterval(tic,1000);tic();$("#ini").textContent="⏸ Pausar"};
 }
-function ruta(){if(reloj){clearInterval(reloj);reloj=null}const h=location.hash.replace(/^#\/?/,"");const i=D.findIndex(x=>x.id===h);if(i>=0)detalle(D[i],i);else lista();scrollTo({top:0})}
+function ruta(){if(reloj){clearInterval(reloj);reloj=null}const h=location.hash.replace(/^#\/?/,"");const i=D.findIndex(x=>x.id===h);if(i>=0&&(ES_DOCENTE||abierta(D[i])))detalle(D[i],i);else lista();scrollTo({top:0})}
 (async()=>{const ABIERTO=ABIERTA_ESTUDIANTES||await abierto2027();
 if(!SES||!(ES_DOCENTE||(ABIERTO&&SES.role==="estudiante"))){
   $("#app").innerHTML=`<div class="card"><h3>🔒 Las NIA</h3><p class="sub">${SES?"Este material se abre en 2027. Tu profe te avisará.":"Entra desde la plataforma con tu usuario."}</p><a class="btn" href="index.html">Ir a la plataforma</a></div>`;
-}else{addEventListener("hashchange",ruta);ruta()}
+}else{try{AB=new Set((await leerAperturas()).nia)}catch(e){}addEventListener("hashchange",ruta);ruta()}
 })();
 </script>
 <script src="js/volver-plataforma.js?v=20261202a"></script>
