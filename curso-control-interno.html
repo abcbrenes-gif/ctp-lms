@@ -54,7 +54,7 @@ table.cru td.bien{background:#c9f7d6}table.cru td.mal{background:#ffd0d0}
 .pistas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.pistas h4{margin:8px 0 2px}.pistas ul{padding-left:18px}.pistas li{margin:4px 0;font-size:.93rem}
 .blk h3{margin:18px 0 4px;color:var(--acc)}
 .lema{font-size:1.15rem;font-weight:800;color:var(--acc)}
-@media print{.pasos .pz{display:block!important}.carta .re{display:block}.carta{background:#fff;color:#000}table.cru td{border-color:#000}table.cru input{color:#000}.top,.reloj,.navp,.noprint{display:none!important}body{background:#fff;color:#000}b{color:#000}.blk,.q,.vig{background:#fff;border-color:#999;color:#000}.opt{background:#fff;color:#000}.resp{display:block;background:#eee}.lema,.chip.t{color:#000}}
+@media print{.blk{break-inside:auto}.pasos .pz{display:block!important}.carta .re{display:block}.carta{background:#fff;color:#000}table.cru td{border-color:#000}table.cru input{color:#000}.top,.reloj,.navp,.noprint{display:none!important}body{background:#fff;color:#000}b{color:#000}.blk,.q,.vig{background:#fff;border-color:#999;color:#000}.opt{background:#fff;color:#000}.resp{display:block;background:#eee}.lema,.chip.t{color:#000}}
 
 .ord{display:grid;gap:6px}.ord .it{display:flex;gap:8px;align-items:center;background:var(--sf);border:2px solid var(--line);border-radius:12px;padding:8px 10px}.ord .it span{flex:1}.ord .it.ok{border-color:var(--green);background:var(--green-s)}.ord .it.bad{border-color:var(--red);background:var(--red-s)}
 .ord .it button{background:var(--sf2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
@@ -69,7 +69,7 @@ table.esc{width:100%;border-collapse:collapse;font-size:.88rem}table.esc th,tabl
 <script src="js/ver-como.js?v=20261202a"></script>
 </head>
 <body>
-<div class="top"><b>🛡️ Curso de control interno <small>Ley 8292 · COSO I, II y III</small></b><span class="sp"></span><a class="btn sec sm" href="#/">📋 Módulos</a><button class="btn sec sm" id="grande" title="Letra grande para proyectar">🔠 Proyector</button></div>
+<div class="top"><b>🛡️ Curso de control interno <small>Ley 8292 · COSO I, II y III</small></b><span class="sp"></span><a class="btn sec sm" href="#/">📋 Módulos</a><a class="btn sec sm doc-rev" href="#/revisar" style="display:none">👁️ Revisar</a><button class="btn sec sm" id="grande" title="Letra grande para proyectar">🔠 Proyector</button></div>
 <main id="app"><p class="sub">Cargando…</p></main>
 <script src="js/curso-ci-datos.js?v=20261209a"></script>
 <script src="js/abierto-2027.js?v=20261208g"></script>
@@ -87,6 +87,7 @@ const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(EST))}catch(e){
 const est=id=>EST[id]||(EST[id]={});
 let AB=new Set();const abierto=m=>AB.has(m.id);
 try{if(localStorage.getItem("ctp_nia_grande")==="1")document.body.classList.add("grande")}catch(e){}
+if(ES_DOCENTE)document.querySelector('.doc-rev').style.display='';
 $("#grande").onclick=()=>{const g=document.body.classList.toggle("grande");try{localStorage.setItem("ctp_nia_grande",g?"1":"0")}catch(e){}};
 const orden=(id,m)=>{let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;const a=[...Array(m).keys()];for(let i=m-1;i>0;i--){h=(h+0x6D2B79F5)>>>0;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);const j=((t^t>>>14)>>>0)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const puntos=m=>{const s=est(m.id);let ok=0,tot=0;m.acts.forEach((a,k)=>{const r=s["a"+k];if(a.t==="x"){tot+=a.q.length;a.q.forEach((q,i)=>{if(r&&r[i]===q[2])ok++})}else if(a.t==="vf"){tot+=a.q.length;a.q.forEach((q,i)=>{if(r&&r[i]===q[1])ok++})}else if(a.t==="clasifica"){tot+=a.items.length;a.items.forEach((it,i)=>{if(r&&r[i]===it[1])ok++})}else if(a.t==="pareo"){tot+=a.pares.length;if(r&&r.ok)ok+=r.ok}else if(a.t==="ordena"){tot+=1;if(r&&r.ok)ok++}});return[ok,tot]};
@@ -95,7 +96,7 @@ function lista(){
   const h=M.reduce((a,m)=>a+m.min,0);
   $("#app").innerHTML=`<h1>Control interno: Ley 8292 y COSO I, II y III</h1>
   <p class="sub">${M.length} módulos de 60 minutos (${h/60} horas). Cada módulo tiene activación, explicación paso a paso, actividades interactivas (clasificar, emparejar, ordenar, falso o verdadero, marque con X, ruleta, casos y trabajo en grupo), cierre y escala de desempeño. Programa: Duodécimo · Auditoría · RA 3 (control interno).</p>
-  ${ES_DOCENTE?`<p class="sub">👩‍🏫 Estudiantes: ${AB.size} de ${M.length} módulos abiertos. Se abren en Auditoría → 🔓 Abrir a estudiantes.</p>`:""}
+  ${ES_DOCENTE?`<p><a class="btn" href="#/revisar">👁️ Revisar el curso completo (con respuestas)</a></p><p class="sub">👩‍🏫 Estudiantes: ${AB.size} de ${M.length} módulos abiertos. Se abren en Auditoría → 🔓 Abrir a estudiantes.</p>`:""}
   <div class="grid">${M.map((m,i)=>{if(!ES_DOCENTE&&!abierto(m))return`<div class="card" style="opacity:.55"><div class="n">Módulo ${i+1}</div><h3>🔒 ${esc(m.tit)}</h3><p>Se abre cuando tu profe lo indique.</p></div>`;
    const[o,t]=puntos(m);return`<div class="card"><div class="n">Módulo ${i+1} · ⏱️ ${m.min} min${ES_DOCENTE?(abierto(m)?" · 🔓 abierto":" · 🔒 cerrado"):""}</div><h3>${esc(m.tit)}</h3><p>${m.acts.length} actividades</p><div class="prog"><span style="width:${t?Math.round(100*o/t):0}%"></span></div><p>${o} de ${t} logrados</p><a class="btn" href="#/${m.id}">${o?"Continuar":"Empezar"} ▶</a></div>`}).join("")}</div>`;
 }
@@ -125,6 +126,35 @@ function modulo(m,i){
   const tic=()=>{const sg=seg(),rest=Math.max(0,m.min*60-sg);$("#tt").textContent=String(Math.floor(rest/60)).padStart(2,"0")+":"+String(rest%60).padStart(2,"0");
     const j=lim.findIndex(x=>sg<x);$("#tb").textContent=j<0?"⏰ Tiempo cumplido":"▶ "+m.guion[j][0];if(j<0){clearInterval(reloj);reloj=null;acum=0;$("#ini").textContent="▶ Reiniciar"}};
   $("#ini").onclick=()=>{if(reloj){acum+=Date.now()-desde;clearInterval(reloj);reloj=null;$("#ini").textContent="▶ Reanudar";return}desde=Date.now();reloj=setInterval(tic,1000);tic();$("#ini").textContent="⏸ Pausar"};
+}
+
+
+// ── Vista de revisión (solo docente): todo el curso en una página, con respuestas ──
+function revision(){
+  const tipo={x:"Marque con X",vf:"Falso o verdadero",clasifica:"Clasificar",pareo:"Emparejar",ordena:"Ordenar",caso:"Caso",grupo:"Trabajo en grupo",ruleta:"Ruleta"};
+  const act=a=>{
+    if(a.t==="x")return a.q.map((q,i)=>`<div class="q"><div class="e">${i+1}. ${esc(q[0])}</div><ul>${q[1].map((o,j)=>`<li>${j===q[2]?"✅ <b>"+esc(o)+"</b>":esc(o)}</li>`).join("")}</ul><div class="fb">${esc(q[3])}</div></div>`).join("");
+    if(a.t==="vf")return `<ol>${a.q.map(q=>`<li>${esc(q[0])} → <b>${q[1]?"Verdadero":"Falso"}</b>${q[2]?` <span class="sub">(${esc(q[2])})</span>`:""}</li>`).join("")}</ol>`;
+    if(a.t==="clasifica")return `<table class="esc"><tr><th>Situación</th><th>Respuesta</th></tr>${a.items.map(it=>`<tr><td>${esc(it[0])}</td><td><b>${esc(a.cats[it[1]])}</b></td></tr>`).join("")}</table>`;
+    if(a.t==="pareo")return `<table class="esc"><tr><th>Concepto</th><th>Pareja correcta</th></tr>${a.pares.map(p=>`<tr><td><b>${esc(p[0])}</b></td><td>${esc(p[1])}</td></tr>`).join("")}</table>`;
+    if(a.t==="ordena")return `<p class="sub">Orden correcto:</p><ol>${a.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
+    if(a.t==="caso")return `<div class="q"><div class="e">${esc(a.q)}</div><div class="resp ver"><b>Respuesta modelo:</b> ${esc(a.r)}</div></div>`;
+    if(a.t==="grupo")return `<div class="grp">${esc(a.txt)}</div>`;
+    if(a.t==="ruleta")return `<p>${esc(a.txt)}</p><div class="nums">${a.items.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`;
+    return "";
+  };
+  $("#app").innerHTML=`<a href="#/">◀ Todos los módulos</a><h1>👁️ Revisión del curso completo</h1>
+  <p class="sub">Vista solo para el docente: los ${M.length} módulos con la teoría completa y las respuestas de cada actividad. Nada de esto queda como avance de un estudiante. <button class="btn sec sm noprint" onclick="print()">🖨️ Imprimir o guardar PDF</button></p>
+  <div class="blk noprint"><b>Ir a:</b> ${M.map((m,i)=>`<a class="btn sec sm" href="javascript:void 0" onclick="document.getElementById('r${m.id}').scrollIntoView({behavior:'smooth'})">Módulo ${i+1}</a>`).join(" ")}</div>
+  ${M.map((m,i)=>`<section class="blk" id="r${m.id}" style="scroll-margin-top:70px"><h2>Módulo ${i+1}: ${esc(m.tit)} <span class="min">${m.min} min</span></h2>
+   <div class="vig"><b>Indicador:</b> ${esc(m.ind)}</div>
+   <div class="tiempo">${m.guion.map((g,k)=>`<span style="flex:${g[1]};background:${COL[k%COL.length]}">${esc(g[0])} ${g[1]}′</span>`).join("")}</div>
+   <h3>⚡ Activación</h3><p>${esc(m.act)}</p>
+   <h3>🧠 Explicación</h3><ol>${m.teoria.map(t=>`<li>${t}</li>`).join("")}</ol>
+   ${m.acts.map(a=>`<h3>${esc(a.tit)} <span class="sub">· ${tipo[a.t]} · ${a.min} min</span></h3>${act(a)}`).join("")}
+   <h3>🎯 Cierre</h3><ul>${m.cierre.map(q=>`<li><b>${esc(q[0])}</b> ${esc(q[1])}</li>`).join("")}</ul>
+   <h3>📏 Escala de desempeño</h3><div style="overflow-x:auto"><table class="esc"><tr><th>Indicador</th><th>Inicial (1)</th><th>Intermedio (2)</th><th>Avanzado (3)</th></tr><tr><td>${esc(m.ind)}</td>${m.niveles.map(n=>`<td>${esc(n)}</td>`).join("")}</tr></table></div><p class="sub">0 = sin evidencia.</p>
+   <p class="noprint"><a class="btn sm" href="#/${m.id}">▶ Abrir este módulo en modo clase</a></p></section>`).join("")}`;
 }
 
 // ── Motor de actividades ──
@@ -159,7 +189,7 @@ const ACT={
 const repetir=r=>r&&Object.keys(r).length?`<p class="noprint"><button class="btn sec sm" data-rep>🔁 Repetir</button></p>`:"";
 const rep=(el,fn)=>{const b=el.querySelector("[data-rep]");if(b)b.onclick=fn};
 
-function ruta(){if(reloj){clearInterval(reloj);reloj=null}const h=location.hash.replace(/^#\/?/,"");const i=M.findIndex(x=>x.id===h);if(i>=0&&(ES_DOCENTE||abierto(M[i])))modulo(M[i],i);else lista();scrollTo({top:0})}
+function ruta(){if(reloj){clearInterval(reloj);reloj=null}const h=location.hash.replace(/^#\/?/,"");if(h==="revisar"&&ES_DOCENTE){revision();scrollTo({top:0});return}const i=M.findIndex(x=>x.id===h);if(i>=0&&(ES_DOCENTE||abierto(M[i])))modulo(M[i],i);else lista();scrollTo({top:0})}
 (async()=>{const ABIERTO=await abierto2027();
 if(!SES||!(ES_DOCENTE||(ABIERTO&&SES.role==="estudiante"))){
   $("#app").innerHTML=`<div class="card"><h3>🔒 Curso de control interno</h3><p class="sub">${SES?"Este curso se abre en 2027. Tu profe te avisará.":"Entra desde la plataforma con tu usuario."}</p><a class="btn" href="index.html">Ir a la plataforma</a></div>`;
