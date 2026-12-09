@@ -37,6 +37,16 @@ ul{margin:6px 0;padding-left:22px}li{margin:6px 0}
 .resp{display:none;margin-top:8px;background:var(--green-s);border-radius:10px;padding:10px 12px}.resp.ver{display:block}
 textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:10px;font:inherit}
 .navp{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.pasos .pz{display:none;background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;padding:10px 12px;margin:8px 0;animation:ent .35s ease}.pasos .pz.ver{display:block}
+@keyframes ent{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.carta{min-height:96px;border-radius:14px;border:2px solid var(--line);background:linear-gradient(160deg,#2a3a85,#1b2655);color:var(--ink);padding:10px;font-weight:700;position:relative}
+.carta .fr{font-size:1rem;letter-spacing:.03em;color:var(--acc)}.carta .re{display:none;font-weight:500;font-size:.86rem}.carta.vuelta{background:#14532d;border-color:var(--green)}.carta.vuelta .fr{display:none}.carta.vuelta .re{display:block}
+.simu{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.form label{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--mut)}
+.form input,.form select{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);padding:7px 9px}.form input[type=range]{padding:0}
+.res{margin-top:10px}.kpi{display:inline-flex;flex-direction:column;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:4px 6px 4px 0}.kpi span{font-size:.75rem;color:var(--mut)}.kpi b{font-size:1.1rem;color:var(--acc)}
+.res p{border-radius:10px;padding:9px 12px;margin:8px 0}.res p.bien{background:var(--green-s)}.res p.mal{background:var(--red-s)}.res p.med{background:#4a3a10}
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.nums span{background:var(--sf2);border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.tri{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.tri span{background:var(--sf2);border-radius:99px;padding:4px 12px;font-weight:700}
 table.cru{border-collapse:collapse;margin:8px auto}table.cru td{width:34px;height:34px;padding:0;position:relative;border:1px solid #5a6aa8;background:#fff}table.cru td.neg{background:transparent;border:0}
 table.cru td i{position:absolute;top:1px;left:2px;font-size:9px;font-style:normal;color:#334;font-weight:700;z-index:1}
 table.cru input{width:100%;height:100%;border:0;background:transparent;text-align:center;font:800 17px Inter,system-ui;color:#0d1430;text-transform:uppercase;padding-top:4px}table.cru input:focus{outline:3px solid var(--blue);background:#e8f0ff}
@@ -44,7 +54,7 @@ table.cru td.bien{background:#c9f7d6}table.cru td.mal{background:#ffd0d0}
 .pistas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.pistas h4{margin:8px 0 2px}.pistas ul{padding-left:18px}.pistas li{margin:4px 0;font-size:.93rem}
 .blk h3{margin:18px 0 4px;color:var(--acc)}
 .lema{font-size:1.15rem;font-weight:800;color:var(--acc)}
-@media print{table.cru td{border-color:#000}table.cru input{color:#000}.top,.reloj,.navp,.noprint{display:none!important}body{background:#fff;color:#000}b{color:#000}.blk,.q,.vig{background:#fff;border-color:#999;color:#000}.opt{background:#fff;color:#000}.resp{display:block;background:#eee}.lema,.chip.t{color:#000}}
+@media print{.pasos .pz{display:block!important}.carta .re{display:block}.carta{background:#fff;color:#000}table.cru td{border-color:#000}table.cru input{color:#000}.top,.reloj,.navp,.noprint{display:none!important}body{background:#fff;color:#000}b{color:#000}.blk,.q,.vig{background:#fff;border-color:#999;color:#000}.opt{background:#fff;color:#000}.resp{display:block;background:#eee}.lema,.chip.t{color:#000}}
 </style>
 <script src="js/ver-como.js?v=20261202a"></script>
 </head>
@@ -53,10 +63,11 @@ table.cru td.bien{background:#c9f7d6}table.cru td.mal{background:#ffd0d0}
 <main id="app"><p class="sub">Cargando…</p></main>
 <script src="js/nia-datos.js?v=20261209b"></script>
 <script src="js/nia-practica.js?v=20261209b"></script>
+<script src="js/nia-ampliado.js?v=20261209a"></script>
 <script src="js/abierto-2027.js?v=20261208g"></script>
 <script src="js/aperturas.js?v=20261209a"></script>
 <script>
-// Las NIA del programa de Auditoría (Duodécimo): un apartado de 20 minutos por cada norma.
+// Las NIA del programa de Auditoría (Duodécimo): un apartado de 28 minutos por cada norma, con medios interactivos.
 const ABIERTA_ESTUDIANTES=false;
 let SES=null;try{SES=JSON.parse(sessionStorage.getItem("ctp_lms_session_v2")||"null")}catch(e){}
 const ES_DOCENTE=!!(SES&&SES.role==="docente");
@@ -117,19 +128,23 @@ $("#grande").onclick=()=>{const g=document.body.classList.toggle("grande");try{l
 function lista(){
   const tot=D.length*20;
   $("#app").innerHTML=`<h1>Las Normas Internacionales de Auditoría</h1>
-  <p class="sub">Un apartado por cada NIA del programa del MEP (Duodécimo · Auditoría · RA 1). Cada clase dura <b>20 minutos</b>: enganche, lo esencial, un ejemplo de Costa Rica, práctica y cierre. La práctica completa de cada NIA trae 15 preguntas de marque con X, 10 de falso o verdadero, un crucigrama de 10 palabras y un caso. ${D.length} apartados · ${Math.floor(tot/60)} h ${tot%60} min en total. Versiones actualizadas a diciembre de 2026.</p>
+  <p class="sub">Un apartado por cada NIA del programa del MEP (Duodécimo · Auditoría · RA 1). Cada clase dura <b>28 minutos</b>: enganche, lo esencial paso a paso (con tarjetas de vocabulario y simuladores), un ejemplo de Costa Rica, práctica y cierre. La práctica completa de cada NIA trae 15 preguntas de marque con X, 10 de falso o verdadero, un crucigrama de 10 palabras y un caso. ${D.length} apartados · ${Math.floor(tot/60)} h ${tot%60} min en total. Versiones actualizadas a diciembre de 2026.</p>
   ${ES_DOCENTE?`<p class="sub">👩‍🏫 Estudiantes: ${AB.size} de ${D.length} NIA abiertas. Se abren o cierran en Auditoría → 🔓 Abrir a estudiantes.</p>`:""}
-  <div class="grid">${D.map(n=>{if(!ES_DOCENTE&&!abierta(n))return`<div class="card" style="opacity:.55"><div class="n">${esc(n.num)}</div><h3>🔒 ${esc(n.tit)}</h3><p>Se abre cuando tu profe lo indique.</p></div>`;const r=est(n.id),h=Object.keys(r.r).length+Object.keys(r.vf||{}).length,a=totalOk(n),tt=totalItems(n);return`<div class="card"><div class="n">${esc(n.num)} · ⏱️ 20 min${ES_DOCENTE?(abierta(n)?" · 🔓 abierta":" · 🔒 cerrada"):""}</div><h3>${esc(n.tit)}</h3><p>Programa: ${esc(n.prog)}</p>
+  <div class="grid">${D.map(n=>{if(!ES_DOCENTE&&!abierta(n))return`<div class="card" style="opacity:.55"><div class="n">${esc(n.num)}</div><h3>🔒 ${esc(n.tit)}</h3><p>Se abre cuando tu profe lo indique.</p></div>`;const r=est(n.id),h=Object.keys(r.r).length+Object.keys(r.vf||{}).length,a=totalOk(n),tt=totalItems(n);return`<div class="card"><div class="n">${esc(n.num)} · ⏱️ ${T.reduce((a,b)=>a+b[1],0)} min${ES_DOCENTE?(abierta(n)?" · 🔓 abierta":" · 🔒 cerrada"):""}</div><h3>${esc(n.tit)}</h3><p>Programa: ${esc(n.prog)}</p>
   <div class="prog"><span style="width:${Math.round(100*a/tt)}%"></span></div><p>${a} de ${tt} logrados · ${n.prac.length} X · ${n.vf.length} V/F · crucigrama de ${n.voc.length}</p>
   <a class="btn" href="#/${n.id}">${h?"Continuar":"Empezar"} ▶</a></div>`}).join("")}</div>`;
 }
 
 let reloj=null;
 function detalle(n,i){
+  const A=(window.NIA_AMP||{})[n.id]||{};
   const r=est(n.id),vis=D.filter(x=>ES_DOCENTE||abierta(x)),iv=vis.indexOf(n),ant=vis[iv-1],sig=vis[iv+1],tot=T.reduce((a,b)=>a+b[1],0);
   const bloques=[
     `<p>${n.eng}</p><p class="sub">Comenten en parejas durante un minuto y compartan una idea.</p>`,
-    `<p class="idea">${n.idea}</p><ul>${n.claves.map(c=>`<li>${c}</li>`).join("")}</ul><div class="vig">📅 ${n.vig}</div>`,
+    `<p class="idea">${n.idea}</p><ul>${n.claves.map(c=>`<li>${c}</li>`).join("")}</ul><div class="vig">📅 ${n.vig}</div>
+     ${A.amp?`<h3>🔎 Paso a paso <small class="sub">(${A.amp.length} ideas · toque «Siguiente»)</small></h3><div id="paso"></div>`:""}
+     ${A.sim?`<h3>🧪 Simulador</h3><div id="sim" class="simu"></div>`:""}
+     <h3>🃏 Tarjetas de vocabulario <small class="sub">(toque para voltear)</small></h3><div class="cartas">${n.voc.map(v=>`<button class="carta"><span class="fr">${esc(v.w)}</span><span class="re">${esc(v.p)}</span></button>`).join("")}</div>`,
     `<p>${esc(n.ej)}</p>`,
     `<p class="sub">En clase se empiezan las primeras preguntas (6 min). La práctica completa toma unos 35 minutos y se puede terminar como tarea o repaso.</p>
      <h3>A. Marque con X <small class="sub">(${n.prac.length} preguntas)</small></h3><div id="qs"></div>
@@ -141,7 +156,7 @@ function detalle(n,i){
   ];
   $("#app").innerHTML=`<a href="#/">◀ Todas las NIA</a><h1>${esc(n.num)}: ${esc(n.tit)}</h1><p class="sub">Programa: ${esc(n.prog)} · RA ${n.ra}</p>
   <div class="tiempo noprint">${T.map((t,k)=>`<span data-b="${k}" style="flex:${t[1]};background:${COL[k]}" title="${t[0]}">${t[0]} ${t[1]}′</span>`).join("")}</div>
-  <div class="reloj noprint"><button class="btn sm" id="ini">▶ Iniciar 20 min</button><span class="chip t" id="tt">20:00</span><span class="chip" id="tb">Listo para empezar</span><span class="chip" id="pun">✅ ${totalOk(n)} / ${totalItems(n)}</span>${ES_DOCENTE?'<button class="btn sec sm" onclick="print()">🖨️ Imprimir</button>':""}</div>
+  <div class="reloj noprint"><button class="btn sm" id="ini">▶ Iniciar ${tot} min</button><span class="chip t" id="tt">${tot}:00</span><span class="chip" id="tb">Listo para empezar</span><span class="chip" id="pun">✅ ${totalOk(n)} / ${totalItems(n)}</span>${ES_DOCENTE?'<button class="btn sec sm" onclick="print()">🖨️ Imprimir</button>':""}</div>
   ${T.map((t,k)=>`<section class="blk" id="b${k}"><h2>${ICO[k]} ${k+1}. ${t[0]}${k===2?" en Costa Rica":""}<span class="min">${k===3?"6 min en clase · completa ≈ 35 min":t[1]+" min"}</span></h2>${bloques[k]}</section>`).join("")}
   <div class="navp">${ant?`<a class="btn sec" href="#/${ant.id}">◀ ${esc(ant.num)}</a>`:"<span></span>"}${sig?`<a class="btn" href="#/${sig.id}">${esc(sig.num)} ▶</a>`:`<a class="btn" href="#/">🏁 Ver todas</a>`}</div>`;
   const pun=()=>{$("#pun").textContent=`✅ ${totalOk(n)} / ${totalItems(n)}`};
@@ -177,11 +192,18 @@ function detalle(n,i){
     $("#cwsol").onclick=()=>{if(!confirm("¿Mostrar la solución del crucigrama?"))return;C.pl.forEach(o=>celdas(o).forEach(([a,b,l])=>cw[a+","+b]=l));guardar();pintarCW("sol");pun()};
     $("#cwbor").onclick=()=>{r.cw={};guardar();pintarCW();pun()};
   };pintarCW();
+
+  // ── Paso a paso ──
+  if(A.amp){let k=0;const pp=()=>{$("#paso").innerHTML=`<div class="pasos">${A.amp.map((t,i)=>`<div class="pz ${i<=k?"ver":""}">${i+1}. ${t}</div>`).join("")}</div>
+     <p class="noprint"><button class="btn sm" id="psig" ${k>=A.amp.length-1?"disabled":""}>Siguiente idea ▶</button> <button class="btn sec sm" id="pant" ${k<=0?"disabled":""}>◀ Anterior</button> <button class="btn sec sm" id="ptod">Mostrar todas</button> <span class="chip">${k+1} / ${A.amp.length}</span></p>`;
+     $("#psig").onclick=()=>{k++;pp()};$("#pant").onclick=()=>{k--;pp()};$("#ptod").onclick=()=>{k=A.amp.length-1;pp()}};pp()}
+  document.querySelectorAll(".carta").forEach(c=>c.onclick=()=>c.classList.toggle("vuelta"));
+  if(A.sim&&SIMS[A.sim])SIMS[A.sim]($("#sim"));
   $("#vercaso").onclick=()=>$("#rcaso").classList.toggle("ver");
   $("#caso").oninput=e=>{r.caso=e.target.value;guardar()};
   $("#ticket").oninput=e=>{r.ticket=e.target.value;guardar()};
   document.querySelectorAll(".tiempo span").forEach(s=>s.onclick=()=>document.getElementById("b"+s.dataset.b).scrollIntoView({behavior:"smooth"}));
-  // Reloj de 20 minutos que resalta el bloque en curso
+  // Reloj de la clase que resalta el bloque en curso
   if(reloj){clearInterval(reloj);reloj=null}
   const lim=[];T.reduce((a,t)=>{lim.push(a+t[1]*60);return a+t[1]*60},0);
   let acum=0,desde=0;const seg=()=>Math.floor((acum+(reloj?Date.now()-desde:0))/1000);
@@ -194,6 +216,58 @@ function detalle(n,i){
     if(reloj){acum+=Date.now()-desde;clearInterval(reloj);reloj=null;$("#ini").textContent="▶ Reanudar";return}
     desde=Date.now();reloj=setInterval(tic,1000);tic();$("#ini").textContent="⏸ Pausar"};
 }
+
+// ── Simuladores interactivos ──
+const col=v=>"₡"+Math.round(v).toLocaleString("es-CR");
+const SIMS={
+ materialidad(el){const B=[["Utilidad antes de impuestos",5],["Ingresos (ventas)",1],["Activos totales",2],["Gastos totales (sin fines de lucro)",1]];
+  el.innerHTML=`<p class="sub">Escoja la referencia, el monto y los porcentajes. Pruebe un error para ver si es material.</p>
+  <div class="form"><label>Referencia<select id="mb">${B.map((b,i)=>`<option value="${i}">${b[0]}</option>`).join("")}</select></label>
+  <label>Monto de la referencia (₡)<input id="mm" type="number" value="80000000" min="0" step="1000000"></label>
+  <label><span>Porcentaje: <b id="mpv">5</b> %</span><input id="mp" type="range" min="0.5" max="10" step="0.5" value="5"></label>
+  <label><span>Ejecución: <b id="mev">75</b> % de la global</span><input id="me" type="range" min="50" max="85" step="5" value="75"></label>
+  <label>Error encontrado (₡)<input id="mx" type="number" value="2500000" min="0" step="100000"></label></div><div id="mr" class="res"></div>`;
+  const f=()=>{const m=+$("#mm").value||0,p=+$("#mp").value,e=+$("#me").value,x=+$("#mx").value||0,g=m*p/100,ej=g*e/100,ins=g*.05;
+   $("#mpv").textContent=String(p).replace(".",",");$("#mev").textContent=e;
+   $("#mr").innerHTML=`<div class="kpi"><span>Materialidad global</span><b>${col(g)}</b></div><div class="kpi"><span>Materialidad de ejecución</span><b>${col(ej)}</b></div><div class="kpi"><span>Insignificante (5 %)</span><b>${col(ins)}</b></div>
+    <p class="${x>=g?"mal":x>=ej?"med":"bien"}">${x>=g?"🔴 El error es <b>material</b>: supera la materialidad global.":x>=ej?"🟡 No supera la global, pero sí la de ejecución: se acumula y se analiza con cuidado.":x<ins?"🟢 Claramente insignificante: no se acumula.":"🟢 No es material por sí solo, pero se acumula con los demás errores."} Recuerde: un error pequeño puede ser material por su naturaleza.</p>`};
+  el.querySelectorAll("input,select").forEach(i=>i.oninput=f);$("#mb").onchange=()=>{$("#mp").value=B[+$("#mb").value][1];f()};f()},
+ riesgo(el){const N=["Bajo","Medio","Alto"];
+  el.innerHTML=`<p class="sub">Califique el riesgo inherente y el de control de una cuenta. El simulador le dice qué riesgo de detección aceptar y cómo responder (NIA 315 y 330).</p>
+  <div class="form"><label>Riesgo inherente<select id="ri">${N.map((x,i)=>`<option value="${i}" ${i===2?"selected":""}>${x}</option>`).join("")}</select></label>
+  <label>Riesgo de control<select id="rc">${N.map((x,i)=>`<option value="${i}" ${i===1?"selected":""}>${x}</option>`).join("")}</select></label></div><div id="rr" class="res"></div>`;
+  const f=()=>{const a=+$("#ri").value,b=+$("#rc").value,s=a+b,d=s>=3?0:s>=2?1:2;
+   const resp=[["Pruebas sustantivas amplias, cerca del cierre, con muestras grandes y evidencia externa. Si es riesgo significativo, procedimientos específicos. Considerar elementos de imprevisibilidad.","mal"],["Combinar pruebas de controles con sustantivas de extensión media.","med"],["Pruebas de controles y sustantivas básicas; muestras menores. Siempre hay sustantivas para partidas materiales.","bien"]][d];
+   $("#rr").innerHTML=`<div class="kpi"><span>Riesgo de incorrección material</span><b>${["Bajo","Bajo","Medio","Alto","Alto"][s]}</b></div><div class="kpi"><span>Riesgo de detección aceptable</span><b>${N[d]}</b></div><p class="${resp[1]}">➡️ ${resp[0]}</p>${b===2?'<p class="med">📝 Control débil: comunicar la deficiencia por escrito (NIA 265) en la carta de gerencia.</p>':""}`};
+  el.querySelectorAll("select").forEach(i=>i.onchange=f);f()},
+ analitico(el){el.innerHTML=`<p class="sub">Arme una expectativa y compárela con lo registrado (NIA 520). Ejemplo: planilla = empleados × salario × meses.</p>
+  <div class="form"><label>Cantidad (empleados, estudiantes, habitaciones…)<input id="aq" type="number" value="50"></label><label>Valor por unidad (₡)<input id="av" type="number" value="500000"></label><label>Periodos (meses)<input id="ap" type="number" value="12"></label>
+  <label>Monto registrado (₡)<input id="ar" type="number" value="255000000"></label><label><span>Umbral aceptable: <b id="auv">5</b> %</span><input id="au" type="range" min="1" max="20" value="5"></label></div><div id="aR" class="res"></div>`;
+  const f=()=>{const e=(+$("#aq").value||0)*(+$("#av").value||0)*(+$("#ap").value||0),r=+$("#ar").value||0,u=+$("#au").value,d=r-e,pc=e?Math.abs(d)/e*100:0;$("#auv").textContent=u;
+   $("#aR").innerHTML=`<div class="kpi"><span>Expectativa</span><b>${col(e)}</b></div><div class="kpi"><span>Diferencia</span><b>${col(d)} (${pc.toFixed(1).replace(".",",")} %)</b></div><p class="${pc>u?"mal":"bien"}">${pc>u?"🔴 Supera el umbral: <b>investigar</b> y corroborar la explicación con evidencia.":"🟢 Dentro del umbral: la cifra es razonable."}</p>`};
+  el.querySelectorAll("input").forEach(i=>i.oninput=f);f()},
+ muestreo(el){el.innerHTML=`<p class="sub">Muestreo sistemático (NIA 530): intervalo = población ÷ muestra, con inicio al azar.</p>
+  <div class="form"><label>Población (documentos)<input id="sn" type="number" value="1200" min="1"></label><label>Tamaño de la muestra<input id="sm" type="number" value="40" min="1"></label><label>Inicio aleatorio<input id="si" type="number" value="17" min="1"></label></div>
+  <p class="noprint"><button class="btn sec sm" id="sr">🎲 Sortear inicio</button></p><div id="sR" class="res"></div>`;
+  const f=()=>{const N=+$("#sn").value||1,m=Math.max(1,+$("#sm").value||1),k=Math.max(1,Math.floor(N/m));let i0=+$("#si").value||1;if(i0>k){i0=k;$("#si").value=k}
+   const sel=[];for(let x=i0;x<=N&&sel.length<m;x+=k)sel.push(x);
+   $("#sR").innerHTML=`<div class="kpi"><span>Intervalo</span><b>${k}</b></div><div class="kpi"><span>Seleccionados</span><b>${sel.length}</b></div><div class="nums">${sel.map(x=>`<span>${x}</span>`).join("")}</div>`};
+  el.querySelectorAll("input").forEach(i=>i.oninput=f);$("#sr").onclick=()=>{const N=+$("#sn").value||1,m=Math.max(1,+$("#sm").value||1),k=Math.max(1,Math.floor(N/m));$("#si").value=1+Math.floor(Math.random()*k);f()};f()},
+ fraude(el){const S=[["El cajero tiene deudas grandes con un prestamista.","Presión"],["Una sola persona crea proveedores y aprueba los pagos.","Oportunidad"],["«La empresa gana mucho, no se van a dar cuenta».","Racionalización"],["El gerente cobra un bono si las ventas superan la meta.","Presión"],["No se hacen arqueos de caja ni conciliaciones.","Oportunidad"],["«Solo lo tomo prestado, después lo devuelvo».","Racionalización"]],O=["Presión","Oportunidad","Racionalización"],R={};
+  const f=()=>{el.innerHTML=`<p class="sub">Clasifique cada situación en el lado del triángulo del fraude (NIA 240).</p><div class="tri"><span>🔺 Presión</span><span>🔓 Oportunidad</span><span>🗣️ Racionalización</span></div>`+S.map((s,i)=>{const h=R[i]!=null;return`<div class="q"><div class="e">${i+1}. ${esc(s[0])}</div><div class="opts" style="grid-template-columns:repeat(3,1fr)">${O.map(o=>`<button class="opt ${h&&o===s[1]?"ok":""} ${h&&R[i]===o&&o!==s[1]?"bad":""}" data-i="${i}" data-o="${o}" ${h?"disabled":""}>${o}</button>`).join("")}</div></div>`}).join("")+`<p class="sub">${Object.keys(R).filter(i=>R[i]===S[i][1]).length} de ${S.length} correctas <button class="btn sec sm" id="fr">🔁 Repetir</button></p>`;
+   el.querySelectorAll(".opt:not(:disabled)").forEach(b=>b.onclick=()=>{R[b.dataset.i]=b.dataset.o;f()});$("#fr").onclick=()=>{for(const k in R)delete R[k];f()}};f()},
+ opinion(el){const P={};
+  const f=()=>{let res=null;
+   const paso=(k,q,ops)=>`<div class="q"><div class="e">${q}</div><div class="opts" style="grid-template-columns:repeat(${ops.length},1fr)">${ops.map(o=>`<button class="opt ${P[k]===o[0]?"ok":""}" data-k="${k}" data-v="${o[0]}">${o[1]}</button>`).join("")}</div></div>`;
+   let h=paso("p","1. ¿Qué encontró el auditor?",[["no","Nada material: todo razonable"],["err","Un error (incorrección)"],["evi","Falta de evidencia"]]);
+   if(P.p==="no")res=["Opinión no modificada (limpia)","Los estados se presentan razonablemente. Si hay un asunto bien revelado que conviene destacar, se agrega un párrafo de énfasis (NIA 706) sin modificar la opinión."];
+   else if(P.p){h+=paso("m","2. ¿Es material?",[["n","No"],["s","Sí"]]);
+    if(P.m==="n")res=["Opinión no modificada (limpia)","Lo que no es material no modifica la opinión; se puede comunicar a la gerencia."];
+    else if(P.m==="s"){h+=paso("g","3. ¿Es generalizado (afecta gran parte de los estados)?",[["n","No"],["s","Sí"]]);
+     if(P.g)res=P.g==="n"?["Opinión con salvedades","Material pero no generalizado (NIA 705)."]:P.p==="err"?["Opinión desfavorable (adversa)","Incorrección material y generalizada (NIA 705)."]:["Denegación (abstención) de opinión","No hay evidencia suficiente y el posible efecto es material y generalizado (NIA 705)."]}}
+   el.innerHTML=`<p class="sub">Árbol de decisión del dictamen (NIA 700, 705 y 706): responda las preguntas.</p>${h}${res?`<div class="res"><p class="bien"><b>➡️ ${res[0]}</b><br>${res[1]}</p></div>`:""}<p class="noprint"><button class="btn sec sm" id="or">🔁 Empezar de nuevo</button></p>`;
+   el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=b.dataset.k;P[k]=b.dataset.v;if(k==="p"){delete P.m;delete P.g}if(k==="m")delete P.g;f()});$("#or").onclick=()=>{delete P.p;delete P.m;delete P.g;f()}};f()}
+};
 function ruta(){if(reloj){clearInterval(reloj);reloj=null}const h=location.hash.replace(/^#\/?/,"");const i=D.findIndex(x=>x.id===h);if(i>=0&&(ES_DOCENTE||abierta(D[i])))detalle(D[i],i);else lista();scrollTo({top:0})}
 (async()=>{const ABIERTO=ABIERTA_ESTUDIANTES||await abierto2027();
 if(!SES||!(ES_DOCENTE||(ABIERTO&&SES.role==="estudiante"))){

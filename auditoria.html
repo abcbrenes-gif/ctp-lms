@@ -83,7 +83,7 @@ function inicio(){
   app.innerHTML='<section class="card"><h2>¿Qué quiere hacer?</h2><p class="muted">'+U.length+' unidades · '+L.length+' lecciones de '+Math.min.apply(null,L.map(function(l){return l.min}))+' a '+Math.max.apply(null,L.map(function(l){return l.min}))+' minutos (explicación de 30 min o más) · '+horas(tot)+' horas reloj. Todo sale del programa de estudio del MEP.</p></section><div class="grid">'+
   [["mision","🎮","Misión Auditoría (estudiantes)","Versión interactiva: 40 misiones con retos, XP, rachas, estrellas e insignias. Una misión por lección."],
    ["abrir","🔓","Abrir a estudiantes","Usted decide qué ven: abra una por una las 17 NIA, los 5 niveles de la Misión Auditoría y las 13 clases en PDF."],
-   ["nia","📏","Las NIA (17 × 20 min)","Un apartado por cada NIA del programa, actualizado a 2026: enganche, lo esencial, ejemplo tico, práctica y cierre, con reloj de 20 minutos."],
+   ["nia","📏","Las NIA (17 × 28 min)","Un apartado por cada NIA del programa, actualizado a 2026: lo esencial paso a paso, tarjetas, simuladores, ejemplo tico, práctica y cierre, con reloj."],
    ["clases","📘","Preparar la clase","Plan de cada lección: indicador, tiempos, explicación, práctica, cierre y escala de desempeño."],
    ["exponer","🎤","Exponer en el proyector","Diapositivas de cada lección, a pantalla completa, con las respuestas del cierre ocultas."],
    ["trabajos","✍️","Trabajos de los estudiantes","Hoja de trabajo de cada lección, lista para imprimir o proyectar, con su escala de desempeño."],
@@ -245,7 +245,7 @@ function ruta(){
   else if(sec==="caso")marco("auditoria-integral.html","Auditoría completa de la Municipalidad de Valle Sereno (entidad ficticia).");
   else if(sec==="lab")marco("auditpro.html","AuditPro CTP: La Brújula y el Laboratorio AuditCity.");
   else if(sec==="abrir")abrir();
-  else if(sec==="nia")marco("nia-auditoria.html"+(arg?"#/"+arg:""),"Las NIA del programa: 17 apartados de 20 minutos (vista del estudiante, también para proyectar).");
+  else if(sec==="nia")marco("nia-auditoria.html"+(arg?"#/"+arg:""),"Las NIA del programa: 17 apartados de 28 minutos (vista del estudiante, también para proyectar).");
   else if(sec==="practicas")marco("practicas-auditoria.html","Prácticas de marque con X (vista del estudiante).");
   else if(sec==="material")material();
   if(sec!=="exponer")document.getElementById("expo").classList.remove("on");

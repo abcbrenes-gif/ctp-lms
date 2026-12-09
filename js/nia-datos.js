@@ -1,9 +1,9 @@
 // Apartados de las NIA del programa de Auditoría (Duodécimo, CSE 37-2020, págs. 94-95).
-// Un apartado por cada NIA que nombra el programa, de 20 minutos cada uno:
+// Un apartado por cada NIA que nombra el programa, de 28 minutos cada uno (lo esencial ampliado a 15 min, 09-12-2026):
 // enganche 2 + lo esencial 7 + ejemplo 3 + práctica 6 + cierre 2.
 // Versiones revisadas a diciembre de 2026 (IAASB). Donde el programa usa un número antiguo
 // (310, 400, Declaración 5) se trabaja la norma que hoy la sustituye y se indica la equivalencia.
-window.NIA_TIEMPOS = [["Enganche", 2], ["Lo esencial", 7], ["Ejemplo", 3], ["Práctica", 6], ["Cierre", 2]];
+window.NIA_TIEMPOS = [["Enganche", 2], ["Lo esencial", 15], ["Ejemplo", 3], ["Práctica", 6], ["Cierre", 2]];
 window.NIA_DATOS = [
 {
   id: "210", num: "NIA 210", tit: "Acuerdo de los términos del encargo", prog: "Tema 210: términos de los trabajos de auditoría", ra: 1,
