@@ -22,11 +22,16 @@ enc() { python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]
 conectar() { # $1 nombre, $2 ref, $3 region → deja la cadena en $URI (prueba los servidores aws-0, aws-1, aws-2)
   echo
   read -r -s -p "   Escriba la contraseña de la base de datos del proyecto $1 y presione Enter (no se ve al escribir): " P; echo
-  for H in 0 1 2; do
-    URI="postgresql://postgres.$2:$(enc "$P")@aws-$H-$3.pooler.supabase.com:5432/postgres?sslmode=require"
-    if "$PGBIN/psql" "$URI" -Atc "select 1" >/dev/null 2>/tmp/mudar-err; then echo "   ✅ Conecta al proyecto $1"; return 0; fi
+  : > /tmp/mudar-err
+  for HOST in aws-0-$3.pooler.supabase.com aws-1-$3.pooler.supabase.com aws-2-$3.pooler.supabase.com; do
+    URI="postgresql://postgres.$2:$(enc "$P")@$HOST:5432/postgres?sslmode=require"
+    if "$PGBIN/psql" "$URI" -Atc "select 1" >/dev/null 2>/tmp/mudar-e1; then echo "   ✅ Conecta al proyecto $1"; return 0; fi
+    grep -qi "translate host\|traducir el nombre" /tmp/mudar-e1 || { echo "   [$HOST]"; cat /tmp/mudar-e1; } >> /tmp/mudar-err
   done
-  echo "   ❌ No conecta al proyecto $1. Revise la contraseña. Detalle:"; sed 's/postgresql:[^ ]*/[cadena]/g' /tmp/mudar-err | head -3
+  URI="postgresql://postgres:$(enc "$P")@db.$2.supabase.co:5432/postgres?sslmode=require"
+  if "$PGBIN/psql" "$URI" -Atc "select 1" >/dev/null 2>/tmp/mudar-e1; then echo "   ✅ Conecta al proyecto $1 (directo)"; return 0; fi
+  { echo "   [directo db.$2.supabase.co]"; cat /tmp/mudar-e1; } >> /tmp/mudar-err
+  echo "   ❌ No conecta al proyecto $1. Detalle:"; sed 's/postgresql:[^ ]*/[cadena]/g' /tmp/mudar-err | head -8
   return 1
 }
 
