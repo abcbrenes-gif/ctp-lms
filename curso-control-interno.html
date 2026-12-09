@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Curso de control interno · Ley 8292 y COSO · CTP Mercedes Norte</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="img/logo-ctp-mercedes-norte.png">
+<style>
+:root{--bg:#0d1430;--bg2:#141d42;--sf:#1b2655;--sf2:#22306a;--ink:#eef2ff;--mut:#a7b2dc;--line:#33427f;--acc:#ffd43b;--blue:#4c8dff;--green:#22c55e;--green-s:#0f3d27;--red:#ef4444;--red-s:#4a1616}
+*{box-sizing:border-box}html,body{margin:0}body{background:radial-gradient(1200px 600px at 10% -10%,#26357a 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Inter,"Segoe UI",system-ui,sans-serif;min-height:100vh;padding-bottom:80px}
+body.grande{font-size:20px}
+button{font:inherit;cursor:pointer}a{color:var(--acc)}b{color:#fff}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:rgba(13,20,48,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top b{font-weight:800}.top small{color:var(--acc)}.top .sp{flex:1}
+main{max-width:920px;margin:0 auto;padding:18px 16px}
+h1{font-size:clamp(1.4rem,4vw,2rem);margin:.2em 0}.sub{color:var(--mut);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{background:linear-gradient(160deg,var(--sf),var(--bg2));border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column}
+.card h3{margin:2px 0 4px;font-size:1.05rem}.card p{color:var(--mut);font-size:.88rem;margin:4px 0}.card .n{color:var(--acc);font-size:.8rem;font-weight:800;letter-spacing:.05em}.card .btn{margin-top:auto;align-self:flex-start}
+.prog{height:8px;border-radius:99px;background:var(--sf2);overflow:hidden;margin:8px 0 4px}.prog span{display:block;height:100%;background:var(--green)}
+.btn{background:var(--acc);color:#1b1b1b;border:0;border-radius:14px;padding:9px 15px;font-weight:800;text-decoration:none;display:inline-block}.btn.sec{background:var(--sf2);color:var(--ink);border:1px solid var(--line)}.btn.sm{padding:6px 11px;font-size:.85rem}
+.blk{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin:14px 0;scroll-margin-top:120px}
+.blk.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(255,212,59,.35)}
+.blk h2{margin:0 0 8px;font-size:1.1rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.blk h2 .min{margin-left:auto;font-size:.78rem;color:var(--acc);background:var(--bg2);border-radius:99px;padding:2px 10px}
+.vig{background:#1a2c22;border:1px solid #2f6b47;border-radius:14px;padding:10px 14px;font-size:.9rem;margin:10px 0}
+.idea{font-size:1.08rem;border-left:4px solid var(--acc);padding:4px 0 4px 12px;margin:6px 0 10px}
+ul{margin:6px 0;padding-left:22px}li{margin:6px 0}
+.tiempo{display:flex;height:26px;border-radius:10px;overflow:hidden;font-size:.72rem;font-weight:800;color:#0d1430;margin:8px 0}.tiempo span{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;cursor:pointer}
+.reloj{position:sticky;top:58px;z-index:20;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--bg);padding:8px 0}
+.chip{background:var(--sf2);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-weight:700;font-size:.88rem}
+.chip.t{font-variant-numeric:tabular-nums;color:var(--acc)}
+.q{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}.q .e{font-weight:700;margin:0 0 8px}
+.opts{display:grid;gap:7px}.opt{text-align:left;background:var(--sf);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:600}.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.ok{background:var(--green-s);border-color:var(--green)}.opt.bad{background:var(--red-s);border-color:var(--red)}.opt:disabled{cursor:default}
+.fb{margin-top:8px;border-left:4px solid var(--blue);border-radius:8px;padding:8px 10px;font-size:.92rem;background:var(--sf)}
+.resp{display:none;margin-top:8px;background:var(--green-s);border-radius:10px;padding:10px 12px}.resp.ver{display:block}
+textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:10px;font:inherit}
+.navp{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.pasos .pz{display:none;background:var(--bg2);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;padding:10px 12px;margin:8px 0;animation:ent .35s ease}.pasos .pz.ver{display:block}
+@keyframes ent{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.carta{min-height:96px;border-radius:14px;border:2px solid var(--line);background:linear-gradient(160deg,#2a3a85,#1b2655);color:var(--ink);padding:10px;font-weight:700;position:relative}
+.carta .fr{font-size:1rem;letter-spacing:.03em;color:var(--acc)}.carta .re{display:none;font-weight:500;font-size:.86rem}.carta.vuelta{background:#14532d;border-color:var(--green)}.carta.vuelta .fr{display:none}.carta.vuelta .re{display:block}
+.simu{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px}.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.form label{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--mut)}
+.form input,.form select{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);padding:7px 9px}.form input[type=range]{padding:0}
+.res{margin-top:10px}.kpi{display:inline-flex;flex-direction:column;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:4px 6px 4px 0}.kpi span{font-size:.75rem;color:var(--mut)}.kpi b{font-size:1.1rem;color:var(--acc)}
+.res p{border-radius:10px;padding:9px 12px;margin:8px 0}.res p.bien{background:var(--green-s)}.res p.mal{background:var(--red-s)}.res p.med{background:#4a3a10}
+.nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.nums span{background:var(--sf2);border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.tri{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.tri span{background:var(--sf2);border-radius:99px;padding:4px 12px;font-weight:700}
+table.cru{border-collapse:collapse;margin:8px auto}table.cru td{width:34px;height:34px;padding:0;position:relative;border:1px solid #5a6aa8;background:#fff}table.cru td.neg{background:transparent;border:0}
+table.cru td i{position:absolute;top:1px;left:2px;font-size:9px;font-style:normal;color:#334;font-weight:700;z-index:1}
+table.cru input{width:100%;height:100%;border:0;background:transparent;text-align:center;font:800 17px Inter,system-ui;color:#0d1430;text-transform:uppercase;padding-top:4px}table.cru input:focus{outline:3px solid var(--blue);background:#e8f0ff}
+table.cru td.bien{background:#c9f7d6}table.cru td.mal{background:#ffd0d0}
+.pistas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.pistas h4{margin:8px 0 2px}.pistas ul{padding-left:18px}.pistas li{margin:4px 0;font-size:.93rem}
+.blk h3{margin:18px 0 4px;color:var(--acc)}
+.lema{font-size:1.15rem;font-weight:800;color:var(--acc)}
+@media print{.pasos .pz{display:block!important}.carta .re{display:block}.carta{background:#fff;color:#000}table.cru td{border-color:#000}table.cru input{color:#000}.top,.reloj,.navp,.noprint{display:none!important}body{background:#fff;color:#000}b{color:#000}.blk,.q,.vig{background:#fff;border-color:#999;color:#000}.opt{background:#fff;color:#000}.resp{display:block;background:#eee}.lema,.chip.t{color:#000}}
+
+.ord{display:grid;gap:6px}.ord .it{display:flex;gap:8px;align-items:center;background:var(--sf);border:2px solid var(--line);border-radius:12px;padding:8px 10px}.ord .it span{flex:1}.ord .it.ok{border-color:var(--green);background:var(--green-s)}.ord .it.bad{border-color:var(--red);background:var(--red-s)}
+.ord .it button{background:var(--sf2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+.par{display:grid;grid-template-columns:1fr 1.6fr;gap:8px;align-items:center;margin:6px 0}.par select{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);padding:7px}.par.ok select{border-color:var(--green);background:var(--green-s)}.par.bad select{border-color:var(--red);background:var(--red-s)}
+.cl .it{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}.cl .it .tx{flex:1 1 260px;font-weight:600}.cl .it button{background:var(--sf);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:5px 9px;font-size:.82rem;font-weight:700}
+.cl .it button.ok{border-color:var(--green);background:var(--green-s)}.cl .it button.bad{border-color:var(--red);background:var(--red-s)}
+.rul{font-size:1.4rem;font-weight:800;text-align:center;padding:22px;border-radius:16px;background:linear-gradient(135deg,#3b2a85,#1b2655);border:2px solid var(--acc);margin:8px 0;min-height:80px;display:flex;align-items:center;justify-content:center}
+.grp{background:#2a2350;border:1px dashed var(--acc);border-radius:14px;padding:12px}
+table.esc{width:100%;border-collapse:collapse;font-size:.88rem}table.esc th,table.esc td{border:1px solid var(--line);padding:6px 8px;vertical-align:top}table.esc th{background:var(--sf2)}
+.act h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.act h3 .min{margin-left:auto;font-size:.75rem;color:var(--acc);background:var(--bg2);border-radius:99px;padding:2px 10px}
+</style>
+<script src="js/ver-como.js?v=20261202a"></script>
+</head>
+<body>
+<div class="top"><b>🛡️ Curso de control interno <small>Ley 8292 · COSO I, II y III</small></b><span class="sp"></span><a class="btn sec sm" href="#/">📋 Módulos</a><button class="btn sec sm" id="grande" title="Letra grande para proyectar">🔠 Proyector</button></div>
+<main id="app"><p class="sub">Cargando…</p></main>
+<script src="js/curso-ci-datos.js?v=20261209a"></script>
+<script src="js/abierto-2027.js?v=20261208g"></script>
+<script src="js/aperturas.js?v=20261209b"></script>
+<script>
+// Curso de control interno (pedido del docente, 09-12-2026): 8 módulos de 60 min con actividades interactivas.
+let SES=null;try{SES=JSON.parse(sessionStorage.getItem("ctp_lms_session_v2")||"null")}catch(e){}
+const ES_DOCENTE=!!(SES&&SES.role==="docente");
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const M=window.CURSO_CI||[],L="abcd",COL=["#ffd43b","#4c8dff","#a78bfa","#22c55e","#fb923c","#f472b6"];
+const CLAVE="ctp_curso_ci_v1_"+((SES&&SES.id)||"anon");
+let EST={};try{EST=JSON.parse(localStorage.getItem(CLAVE)||"{}")}catch(e){}
+const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(EST))}catch(e){}};
+const est=id=>EST[id]||(EST[id]={});
+let AB=new Set();const abierto=m=>AB.has(m.id);
+try{if(localStorage.getItem("ctp_nia_grande")==="1")document.body.classList.add("grande")}catch(e){}
+$("#grande").onclick=()=>{const g=document.body.classList.toggle("grande");try{localStorage.setItem("ctp_nia_grande",g?"1":"0")}catch(e){}};
+const orden=(id,m)=>{let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))>>>0;const a=[...Array(m).keys()];for(let i=m-1;i>0;i--){h=(h+0x6D2B79F5)>>>0;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);const j=((t^t>>>14)>>>0)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const puntos=m=>{const s=est(m.id);let ok=0,tot=0;m.acts.forEach((a,k)=>{const r=s["a"+k];if(a.t==="x"){tot+=a.q.length;a.q.forEach((q,i)=>{if(r&&r[i]===q[2])ok++})}else if(a.t==="vf"){tot+=a.q.length;a.q.forEach((q,i)=>{if(r&&r[i]===q[1])ok++})}else if(a.t==="clasifica"){tot+=a.items.length;a.items.forEach((it,i)=>{if(r&&r[i]===it[1])ok++})}else if(a.t==="pareo"){tot+=a.pares.length;if(r&&r.ok)ok+=r.ok}else if(a.t==="ordena"){tot+=1;if(r&&r.ok)ok++}});return[ok,tot]};
+
+function lista(){
+  const h=M.reduce((a,m)=>a+m.min,0);
+  $("#app").innerHTML=`<h1>Control interno: Ley 8292 y COSO I, II y III</h1>
+  <p class="sub">${M.length} módulos de 60 minutos (${h/60} horas). Cada módulo tiene activación, explicación paso a paso, actividades interactivas (clasificar, emparejar, ordenar, falso o verdadero, marque con X, ruleta, casos y trabajo en grupo), cierre y escala de desempeño. Programa: Duodécimo · Auditoría · RA 3 (control interno).</p>
+  ${ES_DOCENTE?`<p class="sub">👩‍🏫 Estudiantes: ${AB.size} de ${M.length} módulos abiertos. Se abren en Auditoría → 🔓 Abrir a estudiantes.</p>`:""}
+  <div class="grid">${M.map((m,i)=>{if(!ES_DOCENTE&&!abierto(m))return`<div class="card" style="opacity:.55"><div class="n">Módulo ${i+1}</div><h3>🔒 ${esc(m.tit)}</h3><p>Se abre cuando tu profe lo indique.</p></div>`;
+   const[o,t]=puntos(m);return`<div class="card"><div class="n">Módulo ${i+1} · ⏱️ ${m.min} min${ES_DOCENTE?(abierto(m)?" · 🔓 abierto":" · 🔒 cerrado"):""}</div><h3>${esc(m.tit)}</h3><p>${m.acts.length} actividades</p><div class="prog"><span style="width:${t?Math.round(100*o/t):0}%"></span></div><p>${o} de ${t} logrados</p><a class="btn" href="#/${m.id}">${o?"Continuar":"Empezar"} ▶</a></div>`}).join("")}</div>`;
+}
+
+let reloj=null;
+function modulo(m,i){
+  const s=est(m.id),vis=M.filter(x=>ES_DOCENTE||abierto(x)),iv=vis.indexOf(m),ant=vis[iv-1],sig=vis[iv+1];
+  $("#app").innerHTML=`<a href="#/">◀ Todos los módulos</a><h1>Módulo ${i+1}: ${esc(m.tit)}</h1>
+  <div class="vig"><b>Indicador:</b> ${esc(m.ind)}</div>
+  <div class="tiempo noprint">${m.guion.map((g,k)=>`<span style="flex:${g[1]};background:${COL[k%COL.length]}" title="${esc(g[0])}">${esc(g[0])} ${g[1]}′</span>`).join("")}</div>
+  <div class="reloj noprint"><button class="btn sm" id="ini">▶ Iniciar ${m.min} min</button><span class="chip t" id="tt">${m.min}:00</span><span class="chip" id="tb">Listo para empezar</span><span class="chip" id="pun"></span>${ES_DOCENTE?'<button class="btn sec sm" onclick="print()">🖨️ Imprimir</button>':""}</div>
+  <section class="blk"><h2>⚡ Activación</h2><p>${esc(m.act)}</p></section>
+  <section class="blk"><h2>🧠 Explicación paso a paso</h2><div id="paso"></div></section>
+  ${m.acts.map((a,k)=>`<section class="blk act" id="a${k}"><h3>${["🧩","🎯","🔗","🔢","✅","🎡","👥","📄"][["clasifica","x","pareo","ordena","vf","ruleta","grupo","caso"].indexOf(a.t)]} ${esc(a.tit)}<span class="min">${a.min} min</span></h3><div class="cuerpo"></div></section>`).join("")}
+  <section class="blk"><h2>🎯 Cierre</h2>${m.cierre.map(q=>`<details class="q"><summary class="e">${esc(q[0])}</summary><div class="resp ver">${esc(q[1])}</div></details>`).join("")}</section>
+  <section class="blk"><h2>📏 Escala de desempeño</h2><div style="overflow-x:auto"><table class="esc"><tr><th>Indicador</th><th>Inicial (1)</th><th>Intermedio (2)</th><th>Avanzado (3)</th></tr><tr><td>${esc(m.ind)}</td>${m.niveles.map(n=>`<td>${esc(n)}</td>`).join("")}</tr></table></div><p class="sub">0 = sin evidencia.</p></section>
+  <div class="navp">${ant?`<a class="btn sec" href="#/${ant.id}">◀ Módulo anterior</a>`:"<span></span>"}${sig?`<a class="btn" href="#/${sig.id}">Siguiente módulo ▶</a>`:`<a class="btn" href="#/">🏁 Ver todos</a>`}</div>`;
+  const pun=()=>{const[o,t]=puntos(m);$("#pun").textContent=`✅ ${o} / ${t}`};pun();
+  // paso a paso
+  let k=0;const pp=()=>{$("#paso").innerHTML=`<div class="pasos">${m.teoria.map((t,j)=>`<div class="pz ${j<=k?"ver":""}">${j+1}. ${t}</div>`).join("")}</div><p class="noprint"><button class="btn sm" id="psig" ${k>=m.teoria.length-1?"disabled":""}>Siguiente idea ▶</button> <button class="btn sec sm" id="pant" ${k<=0?"disabled":""}>◀ Anterior</button> <button class="btn sec sm" id="ptod">Mostrar todas</button> <span class="chip">${k+1} / ${m.teoria.length}</span></p>`;
+    $("#psig").onclick=()=>{k++;pp()};$("#pant").onclick=()=>{k--;pp()};$("#ptod").onclick=()=>{k=m.teoria.length-1;pp()}};pp();
+  m.acts.forEach((a,k)=>{const el=document.querySelector("#a"+k+" .cuerpo"),key="a"+k;ACT[a.t](el,a,()=>s[key],v=>{s[key]=v;guardar();pun()},m.id+k)});
+  // reloj
+  if(reloj){clearInterval(reloj);reloj=null}
+  const lim=[];m.guion.reduce((a,g)=>{lim.push(a+g[1]*60);return a+g[1]*60},0);
+  let acum=0,desde=0;const seg=()=>Math.floor((acum+(reloj?Date.now()-desde:0))/1000);
+  const tic=()=>{const sg=seg(),rest=Math.max(0,m.min*60-sg);$("#tt").textContent=String(Math.floor(rest/60)).padStart(2,"0")+":"+String(rest%60).padStart(2,"0");
+    const j=lim.findIndex(x=>sg<x);$("#tb").textContent=j<0?"⏰ Tiempo cumplido":"▶ "+m.guion[j][0];if(j<0){clearInterval(reloj);reloj=null;acum=0;$("#ini").textContent="▶ Reiniciar"}};
+  $("#ini").onclick=()=>{if(reloj){acum+=Date.now()-desde;clearInterval(reloj);reloj=null;$("#ini").textContent="▶ Reanudar";return}desde=Date.now();reloj=setInterval(tic,1000);tic();$("#ini").textContent="⏸ Pausar"};
+}
+
+// ── Motor de actividades ──
+const ACT={
+ x(el,a,get,set,sem){const f=()=>{const r=get()||{};el.innerHTML=a.q.map((q,i)=>{const sel=r[i],h=sel!=null,ord=orden(sem+"-"+i,q[1].length);return`<div class="q"><div class="e">${i+1}. ${esc(q[0])}</div><div class="opts">${ord.map((j,v)=>`<button class="opt ${h&&j===q[2]?"ok":""} ${h&&j===sel&&j!==q[2]?"bad":""}" data-i="${i}" data-j="${j}" ${h?"disabled":""}>${L[v]}) ${esc(q[1][j])}</button>`).join("")}</div>${h?`<div class="fb">${sel===q[2]?"✅ ¡Correcto! ":"❌ La respuesta es "+L[ord.indexOf(q[2])]+". "}${esc(q[3])}</div>`:""}</div>`}).join("")+repetir(r);
+   el.querySelectorAll(".opt:not(:disabled)").forEach(b=>b.onclick=()=>{const y=scrollY;r[b.dataset.i]=+b.dataset.j;set(r);f();scrollTo({top:y})});rep(el,()=>{set({});f()})};f()},
+ vf(el,a,get,set){const f=()=>{const r=get()||{};el.innerHTML=a.q.map((q,i)=>{const sel=r[i],h=sel!=null;return`<div class="q"><div class="e">${i+1}. ${esc(q[0])}</div><div class="opts" style="grid-template-columns:1fr 1fr">${[true,false].map(b=>`<button class="opt ${h&&b===q[1]?"ok":""} ${h&&b===sel&&b!==q[1]?"bad":""}" data-i="${i}" data-b="${b?1:0}" ${h?"disabled":""}>${b?"V · Verdadero":"F · Falso"}</button>`).join("")}</div>${h?`<div class="fb">${sel===q[1]?"✅ ¡Correcto! ":"❌ Es "+(q[1]?"verdadera":"falsa")+". "}${esc(q[2]||"")}</div>`:""}</div>`}).join("")+repetir(r);
+   el.querySelectorAll(".opt:not(:disabled)").forEach(b=>b.onclick=()=>{const y=scrollY;r[b.dataset.i]=b.dataset.b==="1";set(r);f();scrollTo({top:y})});rep(el,()=>{set({});f()})};f()},
+ clasifica(el,a,get,set,sem){const ord=orden(sem,a.items.length);const f=()=>{const r=get()||{};const ok=a.items.filter((it,i)=>r[i]===it[1]).length,hech=Object.keys(r).length;
+   el.innerHTML=`<p class="sub">Toque la categoría correcta para cada frase.</p><div class="cl">${ord.map(i=>{const it=a.items[i],sel=r[i],h=sel!=null;return`<div class="it"><span class="tx">${esc(it[0])}</span>${a.cats.map((c,j)=>`<button class="${h&&j===it[1]?"ok":""} ${h&&j===sel&&j!==it[1]?"bad":""}" data-i="${i}" data-j="${j}" ${h?"disabled":""}>${esc(c)}</button>`).join("")}</div>`}).join("")}</div><p class="sub">${ok} de ${a.items.length} correctas${hech===a.items.length?(ok===a.items.length?" · 🏆 ¡Perfecto!":""):""}</p>`+repetir(r);
+   el.querySelectorAll(".cl button:not(:disabled)").forEach(b=>b.onclick=()=>{const y=scrollY;r[b.dataset.i]=+b.dataset.j;set(r);f();scrollTo({top:y})});rep(el,()=>{set({});f()})};f()},
+ pareo(el,a,get,set,sem){const ops=orden(sem,a.pares.length).map(i=>a.pares[i][1]);const f=(rev)=>{const r=get()||{sel:{}};r.sel=r.sel||{};
+   el.innerHTML=`<p class="sub">Escoja la pareja correcta de cada concepto y toque «Revisar».</p>${a.pares.map((p,i)=>{const v=r.sel[i]||"",c=rev&&v?(v===p[1]?"ok":"bad"):"";return`<div class="par ${c}"><b>${esc(p[0])}</b><select data-i="${i}"><option value="">— escoja —</option>${ops.map(o=>`<option ${o===v?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`}).join("")}
+   <p class="noprint"><button class="btn sm" id="rv${sem}">✔️ Revisar</button> <span class="chip">${r.ok||0} / ${a.pares.length}</span></p>`+repetir(r.sel);
+   el.querySelectorAll("select").forEach(s=>s.onchange=()=>{r.sel[s.dataset.i]=s.value;set(r)});
+   document.getElementById("rv"+sem).onclick=()=>{r.ok=a.pares.filter((p,i)=>r.sel[i]===p[1]).length;set(r);f(true)};rep(el,()=>{set({sel:{}});f()})};f(!!(get()&&get().ok!=null))},
+ ordena(el,a,get,set,sem){const f=(rev)=>{const r=get()||{};let o=r.o||orden(sem,a.items.length);
+   el.innerHTML=`<p class="sub">Use ▲ y ▼ para ordenar y toque «Revisar».</p><div class="ord">${o.map((i,p)=>`<div class="it ${rev?(i===p?"ok":"bad"):""}"><b>${p+1}.</b><span>${esc(a.items[i])}</span><button data-p="${p}" data-d="-1" ${p===0?"disabled":""}>▲</button><button data-p="${p}" data-d="1" ${p===o.length-1?"disabled":""}>▼</button></div>`).join("")}</div>
+   <p class="noprint"><button class="btn sm" id="ov${sem}">✔️ Revisar</button> ${r.ok?'<span class="chip">🏆 ¡Orden correcto!</span>':""}</p>`;
+   el.querySelectorAll(".ord button").forEach(b=>b.onclick=()=>{const p=+b.dataset.p,d=+b.dataset.d;[o[p],o[p+d]]=[o[p+d],o[p]];r.o=o;r.ok=false;set(r);f()});
+   document.getElementById("ov"+sem).onclick=()=>{r.o=o;r.ok=o.every((i,p)=>i===p);set(r);f(true)}};f()},
+ caso(el,a,get,set,sem){const r=get()||{};el.innerHTML=`<div class="q"><div class="e">${esc(a.q)}</div><textarea id="c${sem}" placeholder="Escriba aquí su respuesta…">${esc(r.t||"")}</textarea><p><button class="btn sec sm" id="cv${sem}">👀 Ver respuesta modelo</button></p><div class="resp" id="cr${sem}">${esc(a.r)}</div></div>`;
+   document.getElementById("c"+sem).oninput=e=>{r.t=e.target.value;set(r)};document.getElementById("cv"+sem).onclick=()=>document.getElementById("cr"+sem).classList.toggle("ver")},
+ grupo(el,a){el.innerHTML=`<div class="grp">${esc(a.txt)}</div><p class="noprint"><button class="btn sm" data-t>⏱️ Iniciar ${a.min} min</button> <span class="chip t">${a.min}:00</span></p>`;
+   const b=el.querySelector("[data-t]"),c=el.querySelector(".chip.t");let t=null;b.onclick=()=>{if(t){clearInterval(t);t=null;b.textContent="▶ Reanudar";return}let fin=Date.now()+((+c.dataset.r)||a.min*60)*1000;
+    t=setInterval(()=>{const r=Math.max(0,Math.round((fin-Date.now())/1000));c.dataset.r=r;c.textContent=String(Math.floor(r/60)).padStart(2,"0")+":"+String(r%60).padStart(2,"0");if(!r){clearInterval(t);t=null;b.textContent="⏰ Terminó";c.dataset.r=""}},500);b.textContent="⏸ Pausar"}},
+ ruleta(el,a){let usados=new Set();el.innerHTML=`<p class="sub">${esc(a.txt)}</p><div class="rul" id="ru">🎡</div><p class="noprint"><button class="btn sm" data-g>🎡 Girar</button> <button class="btn sec sm" data-r>🔁 Reiniciar</button> <span class="chip" data-c>0 / ${a.items.length}</span></p>`;
+   const R=el.querySelector(".rul"),C=el.querySelector("[data-c]");
+   el.querySelector("[data-g]").onclick=()=>{const libres=a.items.filter(x=>!usados.has(x));if(!libres.length){R.textContent="✅ ¡Ya salieron todos!";return}let n=0;const it=setInterval(()=>{R.textContent=libres[Math.floor(Math.random()*libres.length)];if(++n>14){clearInterval(it);const x=libres[Math.floor(Math.random()*libres.length)];usados.add(x);R.textContent=x;C.textContent=usados.size+" / "+a.items.length}},70)};
+   el.querySelector("[data-r]").onclick=()=>{usados=new Set();R.textContent="🎡";C.textContent="0 / "+a.items.length}}
+};
+const repetir=r=>r&&Object.keys(r).length?`<p class="noprint"><button class="btn sec sm" data-rep>🔁 Repetir</button></p>`:"";
+const rep=(el,fn)=>{const b=el.querySelector("[data-rep]");if(b)b.onclick=fn};
+
+function ruta(){if(reloj){clearInterval(reloj);reloj=null}const h=location.hash.replace(/^#\/?/,"");const i=M.findIndex(x=>x.id===h);if(i>=0&&(ES_DOCENTE||abierto(M[i])))modulo(M[i],i);else lista();scrollTo({top:0})}
+(async()=>{const ABIERTO=await abierto2027();
+if(!SES||!(ES_DOCENTE||(ABIERTO&&SES.role==="estudiante"))){
+  $("#app").innerHTML=`<div class="card"><h3>🔒 Curso de control interno</h3><p class="sub">${SES?"Este curso se abre en 2027. Tu profe te avisará.":"Entra desde la plataforma con tu usuario."}</p><a class="btn" href="index.html">Ir a la plataforma</a></div>`;
+}else{try{AB=new Set((await leerAperturas()).curso||[])}catch(e){}addEventListener("hashchange",ruta);ruta()}
+})();
+</script>
+<script src="js/volver-plataforma.js?v=20261202a"></script>
+</body>
+</html>

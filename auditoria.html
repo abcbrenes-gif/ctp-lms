@@ -59,7 +59,8 @@ table{border-collapse:collapse;width:100%;font-size:.86rem;margin:6px 0}th,td{bo
 <script src="js/auditoria-banco.js?v=20261125a"></script>
 <script src="js/auditoria-explica-30.js?v=20261209a"></script>
 <script src="js/nia-datos.js?v=20261209b"></script>
-<script src="js/aperturas.js?v=20261209a"></script>
+<script src="js/aperturas.js?v=20261209b"></script>
+<script src="js/curso-ci-datos.js?v=20261209a"></script>
 <script>
 (function(){
 var s=null;try{s=JSON.parse(sessionStorage.getItem("ctp_lms_session_v2")||"null")}catch(e){}
@@ -73,7 +74,7 @@ L.forEach(function(l){var c=reparto(l.min);l.min0=l.min;l.x30=X30[l.id]||null;l.
 var esc=function(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var sinTag=function(t){var d=document.createElement("div");d.innerHTML=t;return d.textContent};
 var lec=function(id){return L.find(function(l){return l.id===id})};
-var SECC=[["inicio","🏠 Inicio"],["abrir","🔓 Abrir a estudiantes"],["mision","🎮 Misión Auditoría"],["clases","📘 Clases"],["nia","📏 Las NIA"],["exponer","🎤 Exponer"],["trabajos","✍️ Trabajos"],["caso","🏛️ Caso Valle Sereno"],["lab","🧭 Brújula y Laboratorio"],["practicas","📝 Prácticas"],["material","📚 Material"]];
+var SECC=[["inicio","🏠 Inicio"],["abrir","🔓 Abrir a estudiantes"],["mision","🎮 Misión Auditoría"],["clases","📘 Clases"],["nia","📏 Las NIA"],["curso","🛡️ Curso control interno"],["exponer","🎤 Exponer"],["trabajos","✍️ Trabajos"],["caso","🏛️ Caso Valle Sereno"],["lab","🧭 Brújula y Laboratorio"],["practicas","📝 Prácticas"],["material","📚 Material"]];
 function reparto(m){var c=m<=30?[8,7,12,3]:m<=35?[10,8,13,4]:m<=40?[12,8,15,5]:[12,10,18,5];var t=c.reduce(function(a,b){return a+b},0);c[2]+=m-t;return c}
 function horas(m){return String(Math.round(m/60*10)/10).replace(".",",")}
 
@@ -83,6 +84,7 @@ function inicio(){
   app.innerHTML='<section class="card"><h2>¿Qué quiere hacer?</h2><p class="muted">'+U.length+' unidades · '+L.length+' lecciones de '+Math.min.apply(null,L.map(function(l){return l.min}))+' a '+Math.max.apply(null,L.map(function(l){return l.min}))+' minutos (explicación de 30 min o más) · '+horas(tot)+' horas reloj. Todo sale del programa de estudio del MEP.</p></section><div class="grid">'+
   [["mision","🎮","Misión Auditoría (estudiantes)","Versión interactiva: 40 misiones con retos, XP, rachas, estrellas e insignias. Una misión por lección."],
    ["abrir","🔓","Abrir a estudiantes","Usted decide qué ven: abra una por una las 17 NIA, los 5 niveles de la Misión Auditoría y las 13 clases en PDF."],
+   ["curso","🛡️","Curso de control interno (8 h)","Ley 8292 y COSO I, II y III en 8 módulos de 60 min: explicación paso a paso, clasificar, emparejar, ordenar, ruleta, casos, debate y prueba corta."],
    ["nia","📏","Las NIA (17 × 28 min)","Un apartado por cada NIA del programa, actualizado a 2026: lo esencial paso a paso, tarjetas, simuladores, ejemplo tico, práctica y cierre, con reloj."],
    ["clases","📘","Preparar la clase","Plan de cada lección: indicador, tiempos, explicación, práctica, cierre y escala de desempeño."],
    ["exponer","🎤","Exponer en el proyector","Diapositivas de cada lección, a pantalla completa, con las respuestas del cierre ocultas."],
@@ -192,11 +194,11 @@ function abrir(){
       items.map(function(it){var on=A[k].indexOf(it[0])>=0;return '<button class="ab '+(on?"on":"")+'" data-k="'+k+'" data-id="'+esc(it[0])+'">'+(on?"🔓":"🔒")+' <span>'+esc(it[1])+'</span><b>'+(on?"Abierto":"Cerrado")+'</b></button>'}).join("")+'</div></section>'}
     var NIA=(window.NIA_DATOS||[]).map(function(n){return[n.id,n.num+" · "+n.tit]});
     app.innerHTML='<section class="card"><h2>🔓 Abrir a estudiantes</h2><p class="muted">Toque cada módulo para abrirlo o cerrarlo. Los estudiantes solo ven lo que esté abierto (y solo cuando ya entren a lo de 2027). Los cambios se guardan al instante.</p><p id="abrMsg" class="aviso" style="display:none"></p></section>'+
-      grupo("nia","📏 Las NIA",NIA)+grupo("mision","🎮 Niveles de la Misión Auditoría",NIV_MIS)+grupo("clases","📘 Clases en PDF (teoría y ejercicios, sin solucionario)",AP_CLASES.map(function(c){return[c[0],c[0]+" · "+c[1]]}));
+      grupo("nia","📏 Las NIA",NIA)+grupo("mision","🎮 Niveles de la Misión Auditoría",NIV_MIS)+grupo("curso","🛡️ Módulos del curso de control interno",(window.CURSO_CI||[]).map(function(m,i){return[m.id,"Módulo "+(i+1)+" · "+m.tit]}))+grupo("clases","📘 Clases en PDF (teoría y ejercicios, sin solucionario)",AP_CLASES.map(function(c){return[c[0],c[0]+" · "+c[1]]}));
     function guarda(){var m=document.getElementById("abrMsg");m.style.display="block";m.textContent="Guardando…";
       guardarAperturas(A).then(function(){abrir()}).catch(function(e){m.textContent="⚠️ "+e.message+". Revise la conexión e intente de nuevo."})}
     app.querySelectorAll("[data-k]").forEach(function(b){b.onclick=function(){var k=b.dataset.k,id=isNaN(+b.dataset.id)||k!=="mision"?b.dataset.id:+b.dataset.id,i=A[k].indexOf(id);if(i>=0)A[k].splice(i,1);else A[k].push(id);guarda()}});
-    app.querySelectorAll("[data-todo]").forEach(function(b){b.onclick=function(){var k=b.dataset.todo;A[k]=(k==="nia"?NIA:k==="mision"?NIV_MIS:AP_CLASES).map(function(x){return x[0]});guarda()}});
+    app.querySelectorAll("[data-todo]").forEach(function(b){b.onclick=function(){var k=b.dataset.todo;A[k]=(k==="nia"?NIA:k==="mision"?NIV_MIS:k==="curso"?(window.CURSO_CI||[]).map(function(m){return[m.id]}):AP_CLASES).map(function(x){return x[0]});guarda()}});
     app.querySelectorAll("[data-nada]").forEach(function(b){b.onclick=function(){if(!confirm("¿Cerrar todos estos módulos para los estudiantes?"))return;A[b.dataset.nada]=[];guarda()}});
   });
 }
@@ -245,6 +247,7 @@ function ruta(){
   else if(sec==="caso")marco("auditoria-integral.html","Auditoría completa de la Municipalidad de Valle Sereno (entidad ficticia).");
   else if(sec==="lab")marco("auditpro.html","AuditPro CTP: La Brújula y el Laboratorio AuditCity.");
   else if(sec==="abrir")abrir();
+  else if(sec==="curso")marco("curso-control-interno.html"+(arg?"#/"+arg:""),"Curso de control interno: Ley 8292 y COSO I, II y III · 8 módulos de 60 minutos.");
   else if(sec==="nia")marco("nia-auditoria.html"+(arg?"#/"+arg:""),"Las NIA del programa: 17 apartados de 28 minutos (vista del estudiante, también para proyectar).");
   else if(sec==="practicas")marco("practicas-auditoria.html","Prácticas de marque con X (vista del estudiante).");
   else if(sec==="material")material();
