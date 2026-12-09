@@ -20,7 +20,7 @@ echo "▶ 3/6 Archivo de claves (.env)..."
 if [ ! -f .env ]; then
   cat > .env <<'ENV'
 # Copie aquí los valores de Vercel (Settings → Environment Variables). No los comparta con nadie.
-SUPABASE_URL=https://ixhjwsysennbboqpfweg.supabase.co
+SUPABASE_URL=https://ggtktdjqlfljztabrcia.supabase.co
 SUPABASE_SERVICE_ROLE_KEY=
 ANTHROPIC_API_KEY=
 GMAIL_USER=ctpaulacontable@gmail.com
