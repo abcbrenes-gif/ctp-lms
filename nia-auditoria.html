@@ -37,15 +37,22 @@ ul{margin:6px 0;padding-left:22px}li{margin:6px 0}
 .resp{display:none;margin-top:8px;background:var(--green-s);border-radius:10px;padding:10px 12px}.resp.ver{display:block}
 textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:10px;font:inherit}
 .navp{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+table.cru{border-collapse:collapse;margin:8px auto}table.cru td{width:34px;height:34px;padding:0;position:relative;border:1px solid #5a6aa8;background:#fff}table.cru td.neg{background:transparent;border:0}
+table.cru td i{position:absolute;top:1px;left:2px;font-size:9px;font-style:normal;color:#334;font-weight:700;z-index:1}
+table.cru input{width:100%;height:100%;border:0;background:transparent;text-align:center;font:800 17px Inter,system-ui;color:#0d1430;text-transform:uppercase;padding-top:4px}table.cru input:focus{outline:3px solid var(--blue);background:#e8f0ff}
+table.cru td.bien{background:#c9f7d6}table.cru td.mal{background:#ffd0d0}
+.pistas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.pistas h4{margin:8px 0 2px}.pistas ul{padding-left:18px}.pistas li{margin:4px 0;font-size:.93rem}
+.blk h3{margin:18px 0 4px;color:var(--acc)}
 .lema{font-size:1.15rem;font-weight:800;color:var(--acc)}
-@media print{.top,.reloj,.navp,.noprint{display:none!important}body{background:#fff;color:#000}b{color:#000}.blk,.q,.vig{background:#fff;border-color:#999;color:#000}.opt{background:#fff;color:#000}.resp{display:block;background:#eee}.lema,.chip.t{color:#000}}
+@media print{table.cru td{border-color:#000}table.cru input{color:#000}.top,.reloj,.navp,.noprint{display:none!important}body{background:#fff;color:#000}b{color:#000}.blk,.q,.vig{background:#fff;border-color:#999;color:#000}.opt{background:#fff;color:#000}.resp{display:block;background:#eee}.lema,.chip.t{color:#000}}
 </style>
 <script src="js/ver-como.js?v=20261202a"></script>
 </head>
 <body>
 <div class="top"><b>📏 Las NIA <small>Auditoría · 12.º</small></b><span class="sp"></span><a class="btn sec sm" href="#/">📋 Todas</a><button class="btn sec sm" id="grande" title="Letra grande para proyectar">🔠 Proyector</button></div>
 <main id="app"><p class="sub">Cargando…</p></main>
-<script src="js/nia-datos.js?v=20261209a"></script>
+<script src="js/nia-datos.js?v=20261209b"></script>
+<script src="js/nia-practica.js?v=20261209b"></script>
 <script src="js/abierto-2027.js?v=20261208g"></script>
 <script>
 // Las NIA del programa de Auditoría (Duodécimo): un apartado de 20 minutos por cada norma.
@@ -54,13 +61,53 @@ let SES=null;try{SES=JSON.parse(sessionStorage.getItem("ctp_lms_session_v2")||"n
 const ES_DOCENTE=!!(SES&&SES.role==="docente");
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const D=window.NIA_DATOS||[],T=window.NIA_TIEMPOS||[],L="abcd",COL=["#ffd43b","#4c8dff","#a78bfa","#22c55e","#fb923c"],ICO=["⚡","🧠","🇨🇷","✍️","🎯"];
+const D=(window.NIA_DATOS||[]).map(n=>{const x=(window.NIA_PRAC||{})[n.id]||{};return{...n,
+  prac:n.prac.concat((x.x||[]).map(a=>({q:a[0],o:a[1],c:a[2],fb:a[3]}))),vf:(x.vf||[]).map(a=>({q:a[0],v:a[1],fb:a[2]})),voc:(x.voc||[]).map(a=>({w:a[0],p:a[1]}))}});
+const T=window.NIA_TIEMPOS||[],L="abcd",COL=["#ffd43b","#4c8dff","#a78bfa","#22c55e","#fb923c"],ICO=["⚡","🧠","🇨🇷","✍️","🎯"];
 const CLAVE="ctp_nia_auditoria_v1_"+((SES&&SES.id)||"anon");
 let EST={};try{EST=JSON.parse(localStorage.getItem(CLAVE)||"{}")}catch(e){}
 const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(EST))}catch(e){}};
 const est=id=>EST[id]||(EST[id]={r:{},ticket:""});
 // Orden fijo pero mezclado de las opciones (para que la correcta no quede siempre en la misma letra)
 const orden=(id,k,m)=>{let h=0;for(const ch of id+"-"+k)h=(h*31+ch.charCodeAt(0))>>>0;const a=[...Array(m).keys()];for(let i=m-1;i>0;i--){h=(h+0x6D2B79F5)>>>0;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);const j=((t^t>>>14)>>>0)%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+// ── Crucigrama: acomoda las 10 palabras cruzándolas (determinista por NIA) ──
+function rnd(seed){let h=seed>>>0;return()=>{h=(h+0x6D2B79F5)>>>0;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}}
+function armarCruci(voc,id){
+  let semilla=0;for(const ch of id)semilla=semilla*31+ch.charCodeAt(0);
+  let mejor=null;
+  for(let t=0;t<400;t++){
+    const R=rnd(semilla+t*7919),ws=voc.map((v,i)=>({w:v.w,i}));
+    if(t===0)ws.sort((a,b)=>b.w.length-a.w.length);else ws.sort(()=>R()-.5);
+    const g=new Map(),pl=[],K=(r,c)=>r+","+c;
+    const cabe=(w,r,c,d)=>{const dr=d?1:0,dc=d?0:1;let x=0;
+      if(g.has(K(r-dr,c-dc))||g.has(K(r+dr*w.length,c+dc*w.length)))return -1;
+      for(let i=0;i<w.length;i++){const rr=r+dr*i,cc=c+dc*i,e=g.get(K(rr,cc));
+        if(e){if(e.l!==w[i]||e.d.includes(d))return -1;x++}
+        else if(g.has(K(rr+dc,cc+dr))||g.has(K(rr-dc,cc-dr)))return -1}
+      return x};
+    const poner=(o,r,c,d)=>{const dr=d?1:0,dc=d?0:1;for(let i=0;i<o.w.length;i++){const k=K(r+dr*i,c+dc*i),e=g.get(k);if(e)e.d.push(d);else g.set(k,{l:o.w[i],d:[d]})}pl.push({...o,r,c,d})};
+    poner(ws[0],0,0,0);let resto=ws.slice(1);
+    for(let vuelta=0;vuelta<3&&resto.length;vuelta++){const quedan=[];
+      for(const o of resto){let cand=[];
+        g.forEach((e,k)=>{const[r,c]=k.split(",").map(Number);for(let i=0;i<o.w.length;i++)if(o.w[i]===e.l)for(const d of[0,1]){const r0=d?r-i:r,c0=d?c:c-i,x=cabe(o.w,r0,c0,d);if(x>0)cand.push([x+R()*.5,r0,c0,d])}});
+        if(cand.length){cand.sort((a,b)=>b[0]-a[0]);const[,r0,c0,d]=cand[0];poner(o,r0,c0,d)}else quedan.push(o)}
+      resto=quedan}
+    const rs=[...g.keys()].map(k=>+k.split(",")[0]),cs=[...g.keys()].map(k=>+k.split(",")[1]);
+    const alto=Math.max(...rs)-Math.min(...rs)+1,ancho=Math.max(...cs)-Math.min(...cs)+1;
+    const nota=pl.length*1000-Math.max(alto,ancho)*10-alto*ancho/10;
+    if(!mejor||nota>mejor.nota){const r0=Math.min(...rs),c0=Math.min(...cs);mejor={nota,alto,ancho,pl:pl.map(o=>({...o,r:o.r-r0,c:o.c-c0})),faltan:resto}}
+    if(!resto.length&&t>40)break}
+  // numeración
+  const ini=[...new Set(mejor.pl.map(o=>o.r+","+o.c))].sort((a,b)=>{const[ra,ca]=a.split(",").map(Number),[rb,cb]=b.split(",").map(Number);return ra-rb||ca-cb});
+  mejor.pl.forEach(o=>o.n=ini.indexOf(o.r+","+o.c)+1);
+  return mejor;
+}
+const CRU={};const cruci=n=>CRU[n.id]||(CRU[n.id]=armarCruci(n.voc,n.id));
+const celdas=o=>[...o.w].map((l,i)=>[o.d?o.r+i:o.r,o.d?o.c:o.c+i,l]);
+const palabrasOk=n=>{const cw=est(n.id).cw||{};return cruci(n).pl.filter(o=>celdas(o).every(([r,c,l])=>(cw[r+","+c]||"")===l)).length};
+const vfOk=n=>{const v=est(n.id).vf||{};return n.vf.filter((q,i)=>v[i]===q.v).length};
+const totalItems=n=>n.prac.length+n.vf.length+n.voc.length;
+const totalOk=n=>aciertos(n)+vfOk(n)+palabrasOk(n);
 const aciertos=n=>{const r=est(n.id).r;return n.prac.filter((p,i)=>r[i]===p.c).length};
 try{if(localStorage.getItem("ctp_nia_grande")==="1")document.body.classList.add("grande")}catch(e){}
 $("#grande").onclick=()=>{const g=document.body.classList.toggle("grande");try{localStorage.setItem("ctp_nia_grande",g?"1":"0")}catch(e){}};
@@ -68,9 +115,9 @@ $("#grande").onclick=()=>{const g=document.body.classList.toggle("grande");try{l
 function lista(){
   const tot=D.length*20;
   $("#app").innerHTML=`<h1>Las Normas Internacionales de Auditoría</h1>
-  <p class="sub">Un apartado por cada NIA del programa del MEP (Duodécimo · Auditoría · RA 1). Cada uno dura <b>20 minutos</b>: enganche, lo esencial, un ejemplo de Costa Rica, práctica y cierre. ${D.length} apartados · ${Math.floor(tot/60)} h ${tot%60} min en total. Versiones actualizadas a diciembre de 2026.</p>
-  <div class="grid">${D.map(n=>{const r=est(n.id),h=Object.keys(r.r).length,a=aciertos(n);return`<div class="card"><div class="n">${esc(n.num)} · ⏱️ 20 min</div><h3>${esc(n.tit)}</h3><p>Programa: ${esc(n.prog)}</p>
-  <div class="prog"><span style="width:${Math.round(100*h/n.prac.length)}%"></span></div><p>${h} de ${n.prac.length} respondidas · ${a} correctas</p>
+  <p class="sub">Un apartado por cada NIA del programa del MEP (Duodécimo · Auditoría · RA 1). Cada clase dura <b>20 minutos</b>: enganche, lo esencial, un ejemplo de Costa Rica, práctica y cierre. La práctica completa de cada NIA trae 15 preguntas de marque con X, 10 de falso o verdadero, un crucigrama de 10 palabras y un caso. ${D.length} apartados · ${Math.floor(tot/60)} h ${tot%60} min en total. Versiones actualizadas a diciembre de 2026.</p>
+  <div class="grid">${D.map(n=>{const r=est(n.id),h=Object.keys(r.r).length+Object.keys(r.vf||{}).length,a=totalOk(n),tt=totalItems(n);return`<div class="card"><div class="n">${esc(n.num)} · ⏱️ 20 min</div><h3>${esc(n.tit)}</h3><p>Programa: ${esc(n.prog)}</p>
+  <div class="prog"><span style="width:${Math.round(100*a/tt)}%"></span></div><p>${a} de ${tt} logrados · ${n.prac.length} X · ${n.vf.length} V/F · crucigrama de ${n.voc.length}</p>
   <a class="btn" href="#/${n.id}">${h?"Continuar":"Empezar"} ▶</a></div>`}).join("")}</div>`;
 }
 
@@ -81,21 +128,52 @@ function detalle(n,i){
     `<p>${n.eng}</p><p class="sub">Comenten en parejas durante un minuto y compartan una idea.</p>`,
     `<p class="idea">${n.idea}</p><ul>${n.claves.map(c=>`<li>${c}</li>`).join("")}</ul><div class="vig">📅 ${n.vig}</div>`,
     `<p>${esc(n.ej)}</p>`,
-    `<div id="qs"></div><div class="q"><div class="e">🧩 Caso: ${esc(n.caso.q)}</div><textarea id="caso" placeholder="Escriba aquí su respuesta…">${esc(r.caso||"")}</textarea>
+    `<p class="sub">En clase se empiezan las primeras preguntas (6 min). La práctica completa toma unos 35 minutos y se puede terminar como tarea o repaso.</p>
+     <h3>A. Marque con X <small class="sub">(${n.prac.length} preguntas)</small></h3><div id="qs"></div>
+     <h3>B. Falso o verdadero <small class="sub">(${n.vf.length} afirmaciones)</small></h3><div id="vfs"></div>
+     <h3>C. Crucigrama de vocabulario <small class="sub">(${n.voc.length} palabras · sin tildes)</small></h3><div id="cw"></div>
+     <h3>D. Caso</h3><div class="q"><div class="e">🧩 ${esc(n.caso.q)}</div><textarea id="caso" placeholder="Escriba aquí su respuesta…">${esc(r.caso||"")}</textarea>
      <p><button class="btn sec sm" id="vercaso">👀 Ver respuesta modelo</button></p><div class="resp" id="rcaso">${esc(n.caso.r)}</div></div>`,
     `<p class="lema">«${esc(n.cierre)}»</p><div class="q"><div class="e">🎟️ Boleto de salida: ${esc(n.ticket)}</div><textarea id="ticket" placeholder="Respuesta corta…">${esc(r.ticket||"")}</textarea></div>`
   ];
   $("#app").innerHTML=`<a href="#/">◀ Todas las NIA</a><h1>${esc(n.num)}: ${esc(n.tit)}</h1><p class="sub">Programa: ${esc(n.prog)} · RA ${n.ra}</p>
   <div class="tiempo noprint">${T.map((t,k)=>`<span data-b="${k}" style="flex:${t[1]};background:${COL[k]}" title="${t[0]}">${t[0]} ${t[1]}′</span>`).join("")}</div>
-  <div class="reloj noprint"><button class="btn sm" id="ini">▶ Iniciar 20 min</button><span class="chip t" id="tt">20:00</span><span class="chip" id="tb">Listo para empezar</span><span class="chip">✅ ${aciertos(n)} / ${n.prac.length}</span>${ES_DOCENTE?'<button class="btn sec sm" onclick="print()">🖨️ Imprimir</button>':""}</div>
-  ${T.map((t,k)=>`<section class="blk" id="b${k}"><h2>${ICO[k]} ${k+1}. ${t[0]}${k===2?" en Costa Rica":""}<span class="min">${t[1]} min</span></h2>${bloques[k]}</section>`).join("")}
+  <div class="reloj noprint"><button class="btn sm" id="ini">▶ Iniciar 20 min</button><span class="chip t" id="tt">20:00</span><span class="chip" id="tb">Listo para empezar</span><span class="chip" id="pun">✅ ${totalOk(n)} / ${totalItems(n)}</span>${ES_DOCENTE?'<button class="btn sec sm" onclick="print()">🖨️ Imprimir</button>':""}</div>
+  ${T.map((t,k)=>`<section class="blk" id="b${k}"><h2>${ICO[k]} ${k+1}. ${t[0]}${k===2?" en Costa Rica":""}<span class="min">${k===3?"6 min en clase · completa ≈ 35 min":t[1]+" min"}</span></h2>${bloques[k]}</section>`).join("")}
   <div class="navp">${ant?`<a class="btn sec" href="#/${ant.id}">◀ ${esc(ant.num)}</a>`:"<span></span>"}${sig?`<a class="btn" href="#/${sig.id}">${esc(sig.num)} ▶</a>`:`<a class="btn" href="#/">🏁 Ver todas</a>`}</div>`;
+  const pun=()=>{$("#pun").textContent=`✅ ${totalOk(n)} / ${totalItems(n)}`};
   const pintarQ=()=>{let ord;
     $("#qs").innerHTML=n.prac.map((p,k)=>{const sel=r.r[k],h=sel!=null;return`<div class="q"><div class="e">${k+1}. ${esc(p.q)}</div><div class="opts">${(ord=orden(n.id,k,p.o.length)).map((j,v)=>`<button class="opt ${h&&j===p.c?"ok":""} ${h&&j===sel&&j!==p.c?"bad":""}" data-k="${k}" data-j="${j}" ${h?"disabled":""}>${L[v]}) ${esc(p.o[j])}</button>`).join("")}</div>${h?`<div class="fb">${sel===p.c?"✅ ¡Correcto! ":"❌ La respuesta es "+L[ord.indexOf(p.c)]+". "}${esc(p.fb)}</div>`:""}</div>`}).join("")+
-    (Object.keys(r.r).length?`<p><button class="btn sec sm" id="reiq">🔁 Repetir la práctica</button></p>`:"");
-    document.querySelectorAll("#qs .opt:not(:disabled)").forEach(b=>b.onclick=()=>{r.r[b.dataset.k]=+b.dataset.j;guardar();pintarQ();document.querySelector(".reloj .chip:nth-of-type(3)").textContent=`✅ ${aciertos(n)} / ${n.prac.length}`});
-    if($("#reiq"))$("#reiq").onclick=()=>{r.r={};guardar();pintarQ()};
+    `<p class="sub">${aciertos(n)} de ${n.prac.length} correctas ${Object.keys(r.r).length?'<button class="btn sec sm" id="reiq">🔁 Repetir</button>':""}</p>`;
+    document.querySelectorAll("#qs .opt:not(:disabled)").forEach(b=>b.onclick=()=>{const y=scrollY;r.r[b.dataset.k]=+b.dataset.j;guardar();pintarQ();pun();scrollTo({top:y})});
+    if($("#reiq"))$("#reiq").onclick=()=>{r.r={};guardar();pintarQ();pun()};
   };pintarQ();
+  const pintarVF=()=>{const v=r.vf||(r.vf={});
+    $("#vfs").innerHTML=n.vf.map((q,i)=>{const sel=v[i],h=sel!=null;return`<div class="q"><div class="e">${i+1}. ${esc(q.q)}</div><div class="opts" style="grid-template-columns:1fr 1fr">${[true,false].map(b=>`<button class="opt ${h&&b===q.v?"ok":""} ${h&&b===sel&&b!==q.v?"bad":""}" data-i="${i}" data-b="${b?1:0}" ${h?"disabled":""}>${b?"V · Verdadero":"F · Falso"}</button>`).join("")}</div>${h?`<div class="fb">${sel===q.v?"✅ ¡Correcto! ":"❌ Es "+(q.v?"verdadera":"falsa")+". "}${esc(q.fb||"")}</div>`:""}</div>`}).join("")+
+    `<p class="sub">${vfOk(n)} de ${n.vf.length} correctas ${Object.keys(v).length?'<button class="btn sec sm" id="reiv">🔁 Repetir</button>':""}</p>`;
+    document.querySelectorAll("#vfs .opt:not(:disabled)").forEach(b=>b.onclick=()=>{const y=scrollY;v[b.dataset.i]=b.dataset.b==="1";guardar();pintarVF();pun();scrollTo({top:y})});
+    if($("#reiv"))$("#reiv").onclick=()=>{r.vf={};guardar();pintarVF();pun()};
+  };pintarVF();
+  const pintarCW=(revisar)=>{const C=cruci(n),cw=r.cw||(r.cw={}),mapa={},num={};
+    C.pl.forEach(o=>{celdas(o).forEach(([rr,cc,l])=>mapa[rr+","+cc]=l);num[o.r+","+o.c]=o.n});
+    let t=`<div style="overflow-x:auto"><table class="cru" style="--n:${C.ancho}">`;
+    for(let i=0;i<C.alto;i++){t+="<tr>";for(let j=0;j<C.ancho;j++){const k=i+","+j,l=mapa[k];
+      if(!l){t+='<td class="neg"></td>';continue}
+      const val=cw[k]||"",cls=revisar&&val?(val===l?"bien":"mal"):"";
+      t+=`<td class="${cls}">${num[k]?`<i>${num[k]}</i>`:""}<input maxlength="1" data-k="${k}" value="${esc(val)}" aria-label="Casilla ${k}" autocomplete="off" autocapitalize="characters"></td>`}t+="</tr>"}
+    t+="</table></div>";
+    const pista=d=>C.pl.filter(o=>o.d===d).sort((a,b)=>a.n-b.n).map(o=>`<li><b>${o.n}.</b> ${esc(n.voc[o.i].p)} <small class="sub">(${o.w.length})</small>${revisar==="sol"?` → <b>${o.w}</b>`:""}</li>`).join("");
+    $("#cw").innerHTML=t+`<div class="pistas"><div><h4>➡️ Horizontales</h4><ul>${pista(0)}</ul></div><div><h4>⬇️ Verticales</h4><ul>${pista(1)}</ul></div></div>
+    ${C.faltan.length?`<p class="sub">También: ${C.faltan.map(o=>esc(n.voc[o.i].p)+" ("+o.w.length+")").join(" · ")}</p>`:""}
+    <p><button class="btn sm" id="cwrev">✔️ Revisar</button> <button class="btn sec sm" id="cwsol">👀 Ver solución</button> <button class="btn sec sm" id="cwbor">🧽 Borrar</button> <span class="chip">🧩 ${palabrasOk(n)} / ${n.voc.length} palabras</span></p>`;
+    const ins=[...document.querySelectorAll("#cw input")];
+    ins.forEach(inp=>{inp.oninput=()=>{inp.value=inp.value.toUpperCase().normalize("NFD").replace(/[^A-Z]/g,"").slice(-1);cw[inp.dataset.k]=inp.value;guardar();pun();
+        if(inp.value){const[a,b]=inp.dataset.k.split(",").map(Number);const sig=document.querySelector(`#cw input[data-k="${a},${b+1}"]`)||document.querySelector(`#cw input[data-k="${a+1},${b}"]`);if(sig)sig.focus()}};
+      inp.onkeydown=e=>{const[a,b]=inp.dataset.k.split(",").map(Number),m={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowDown:[1,0],ArrowUp:[-1,0]}[e.key];if(m){const x=document.querySelector(`#cw input[data-k="${a+m[0]},${b+m[1]}"]`);if(x){x.focus();e.preventDefault()}}}});
+    $("#cwrev").onclick=()=>pintarCW(true);
+    $("#cwsol").onclick=()=>{if(!confirm("¿Mostrar la solución del crucigrama?"))return;C.pl.forEach(o=>celdas(o).forEach(([a,b,l])=>cw[a+","+b]=l));guardar();pintarCW("sol");pun()};
+    $("#cwbor").onclick=()=>{r.cw={};guardar();pintarCW();pun()};
+  };pintarCW();
   $("#vercaso").onclick=()=>$("#rcaso").classList.toggle("ver");
   $("#caso").oninput=e=>{r.caso=e.target.value;guardar()};
   $("#ticket").oninput=e=>{r.ticket=e.target.value;guardar()};
