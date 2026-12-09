@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>EmprendeLab · Gestión empresarial 11.º · CTP Mercedes Norte</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="img/logo-ctp-mercedes-norte.png">
+<style>
+:root{--bg:#070b1f;--bg2:#0e1538;--sf:#141d4a;--sf2:#1d2a66;--ink:#eef2ff;--mut:#9fb0e0;--line:#2c3c86;--acc:#22d3ee;--acc2:#a78bfa;--pk:#f472b6;--yl:#facc15;--ok:#22c55e;--okb:#0f3d27;--bad:#ef4444;--badb:#4a1616}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(900px 500px at 0% -10%,#2b1b6b 0,transparent 60%),radial-gradient(900px 500px at 100% 0%,#0b4a6b 0,transparent 55%),var(--bg);color:var(--ink);font:15.5px/1.55 Inter,"Segoe UI",system-ui,sans-serif;min-height:100vh;padding-bottom:90px}
+body.grande{font-size:19px}
+button{font:inherit;cursor:pointer}a{color:var(--acc)}b{color:#fff}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 16px;background:rgba(7,11,31,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{font-weight:900;font-size:1.15rem;background:linear-gradient(90deg,var(--acc),var(--acc2),var(--pk));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sp{flex:1}.xp{display:flex;align-items:center;gap:8px}.bar{width:140px;height:10px;border-radius:99px;background:var(--sf2);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--pk));width:0;transition:width .5s}
+main{max-width:1060px;margin:0 auto;padding:18px 16px}
+h1{font-size:clamp(1.5rem,4vw,2.3rem);margin:.2em 0}.sub{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{position:relative;background:linear-gradient(160deg,rgba(29,42,102,.9),rgba(14,21,56,.9));border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:6px;transition:transform .2s,box-shadow .2s;overflow:hidden}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 30px rgba(34,211,238,.15)}
+.card .ic{font-size:2rem}.card h3{margin:0;font-size:1.05rem}.card p{margin:0;color:var(--mut);font-size:.88rem}.card .u{font-size:.72rem;font-weight:800;letter-spacing:.06em;color:var(--acc)}
+.card .btn{margin-top:auto;align-self:flex-start}.card.lock{opacity:.5}.card .done{position:absolute;top:10px;right:12px;font-size:1.3rem}
+.btn{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#071022;border:0;border-radius:14px;padding:9px 15px;font-weight:800;text-decoration:none;display:inline-block}
+.btn.sec{background:var(--sf2);color:var(--ink);border:1px solid var(--line)}.btn.sm{padding:6px 11px;font-size:.85rem}.btn:disabled{opacity:.5;cursor:default}
+.panel{background:rgba(20,29,74,.85);border:1px solid var(--line);border-radius:20px;padding:16px 18px;margin:14px 0}
+.panel h2{margin:0 0 8px;font-size:1.15rem}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.86rem;color:var(--mut)}
+input,select,textarea{font:inherit;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:8px 10px}
+textarea{min-height:70px;width:100%}input[type=range]{padding:0}
+.kpis{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:8px 14px}.kpi span{display:block;font-size:.72rem;color:var(--mut)}.kpi b{font-size:1.2rem;color:var(--acc)}
+.msg{border-radius:12px;padding:10px 12px;margin:8px 0}.msg.ok{background:var(--okb)}.msg.bad{background:var(--badb)}.msg.med{background:#4a3a10}
+table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}th{background:var(--sf2)}td input{width:100%;padding:5px 6px}
+.chip{display:inline-block;background:var(--sf2);border:1px solid var(--line);border-radius:99px;padding:3px 10px;font-size:.8rem;font-weight:700}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:linear-gradient(90deg,var(--acc2),var(--pk));color:#120a2a;font-weight:800;padding:12px 18px;border-radius:16px;transition:transform .35s;z-index:50}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.canvas{display:grid;grid-template-columns:repeat(10,1fr);grid-auto-rows:minmax(130px,auto);gap:8px}
+.blq{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.blq h4{margin:0;font-size:.82rem;color:var(--acc)}.blq small{color:var(--mut);font-size:.72rem}
+.nota{background:#fde68a;color:#3b2f05;border-radius:8px;padding:5px 8px;font-size:.82rem;display:flex;gap:6px;align-items:flex-start}.nota button{background:none;border:0;color:#7a5a00;font-weight:900;padding:0}
+.nota.c1{background:#a7f3d0}.nota.c2{background:#bfdbfe}.nota.c3{background:#fbcfe8}
+.b-soc{grid-column:1/3;grid-row:1/3}.b-act{grid-column:3/5;grid-row:1}.b-rec{grid-column:3/5;grid-row:2}.b-pro{grid-column:5/7;grid-row:1/3}.b-rel{grid-column:7/9;grid-row:1}.b-can{grid-column:7/9;grid-row:2}.b-seg{grid-column:9/11;grid-row:1/3}.b-cos{grid-column:1/6;grid-row:3}.b-ing{grid-column:6/11;grid-row:3}
+@media(max-width:760px){.canvas{grid-template-columns:1fr}.canvas .blq{grid-column:auto!important;grid-row:auto!important}}
+.wheel{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}.slot{background:var(--bg2);border:2px solid var(--acc2);border-radius:16px;padding:14px;text-align:center;min-height:90px;display:flex;flex-direction:column;justify-content:center}.slot small{color:var(--mut)}.slot b{font-size:1.1rem}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.steps span{flex:1 1 90px;text-align:center;padding:10px 6px;border-radius:12px;background:var(--sf2);font-weight:800;font-size:.85rem;transition:.3s}.steps span.on{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#071022;transform:scale(1.05)}
+.big{font-size:3rem;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+.ord .it{display:flex;gap:8px;align-items:center;background:var(--bg2);border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin:6px 0}.ord .it span{flex:1}.ord .it.ok{border-color:var(--ok);background:var(--okb)}.ord .it.bad{border-color:var(--bad);background:var(--badb)}.ord .it button{background:var(--sf2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+.info{font-size:.82rem;color:var(--mut)}
+svg text{fill:var(--mut);font-size:11px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}.badge{background:var(--sf2);border:1px solid var(--line);border-radius:14px;padding:6px 10px;font-weight:700}.badge.off{opacity:.35;filter:grayscale(1)}
+.tog{position:absolute;top:10px;right:10px;font-size:.75rem;padding:3px 8px;border-radius:99px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font-weight:800}.tog.on{background:var(--okb);border-color:var(--ok)}
+@media print{.top,.noprint{display:none!important}body{background:#fff;color:#000}.panel,.blq{background:#fff;color:#000;border-color:#999}b{color:#000}}
+</style>
+<script src="js/ver-como.js?v=20261202a"></script>
+</head>
+<body>
+<div class="top"><span class="logo">🚀 EmprendeLab</span><small class="sub">Gestión empresarial · 11.º</small><span class="sp"></span>
+ <div class="xp"><div class="bar"><i id="xpb"></i></div><b id="xpt">0 XP</b></div>
+ <a class="btn sec sm" href="#/">🧭 Herramientas</a><button class="btn sec sm" id="grande" title="Letra grande para proyectar">🔠</button></div>
+<main id="app"><p class="sub">Cargando…</p></main>
+<div class="toast" id="toast"></div>
+<script src="js/abierto-2027.js?v=20261208g"></script>
+<script src="js/aperturas.js?v=20261209c"></script>
+<script>
+// EmprendeLab (pedido del docente, 09-12-2026): 12 herramientas interactivas para Gestión empresarial para contadores (11.º),
+// ligadas a las unidades del programa del MEP. El avance se guarda en este dispositivo; el docente abre cada herramienta.
+let SES=null;try{SES=JSON.parse(sessionStorage.getItem("ctp_lms_session_v2")||"null")}catch(e){}
+const ES_DOCENTE=!!(SES&&SES.role==="docente");
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const col=v=>"₡"+Math.round(v||0).toLocaleString("es-CR");
+const num=(v,d=0)=>Number(v||0).toLocaleString("es-CR",{maximumFractionDigits:d,minimumFractionDigits:d});
+const CLAVE="ctp_emprendelab_v1_"+((SES&&SES.id)||"anon");
+let EST={xp:0,hechas:{},d:{}};try{Object.assign(EST,JSON.parse(localStorage.getItem(CLAVE)||"{}"))}catch(e){}
+const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(EST))}catch(e){}};
+const dat=(k,def)=>EST.d[k]||(EST.d[k]=JSON.parse(JSON.stringify(def)));
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.k);toast.k=setTimeout(()=>e.classList.remove("on"),2600)}
+// Solo da XP cuando el estudiante interactúa (no por abrir la herramienta con datos de ejemplo).
+let TOCO=false;["input","change"].forEach(ev=>document.addEventListener(ev,()=>{TOCO=true},true));document.addEventListener("click",e=>{if(e.target.closest("main button"))TOCO=true},true);
+function logro(id,xp,txt){if(EST.hechas[id]||!TOCO)return;EST.hechas[id]=1;EST.xp+=xp;guardar();barra();toast("🏅 +"+xp+" XP · "+txt)}
+function barra(){const max=T.reduce((a,t)=>a+t.xp,0);$("#xpb").style.width=Math.min(100,100*EST.xp/max)+"%";$("#xpt").textContent=EST.xp+" XP"}
+try{if(localStorage.getItem("ctp_nia_grande")==="1")document.body.classList.add("grande")}catch(e){}
+$("#grande").onclick=()=>{const g=document.body.classList.toggle("grande");try{localStorage.setItem("ctp_nia_grande",g?"1":"0")}catch(e){}};
+let AP={ge:[]};const abierta=t=>ES_DOCENTE||(AP.ge||[]).includes(t.id);
+
+// ── Catálogo de herramientas (unidad del programa) ──
+const T=[
+ {id:"ideas",ic:"💡",tit:"Fábrica de ideas",u:"U1 · RA1 Ideas de negocio",p:"Gire la tragamonedas de problemas, públicos y tecnologías, y elija la mejor idea con una matriz de puntos.",xp:50,badge:"Ideador"},
+ {id:"mercado",ic:"🔎",tit:"Estudio de mercado",u:"U1 · RA1 Estudio de mercado",p:"Calcule el tamaño de la muestra, tabule su encuesta y vea el gráfico al instante.",xp:60,badge:"Investigador"},
+ {id:"canvas",ic:"🧩",tit:"Canvas en vivo",u:"U1 · RA2 Modelo de negocio",p:"Arme el lienzo de su empresa con notas adhesivas de colores. Se guarda y se imprime.",xp:80,badge:"Modelador"},
+ {id:"equilibrio",ic:"💰",tit:"Precio y punto de equilibrio",u:"U1 · RA2-RA3 Finanzas del negocio",p:"Mueva costos y precio y vea cuándo su negocio empieza a ganar.",xp:60,badge:"Financista"},
+ {id:"pitch",ic:"🎤",tit:"Pitch Lab",u:"U1 · RA2 Plan de lanzamiento",p:"Presente su idea en 60, 90 o 120 segundos con guía en pantalla y evaluación del jurado.",xp:70,badge:"Orador"},
+ {id:"tramites",ic:"🏢",tit:"Ruta para abrir la empresa",u:"U1 · RA3 Empresa de práctica",p:"Ordene los trámites para formalizar una empresa en Costa Rica y conozca cada institución.",xp:50,badge:"Formalizador"},
+ {id:"licitacion",ic:"🏛️",tit:"Simulador de licitación (SICOP)",u:"U2 · RA1 y RA4 Compras públicas",p:"Evalúe ofertas con una matriz ponderada y adjudique como lo haría una institución pública.",xp:60,badge:"Proveedor público"},
+ {id:"caja",ic:"💵",tit:"Presupuesto de efectivo",u:"U2 · RA3 Tesorería",p:"Proyecte 6 meses de entradas y salidas y detecte a tiempo los faltantes de efectivo.",xp:60,badge:"Tesorero"},
+ {id:"proyecto",ic:"📅",tit:"Gantt y ruta crítica",u:"U3 · RA1-RA2 Proyectos (PERT/CPM)",p:"Escriba actividades y duraciones; el simulador calcula holguras, ruta crítica y dibuja el Gantt.",xp:80,badge:"Gerente de proyecto"},
+ {id:"energia",ic:"⚡",tit:"Auditor de energía",u:"U1 · RA6 Eficiencia energética",p:"Calcule el consumo de los aparatos de un negocio y cuánto ahorra al cambiar hábitos o equipos.",xp:50,badge:"Eco-gestor"},
+ {id:"vida",ic:"🧭",tit:"Rueda de la vida",u:"U1 · RA4 Plan de vida · U3 · RA4 Trabajo-familia",p:"Califique 8 áreas de su vida, vea su rueda y escriba metas SMART.",xp:50,badge:"Visionario"},
+ {id:"datos",ic:"📊",tit:"Mini Big Data",u:"U3 · RA5 Inteligencia de negocios",p:"Explore 600 ventas con filtros y gráficos, y descubra patrones para decidir.",xp:70,badge:"Analista de datos"}
+];
+
+function inicio(){
+  const max=T.reduce((a,t)=>a+t.xp,0);
+  $("#app").innerHTML=`<h1>🚀 EmprendeLab</h1>
+  <p class="sub">12 herramientas para crear, probar y presentar su empresa, como lo hacen los emprendedores de verdad. Cada herramienta completada da XP y una insignia. ${EST.xp} de ${max} XP.</p>
+  ${ES_DOCENTE?`<div class="msg med">👩‍🏫 <b>Modo docente:</b> toque el botón 🔒/🔓 de cada tarjeta para abrirla o cerrarla a los estudiantes. Abiertas: ${(AP.ge||[]).length} de ${T.length}. <button class="btn sec sm" id="todas">Abrir todas</button></div>`:""}
+  <div class="badges" style="margin:10px 0">${T.map(t=>`<span class="badge ${EST.hechas[t.id]?"":"off"}">${t.ic} ${t.badge}</span>`).join("")}</div>
+  <div class="grid">${T.map(t=>{const ab=abierta(t),on=(AP.ge||[]).includes(t.id);return`<div class="card ${ab?"":"lock"}">${ES_DOCENTE?`<button class="tog ${on?"on":""}" data-t="${t.id}">${on?"🔓 Abierta":"🔒 Cerrada"}</button>`:EST.hechas[t.id]?'<span class="done">🏅</span>':""}
+   <div class="ic">${t.ic}</div><div class="u">${esc(t.u)}</div><h3>${esc(t.tit)}</h3><p>${esc(t.p)}</p><p><span class="chip">+${t.xp} XP</span></p>
+   ${ab?`<a class="btn" href="#/${t.id}">Entrar ▶</a>`:`<span class="chip">🔒 Se abre cuando tu profe lo indique</span>`}</div>`}).join("")}</div>`;
+  if(ES_DOCENTE){$$(".tog").forEach(b=>b.onclick=()=>cambiar(b.dataset.t));$("#todas").onclick=()=>{AP.ge=T.map(t=>t.id);gAP()}}
+}
+function cambiar(id){AP.ge=AP.ge||[];const i=AP.ge.indexOf(id);if(i>=0)AP.ge.splice(i,1);else AP.ge.push(id);gAP()}
+function gAP(){guardarAperturas(AP).then(()=>{toast("✅ Guardado");inicio()}).catch(e=>toast("⚠️ "+e.message))}
+function marco(t,html){$("#app").innerHTML=`<a href="#/">◀ Todas las herramientas</a><h1>${t.ic} ${esc(t.tit)}</h1><p class="sub">${esc(t.u)} · +${t.xp} XP al completar</p>${html}`}
+
+// ── 1. Fábrica de ideas ──
+const PROB=["Los estudiantes no desayunan antes de clases","Los adultos mayores se sienten solos","Las pymes no llevan bien su contabilidad","Se desperdicia mucha comida en las sodas","Los turistas no encuentran guías locales","Las mascotas se quedan solas todo el día","Hay mucho plástico en las playas","Los jóvenes no saben ahorrar","Los agricultores venden barato a intermediarios","Es difícil encontrar quién repare electrodomésticos"];
+const PUB=["estudiantes de colegio","adultos mayores","pymes de Cartago","familias con niños","turistas","dueños de mascotas","agricultores","trabajadores remotos","deportistas","emprendedoras"];
+const TEC=["una app móvil","un servicio por WhatsApp","una tienda en línea","inteligencia artificial","suscripción mensual","un código QR","entregas a domicilio","energía solar","talleres presenciales","redes sociales"];
+function ideas(t){const D=dat("ideas",{lista:[]});
+ marco(t,`<div class="panel"><h2>🎰 Tragamonedas de ideas</h2><p class="sub">Gire y combine un problema real, un público y una tecnología. Luego escriba su idea de negocio.</p>
+ <div class="wheel"><div class="slot"><small>Problema</small><b id="s0">?</b></div><div class="slot"><small>Público</small><b id="s1">?</b></div><div class="slot"><small>Herramienta</small><b id="s2">?</b></div></div>
+ <p><button class="btn" id="gira">🎰 Girar</button></p>
+ <label>Mi idea de negocio<textarea id="idea" placeholder="Ej.: «DesayunaYa»: combos de desayuno saludable que los estudiantes piden por WhatsApp y recogen en la soda."></textarea></label>
+ <p><button class="btn sec" id="agr">➕ Agregar a mi lista</button></p></div>
+ <div class="panel"><h2>📋 Matriz de selección</h2><p class="sub">Califique cada idea de 1 a 5. La de mayor puntaje es la candidata a desarrollar.</p><div id="mat"></div></div>`);
+ $("#gira").onclick=()=>{let n=0;const it=setInterval(()=>{$("#s0").textContent=PROB[Math.random()*PROB.length|0];$("#s1").textContent=PUB[Math.random()*PUB.length|0];$("#s2").textContent=TEC[Math.random()*TEC.length|0];if(++n>16)clearInterval(it)},70)};
+ const C=["Hay mercado","Costo bajo para iniciar","Me apasiona","Es innovadora","Impacto social o ambiental"];
+ const pm=()=>{$("#mat").innerHTML=D.lista.length?`<div style="overflow-x:auto"><table><tr><th>Idea</th>${C.map(c=>`<th>${c}</th>`).join("")}<th>Total</th><th></th></tr>${D.lista.map((x,i)=>{const tot=x.p.reduce((a,b)=>a+b,0);return`<tr><td>${esc(x.t)}</td>${x.p.map((v,j)=>`<td><input type="number" min="1" max="5" value="${v}" data-i="${i}" data-j="${j}"></td>`).join("")}<td><b>${tot}</b></td><td><button class="btn sec sm" data-x="${i}">✖</button></td></tr>`}).join("")}</table></div>
+  ${(()=>{const m=D.lista.map(x=>x.p.reduce((a,b)=>a+b,0)),mx=Math.max(...m),g=D.lista[m.indexOf(mx)];return`<div class="msg ok">🏆 Idea ganadora: <b>${esc(g.t)}</b> con ${mx} de 25 puntos.</div>`})()}`:`<p class="sub">Agregue al menos dos ideas para compararlas.</p>`;
+  $$("#mat input").forEach(e=>e.oninput=()=>{D.lista[e.dataset.i].p[e.dataset.j]=Math.max(1,Math.min(5,+e.value||1));guardar();if(D.lista.length>=2)logro("ideas",t.xp,"Insignia Ideador");pm()});
+  $$("#mat [data-x]").forEach(b=>b.onclick=()=>{D.lista.splice(+b.dataset.x,1);guardar();pm()})};
+ $("#agr").onclick=()=>{const v=$("#idea").value.trim();if(!v)return toast("Escriba su idea primero");D.lista.push({t:v,p:[3,3,3,3,3]});$("#idea").value="";guardar();pm()};pm()}
+
+// ── 2. Estudio de mercado ──
+function mercado(t){const D=dat("mercado",{N:1200,z:"1.96",e:5,preg:"¿Cuánto pagaría por un desayuno saludable?",ops:[["Menos de ₡1 000",42],["₡1 000 a ₡1 500",95],["₡1 500 a ₡2 000",61],["Más de ₡2 000",18]]});
+ marco(t,`<div class="panel"><h2>🧮 ¿A cuántas personas debo encuestar?</h2><p class="sub">Fórmula para población finita: n = N·Z²·p·q ÷ (e²·(N−1) + Z²·p·q), con p = q = 0,5.</p>
+ <div class="form"><label>Población (N)<input id="N" type="number" value="${D.N}"></label><label>Nivel de confianza<select id="z"><option value="1.645">90 %</option><option value="1.96">95 %</option><option value="2.576">99 %</option></select></label><label>Margen de error: <b id="ev">${D.e}</b> %<input id="e" type="range" min="1" max="10" value="${D.e}"></label></div><div class="kpis" id="nk"></div></div>
+ <div class="panel"><h2>📊 Tabule su encuesta</h2><label>Pregunta<input id="pg" value="${esc(D.preg)}"></label><div id="ops"></div><p><button class="btn sec sm" id="mas">➕ Opción</button></p><div id="graf"></div></div>`);
+ $("#z").value=D.z;
+ const n=()=>{D.N=+$("#N").value||0;D.z=$("#z").value;D.e=+$("#e").value;$("#ev").textContent=D.e;const Z=+D.z,e=D.e/100,N=D.N,pq=.25,r=N?Math.ceil(N*Z*Z*pq/(e*e*(N-1)+Z*Z*pq)):0;$("#nk").innerHTML=`<div class="kpi"><span>Muestra necesaria</span><b>${num(r)} personas</b></div><div class="kpi"><span>% de la población</span><b>${N?num(100*r/N,1):0} %</b></div>`;guardar()};
+ ["N","z","e"].forEach(i=>$("#"+i).oninput=n);n();
+ const g=()=>{D.preg=$("#pg").value;$("#ops").innerHTML=D.ops.map((o,i)=>`<div class="form" style="grid-template-columns:2fr 1fr auto;margin:4px 0"><input value="${esc(o[0])}" data-i="${i}" data-k="0"><input type="number" min="0" value="${o[1]}" data-i="${i}" data-k="1"><button class="btn sec sm" data-x="${i}">✖</button></div>`).join("");
+  const tot=D.ops.reduce((a,o)=>a+(+o[1]||0),0),mx=Math.max(1,...D.ops.map(o=>+o[1]||0)),W=600,H=30*D.ops.length+20;
+  $("#graf").innerHTML=`<p><b>${esc(D.preg)}</b> · ${tot} respuestas</p><svg viewBox="0 0 ${W} ${H}" width="100%">${D.ops.map((o,i)=>{const w=(W-260)*(+o[1]||0)/mx;return`<text x="0" y="${i*30+20}">${esc(o[0]).slice(0,28)}</text><rect x="190" y="${i*30+6}" width="${w}" height="20" rx="6" fill="url(#gr)"/><text x="${196+w}" y="${i*30+20}" style="fill:#fff;font-weight:700">${tot?num(100*(+o[1]||0)/tot,1):0} %</text>`}).join("")}<defs><linearGradient id="gr"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs></svg>
+  ${tot?`<div class="msg ok">📌 Conclusión: la opción más elegida es <b>${esc(D.ops.reduce((a,b)=>(+b[1]>+a[1]?b:a))[0])}</b>. Úsela para fijar su precio o producto.</div>`:""}`;
+  $$("#ops input").forEach(e=>e.oninput=()=>{D.ops[e.dataset.i][e.dataset.k]=e.dataset.k==="1"?(+e.value||0):e.value;guardar();g2()});
+  $$("#ops [data-x]").forEach(b=>b.onclick=()=>{D.ops.splice(+b.dataset.x,1);guardar();g()});if(tot>=30)logro("mercado",t.xp,"Insignia Investigador");guardar()};
+ const g2=()=>{const foco=document.activeElement&&document.activeElement.dataset,fi=foco&&foco.i,fk=foco&&foco.k;g();if(fi!=null){const el=document.querySelector(`#ops input[data-i="${fi}"][data-k="${fk}"]`);if(el){el.focus();const v=el.value;el.value="";el.value=v}}};
+ $("#pg").oninput=()=>{D.preg=$("#pg").value;guardar();g2()};$("#mas").onclick=()=>{D.ops.push(["Nueva opción",0]);guardar();g()};g()}
+
+// ── 3. Canvas en vivo ──
+const BLQ=[["soc","Socios clave","¿Quién me ayuda?"],["act","Actividades clave","¿Qué debo hacer muy bien?"],["rec","Recursos clave","¿Qué necesito?"],["pro","Propuesta de valor","¿Qué problema resuelvo y por qué me eligen?"],["rel","Relación con clientes","¿Cómo los atiendo?"],["can","Canales","¿Cómo llego a ellos?"],["seg","Segmentos de clientes","¿Para quién creo valor?"],["cos","Estructura de costos","¿Qué me cuesta?"],["ing","Fuentes de ingresos","¿Cómo y cuánto me pagan?"]];
+const EJ={soc:["Soda del colegio","Productores de frutas locales"],act:["Preparar combos cada mañana","Atender pedidos por WhatsApp"],rec:["Licuadora y refrigerador","Número de WhatsApp Business"],pro:["Desayuno saludable listo en 2 minutos","Precio para estudiante"],rel:["Mensajes personalizados","Tarjeta de cliente frecuente"],can:["WhatsApp e Instagram","Punto de retiro en la soda"],seg:["Estudiantes que llegan sin desayunar","Profesores con poco tiempo"],cos:["Frutas, pan y empaques","Publicidad en redes"],ing:["Venta de combos a ₡1 500","Suscripción semanal"]};
+function canvas(t){const D=dat("canvas",{nombre:"",n:{}});
+ marco(t,`<div class="panel noprint"><div class="form"><label>Nombre de mi empresa<input id="nom" value="${esc(D.nombre)}" placeholder="Ej.: DesayunaYa"></label><label>Color de la nota<select id="clr"><option value="">Amarillo</option><option value="c1">Verde</option><option value="c2">Azul</option><option value="c3">Rosado</option></select></label></div>
+ <p><button class="btn sec sm" id="ej">✨ Cargar ejemplo</button> <button class="btn sec sm" id="lim">🧽 Limpiar</button> <button class="btn sec sm" onclick="print()">🖨️ Imprimir</button></p></div>
+ <h2 id="tn" style="text-align:center">${esc(D.nombre||"Mi modelo de negocio")}</h2><div class="canvas" id="cv"></div><p class="info">Escriba en el cuadro de cada bloque y presione Enter para pegar una nota. Toque ✖ para quitarla.</p>`);
+ const p=()=>{$("#cv").innerHTML=BLQ.map(b=>`<div class="blq b-${b[0]}"><h4>${b[1]}</h4><small>${b[2]}</small>${(D.n[b[0]]||[]).map((x,i)=>`<div class="nota ${x.c||""}"><span style="flex:1">${esc(x.t)}</span><button class="noprint" data-b="${b[0]}" data-i="${i}">✖</button></div>`).join("")}<input class="noprint" data-in="${b[0]}" placeholder="+ nota"></div>`).join("");
+  $$("#cv [data-in]").forEach(e=>e.onkeydown=ev=>{if(ev.key==="Enter"&&e.value.trim()){(D.n[e.dataset.in]=D.n[e.dataset.in]||[]).push({t:e.value.trim(),c:$("#clr").value});guardar();const k=e.dataset.in;p();$(`#cv [data-in="${k}"]`).focus();chk()}});
+  $$("#cv [data-b]").forEach(b=>b.onclick=()=>{D.n[b.dataset.b].splice(+b.dataset.i,1);guardar();p()})};
+ const chk=()=>{if(BLQ.every(b=>(D.n[b[0]]||[]).length))logro("canvas",t.xp,"Insignia Modelador")};
+ $("#nom").oninput=e=>{D.nombre=e.target.value;$("#tn").textContent=D.nombre||"Mi modelo de negocio";guardar()};
+ $("#ej").onclick=()=>{if(Object.keys(D.n).length&&!confirm("¿Reemplazar su lienzo por el ejemplo?"))return;D.nombre="DesayunaYa";D.n={};for(const k in EJ)D.n[k]=EJ[k].map((x,i)=>({t:x,c:["","c1","c2","c3"][i%4]}));guardar();canvas(t)};
+ $("#lim").onclick=()=>{if(confirm("¿Borrar todas las notas?")){D.n={};guardar();p()}};p()}
+
+// ── 4. Precio y punto de equilibrio ──
+function equilibrio(t){const D=dat("equi",{cf:450000,cv:700,p:1500,meta:200000});
+ marco(t,`<div class="panel"><div class="form"><label>Costos fijos al mes (₡)<input id="cf" type="number" value="${D.cf}"></label><label>Costo variable por unidad (₡)<input id="cv" type="number" value="${D.cv}"></label><label>Precio de venta (₡): <b id="pv">${D.p}</b><input id="p" type="range" min="100" max="5000" step="50" value="${D.p}"></label><label>Utilidad deseada al mes (₡)<input id="meta" type="number" value="${D.meta}"></label></div>
+ <div class="kpis" id="k"></div><div id="g"></div><div id="m"></div></div>
+ <div class="panel"><h2>📘 Fórmulas</h2><p>Margen de contribución = precio − costo variable · Punto de equilibrio (unidades) = costos fijos ÷ margen · Unidades para la meta = (costos fijos + utilidad deseada) ÷ margen.</p></div>`);
+ const f=()=>{D.cf=+$("#cf").value||0;D.cv=+$("#cv").value||0;D.p=+$("#p").value||0;D.meta=+$("#meta").value||0;$("#pv").textContent=col(D.p);guardar();const mc=D.p-D.cv;
+  if(mc<=0){$("#k").innerHTML="";$("#g").innerHTML="";$("#m").innerHTML=`<div class="msg bad">🔴 El precio no cubre el costo variable: cada venta pierde dinero. Suba el precio o baje costos.</div>`;return}
+  const pe=Math.ceil(D.cf/mc),um=Math.ceil((D.cf+D.meta)/mc),mx=Math.max(pe,um)*1.6,W=620,H=240,X=q=>40+(W-60)*q/mx,Y=v=>H-25-(H-45)*v/(D.p*mx);
+  $("#k").innerHTML=`<div class="kpi"><span>Margen por unidad</span><b>${col(mc)}</b></div><div class="kpi"><span>Punto de equilibrio</span><b>${num(pe)} unidades</b></div><div class="kpi"><span>Ventas en equilibrio</span><b>${col(pe*D.p)}</b></div><div class="kpi"><span>Unidades para la meta</span><b>${num(um)}</b></div><div class="kpi"><span>Al día (30 días)</span><b>${num(Math.ceil(um/30))} unid.</b></div>`;
+  $("#g").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="40" y1="${H-25}" x2="${W-20}" y2="${H-25}" stroke="#2c3c86"/><line x1="40" y1="10" x2="40" y2="${H-25}" stroke="#2c3c86"/>
+   <line x1="${X(0)}" y1="${Y(0)}" x2="${X(mx)}" y2="${Y(D.p*mx)}" stroke="#22c55e" stroke-width="3"/><line x1="${X(0)}" y1="${Y(D.cf)}" x2="${X(mx)}" y2="${Y(D.cf+D.cv*mx)}" stroke="#f472b6" stroke-width="3"/>
+   <line x1="${X(0)}" y1="${Y(D.cf)}" x2="${X(mx)}" y2="${Y(D.cf)}" stroke="#facc15" stroke-dasharray="5 5"/><circle cx="${X(pe)}" cy="${Y(pe*D.p)}" r="7" fill="#22d3ee"/>
+   <text x="${X(pe)+10}" y="${Y(pe*D.p)-8}" style="fill:#fff;font-weight:700">Equilibrio: ${num(pe)} u.</text><text x="${W-160}" y="22" style="fill:#22c55e">— Ingresos</text><text x="${W-160}" y="38" style="fill:#f472b6">— Costos totales</text><text x="${W-160}" y="54" style="fill:#facc15">- - Costos fijos</text><text x="${W-80}" y="${H-8}">Unidades</text></svg>`;
+  $("#m").innerHTML=`<div class="msg ok">📌 Debe vender <b>${num(pe)}</b> unidades al mes para no perder, y <b>${num(um)}</b> para ganar ${col(D.meta)}.</div>`;logro("equilibrio",t.xp,"Insignia Financista")};
+ ["cf","cv","p","meta"].forEach(i=>$("#"+i).oninput=f);f()}
+
+// ── 5. Pitch Lab ──
+const ETP=[["Gancho","Una frase o pregunta que atrape."],["Problema","¿Qué duele y a quién?"],["Solución","Su producto o servicio."],["Mercado","¿Cuántos clientes hay?"],["Modelo","¿Cómo gana dinero?"],["Equipo y pedido","¿Quiénes son y qué necesitan?"]];
+const RUB=["Claridad del problema","Propuesta de valor","Conocimiento del mercado","Modelo de ingresos","Seguridad y lenguaje corporal","Respeta el tiempo"];
+function pitch(t){const D=dat("pitch",{seg:90,ev:[]});
+ marco(t,`<div class="panel"><div class="form"><label>Duración<select id="du"><option>60</option><option>90</option><option>120</option></select></label><label>Equipo o empresa<input id="eq" placeholder="Nombre del equipo"></label></div>
+ <div class="steps" id="st">${ETP.map(e=>`<span title="${esc(e[1])}">${e[0]}</span>`).join("")}</div><div class="big" id="rel">01:30</div><p class="sub" id="ay" style="text-align:center">Toque ▶ para empezar. La pantalla le indica en qué parte debería ir.</p>
+ <p style="text-align:center"><button class="btn" id="go">▶ Empezar pitch</button> <button class="btn sec" id="rs">↺</button></p></div>
+ <div class="panel"><h2>🧑‍⚖️ Evaluación del jurado (1 = inicial, 2 = intermedio, 3 = avanzado)</h2><div id="rb"></div><p><button class="btn" id="gu">💾 Guardar evaluación</button></p><div id="hist"></div></div>`);
+ $("#du").value=String(D.seg);let it=null,fin=0;
+ const pinta=r=>{$("#rel").textContent=String(Math.floor(r/60)).padStart(2,"0")+":"+String(r%60).padStart(2,"0");const k=Math.min(ETP.length-1,Math.floor((D.seg-r)/(D.seg/ETP.length)));$$("#st span").forEach((s,i)=>s.classList.toggle("on",it&&i===k));if(it)$("#ay").textContent="Ahora: "+ETP[k][0]+" · "+ETP[k][1]};
+ $("#du").onchange=()=>{D.seg=+$("#du").value;guardar();pinta(D.seg)};pinta(D.seg);
+ $("#go").onclick=()=>{if(it)return;fin=Date.now()+D.seg*1000;it=setInterval(()=>{const r=Math.max(0,Math.round((fin-Date.now())/1000));pinta(r);if(!r){clearInterval(it);it=null;$("#ay").textContent="⏰ ¡Tiempo! Ahora el jurado evalúa.";$$("#st span").forEach(s=>s.classList.remove("on"))}},250)};
+ $("#rs").onclick=()=>{clearInterval(it);it=null;pinta(D.seg);$("#ay").textContent="Listo para empezar."};
+ $("#rb").innerHTML=`<table><tr><th>Criterio</th><th>Puntaje</th></tr>${RUB.map((c,i)=>`<tr><td>${c}</td><td><select data-r="${i}"><option>1</option><option selected>2</option><option>3</option></select></td></tr>`).join("")}</table>`;
+ const h=()=>{$("#hist").innerHTML=D.ev.length?`<h3>🏆 Ranking</h3><table><tr><th>Equipo</th><th>Puntos</th><th>%</th></tr>${D.ev.slice().sort((a,b)=>b.p-a.p).map(e=>`<tr><td>${esc(e.n)}</td><td>${e.p} / ${RUB.length*3}</td><td>${num(100*e.p/(RUB.length*3))} %</td></tr>`).join("")}</table><p><button class="btn sec sm" id="bh">🧽 Borrar ranking</button></p>`:"";if($("#bh"))$("#bh").onclick=()=>{if(confirm("¿Borrar el ranking?")){D.ev=[];guardar();h()}}};
+ $("#gu").onclick=()=>{const n=$("#eq").value.trim()||"Equipo "+(D.ev.length+1),p=$$("#rb select").reduce((a,s)=>a+(+s.value),0);D.ev.push({n,p});guardar();h();logro("pitch",t.xp,"Insignia Orador");toast("Guardado: "+n+" · "+p+" puntos")};h()}
+
+// ── 6. Ruta de trámites ──
+const PASOS=[["Definir el tipo de empresa","Persona física con actividad comercial, sociedad anónima (S.A.) o de responsabilidad limitada (S.R.L.), según el Código de Comercio."],
+ ["Constituir la sociedad ante notario","El notario redacta la escritura (socios, capital, objeto) y la presenta al Registro Nacional; se obtiene la cédula jurídica."],
+ ["Inscribirse ante Hacienda","Inscripción como contribuyente (hoy en la plataforma TRIBU-CR) para renta e IVA, y facturación electrónica."],
+ ["Inscribirse como patrono en la CCSS","Obligatorio antes de contratar personal: cargas sociales y planilla mensual."],
+ ["Póliza de riesgos del trabajo del INS","Seguro obligatorio para las personas trabajadoras (Ley 6727)."],
+ ["Permiso sanitario de funcionamiento","Lo otorga el Ministerio de Salud según el riesgo de la actividad."],
+ ["Patente o licencia municipal","La municipalidad la otorga para operar en su cantón; suele pedir el permiso sanitario y estar al día con impuestos."],
+ ["Abrir la cuenta bancaria y empezar a facturar","Con todo en orden, la empresa opera y emite comprobantes electrónicos."]];
+function tramites(t){const D=dat("tram",{o:null,ok:false});if(!D.o){const a=[...PASOS.keys()];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}D.o=a}
+ marco(t,`<div class="panel"><h2>🧭 Ordene la ruta sugerida</h2><p class="sub">Use ▲ ▼ y toque «Revisar». En la vida real algunos trámites se hacen en paralelo, pero este es un orden lógico recomendado.</p><div class="ord" id="o"></div><p><button class="btn" id="rv">✔️ Revisar</button> <button class="btn sec" id="mz">🔀 Mezclar</button></p><div id="r"></div></div>
+ <div class="panel"><h2>🏛️ Instituciones que debe conocer</h2><div class="grid">${PASOS.map((p,i)=>`<div class="card"><div class="u">Paso ${i+1}</div><h3>${esc(p[0])}</h3><p>${esc(p[1])}</p></div>`).join("")}</div><p class="info">Los requisitos cambian: antes de un trámite real, consulte el sitio oficial de cada institución.</p></div>`);
+ const p=rev=>{$("#o").innerHTML=D.o.map((i,k)=>`<div class="it ${rev?(i===k?"ok":"bad"):""}"><b>${k+1}.</b><span>${esc(PASOS[i][0])}</span><button data-k="${k}" data-d="-1" ${k===0?"disabled":""}>▲</button><button data-k="${k}" data-d="1" ${k===D.o.length-1?"disabled":""}>▼</button></div>`).join("");
+  $$("#o button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,d=+b.dataset.d;[D.o[k],D.o[k+d]]=[D.o[k+d],D.o[k]];guardar();p()})};
+ $("#rv").onclick=()=>{const ok=D.o.filter((i,k)=>i===k).length;p(true);$("#r").innerHTML=`<div class="msg ${ok===8?"ok":"med"}">${ok===8?"🏆 ¡Ruta perfecta! Su empresa ya puede abrir.":ok+" de 8 pasos en su lugar. Revise los marcados en rojo."}</div>`;if(ok===8)logro("tramites",t.xp,"Insignia Formalizador")};
+ $("#mz").onclick=()=>{D.o=null;guardar();tramites(t)};p()}
+
+// ── 7. Licitación SICOP ──
+function licitacion(t){const D=dat("lic",{obj:"Compra de 30 computadoras para el colegio",c:[["Precio",70,"menor"],["Plazo de entrega (días)",20,"menor"],["Experiencia (años)",10,"mayor"]],o:[["Tecno CR S.A.",[18500000,30,8]],["Compu Ya S.R.L.",[17200000,45,3]],["Digital Centro",[19800000,15,12]]]});
+ marco(t,`<div class="panel"><p class="sub">En SICOP las instituciones publican el pliego de condiciones con un sistema de evaluación. Aquí usted es la proveeduría: ajuste los criterios, compare ofertas y adjudique. La suma de los pesos debe dar 100.</p>
+ <label>Objeto de la contratación<input id="obj" value="${esc(D.obj)}"></label><div id="cr"></div><div id="of"></div><div id="res"></div></div>
+ <div class="panel"><h2>📘 Cómo se calcula</h2><p>Si en un criterio gana el <b>menor</b> valor (precio, plazo): puntos = peso × (mejor valor ÷ valor de la oferta). Si gana el <b>mayor</b> (experiencia): puntos = peso × (valor de la oferta ÷ mejor valor). Se adjudica a la oferta con más puntos que cumpla los requisitos (Ley General de Contratación Pública 9986).</p></div>`);
+ const f=()=>{D.obj=$("#obj").value;const sp=D.c.reduce((a,c)=>a+(+c[1]||0),0);
+  $("#cr").innerHTML=`<h3>Criterios <span class="chip ${sp===100?"":"bad"}">Suma: ${sp}</span></h3><table><tr><th>Criterio</th><th>Peso</th><th>Gana el…</th></tr>${D.c.map((c,i)=>`<tr><td>${esc(c[0])}</td><td><input type="number" value="${c[1]}" data-c="${i}"></td><td>${c[2]==="menor"?"menor valor":"mayor valor"}</td></tr>`).join("")}</table>`;
+  const best=D.c.map((c,j)=>{const v=D.o.map(o=>+o[1][j]||0);return c[2]==="menor"?Math.min(...v):Math.max(...v)});
+  const pts=D.o.map(o=>D.c.reduce((a,c,j)=>{const v=+o[1][j]||0;if(!v)return a;return a+(+c[1]||0)*(c[2]==="menor"?best[j]/v:v/best[j])},0));const g=pts.indexOf(Math.max(...pts));
+  $("#of").innerHTML=`<h3>Ofertas</h3><div style="overflow-x:auto"><table><tr><th>Oferente</th>${D.c.map(c=>`<th>${esc(c[0])}</th>`).join("")}<th>Puntos</th></tr>${D.o.map((o,i)=>`<tr style="${i===g?"background:#0f3d27":""}"><td><input value="${esc(o[0])}" data-n="${i}"></td>${o[1].map((v,j)=>`<td><input type="number" value="${v}" data-o="${i}" data-j="${j}"></td>`).join("")}<td><b>${num(pts[i],1)}</b></td></tr>`).join("")}</table></div>`;
+  $("#res").innerHTML=sp===100?`<div class="msg ok">🏆 Se recomienda adjudicar a <b>${esc(D.o[g][0])}</b> con ${num(pts[g],1)} puntos.</div>`:`<div class="msg bad">Los pesos deben sumar 100 para adjudicar.</div>`;
+  if(sp===100)logro("licitacion",t.xp,"Insignia Proveedor público");guardar();
+  $$("#cr input").forEach(e=>e.onchange=()=>{D.c[e.dataset.c][1]=+e.value||0;f()});$$("#of [data-o]").forEach(e=>e.onchange=()=>{D.o[e.dataset.o][1][e.dataset.j]=+e.value||0;f()});$$("#of [data-n]").forEach(e=>e.onchange=()=>{D.o[e.dataset.n][0]=e.value;f()})};
+ $("#obj").oninput=()=>{D.obj=$("#obj").value;guardar()};f()}
+
+// ── 8. Presupuesto de efectivo ──
+const MES=["Enero","Febrero","Marzo","Abril","Mayo","Junio"];
+function caja(t){const D=dat("caja",{si:300000,min:100000,f:[["Ventas al contado","e",[800000,750000,900000,950000,700000,1000000]],["Cobros a clientes","e",[200000,250000,250000,300000,300000,350000]],["Compras de mercadería","s",[450000,500000,520000,600000,480000,550000]],["Salarios y cargas","s",[400000,400000,400000,400000,400000,400000]],["Alquiler y servicios","s",[180000,180000,180000,180000,180000,180000]],["Cuota de préstamo","s",[120000,120000,120000,120000,120000,120000]]]});
+ marco(t,`<div class="panel"><div class="form"><label>Saldo inicial de enero (₡)<input id="si" type="number" value="${D.si}"></label><label>Saldo mínimo deseado (₡)<input id="mn" type="number" value="${D.min}"></label></div><div style="overflow-x:auto" id="tb"></div><div id="gr"></div><div id="ms"></div></div>`);
+ const f=()=>{D.si=+$("#si").value||0;D.min=+$("#mn").value||0;let s=D.si;const fin=[],ini=[];
+  MES.forEach((m,j)=>{ini.push(s);const e=D.f.filter(r=>r[1]==="e").reduce((a,r)=>a+(+r[2][j]||0),0),sa=D.f.filter(r=>r[1]==="s").reduce((a,r)=>a+(+r[2][j]||0),0);s=s+e-sa;fin.push(s)});
+  $("#tb").innerHTML=`<table><tr><th>Concepto</th>${MES.map(m=>`<th>${m}</th>`).join("")}</tr><tr><td><b>Saldo inicial</b></td>${ini.map(v=>`<td>${col(v)}</td>`).join("")}</tr>${D.f.map((r,i)=>`<tr><td>${r[1]==="e"?"➕":"➖"} ${esc(r[0])}</td>${r[2].map((v,j)=>`<td><input type="number" value="${v}" data-i="${i}" data-j="${j}"></td>`).join("")}</tr>`).join("")}<tr><td><b>Saldo final</b></td>${fin.map(v=>`<td style="color:${v<D.min?"#f87171":"#4ade80"};font-weight:800">${col(v)}</td>`).join("")}</tr></table>`;
+  const W=620,H=200,mx=Math.max(...fin,D.min,1),mnv=Math.min(0,...fin),Y=v=>H-20-(H-40)*(v-mnv)/(mx-mnv||1),X=j=>60+j*(W-90)/5;
+  $("#gr").innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%"><line x1="50" y1="${Y(D.min)}" x2="${W-20}" y2="${Y(D.min)}" stroke="#facc15" stroke-dasharray="5 5"/><text x="${W-150}" y="${Y(D.min)-5}" style="fill:#facc15">Saldo mínimo</text><polyline fill="none" stroke="#22d3ee" stroke-width="3" points="${fin.map((v,j)=>X(j)+","+Y(v)).join(" ")}"/>${fin.map((v,j)=>`<circle cx="${X(j)}" cy="${Y(v)}" r="5" fill="${v<D.min?"#ef4444":"#22c55e"}"/><text x="${X(j)-16}" y="${H-4}">${MES[j].slice(0,3)}</text>`).join("")}</svg>`;
+  const malos=MES.filter((m,j)=>fin[j]<D.min);
+  $("#ms").innerHTML=malos.length?`<div class="msg bad">⚠️ Faltante de efectivo en: <b>${malos.join(", ")}</b>. Opciones: negociar plazos con proveedores, acelerar cobros, reducir gastos o un crédito de corto plazo.</div>`:`<div class="msg ok">✅ Su efectivo nunca baja del mínimo. ¡Buena gestión de tesorería!</div>`;
+  $$("#tb input").forEach(e=>e.onchange=()=>{D.f[e.dataset.i][2][e.dataset.j]=+e.value||0;f()});logro("caja",t.xp,"Insignia Tesorero");guardar()};
+ ["si","mn"].forEach(i=>$("#"+i).oninput=f);f()}
+
+// ── 9. Gantt y ruta crítica ──
+function proyecto(t){const D=dat("proy",{a:[["A","Definir la idea y objetivos",2,""],["B","Estudio de mercado",5,"A"],["C","Diseñar el producto",4,"A"],["D","Conseguir proveedores",3,"C"],["E","Plan de mercadeo",3,"B"],["F","Lanzamiento",1,"D,E"]],pert:false});
+ marco(t,`<div class="panel"><p class="sub">Escriba cada actividad con su duración (en días) y sus predecesoras separadas por coma. El simulador calcula inicio y fin tempranos y tardíos, la holgura y la <b>ruta crítica</b> (holgura 0).</p>
+ <div style="overflow-x:auto" id="tb"></div><p><button class="btn sec sm" id="ad">➕ Actividad</button> <label style="display:inline-flex;flex-direction:row;gap:6px;align-items:center"><input type="checkbox" id="pe" ${D.pert?"checked":""}> Modo PERT (optimista, más probable, pesimista)</label></p><div id="r"></div><div id="g"></div></div>`);
+ const f=()=>{const A=D.a.map(r=>({id:(r[0]||"").trim().toUpperCase(),n:r[1],d:D.pert?((+r[4]||0)+4*(+r[2]||0)+(+r[5]||0))/6:(+r[2]||0),p:String(r[3]||"").toUpperCase().split(",").map(x=>x.trim()).filter(Boolean)}));
+  const M={};A.forEach(a=>M[a.id]=a);let err="";
+  const orden=[],vis={},tmp={};const dfs=a=>{if(vis[a.id])return;if(tmp[a.id]){err="Hay un ciclo en las predecesoras.";return}tmp[a.id]=1;a.p.forEach(x=>{if(!M[x])err="La predecesora «"+x+"» no existe.";else dfs(M[x])});tmp[a.id]=0;vis[a.id]=1;orden.push(a)};A.forEach(dfs);
+  if(!err){orden.forEach(a=>{a.es=Math.max(0,...a.p.map(x=>M[x].ef));a.ef=a.es+a.d});const fin=Math.max(...A.map(a=>a.ef));
+   [...orden].reverse().forEach(a=>{const suc=A.filter(b=>b.p.includes(a.id));a.lf=suc.length?Math.min(...suc.map(b=>b.ls)):fin;a.ls=a.lf-a.d;a.h=+(a.ls-a.es).toFixed(2)});
+   const rc=A.filter(a=>Math.abs(a.h)<1e-6).map(a=>a.id);
+   $("#r").innerHTML=`<div class="kpis"><div class="kpi"><span>Duración del proyecto</span><b>${num(fin,1)} días</b></div><div class="kpi"><span>Ruta crítica</span><b>${rc.join(" → ")}</b></div></div>
+   <table><tr><th>Act.</th><th>Dur.</th><th>IT</th><th>FT</th><th>IL</th><th>FL</th><th>Holgura</th></tr>${A.map(a=>`<tr style="${a.h===0?"background:#3b1030":""}"><td>${a.id}</td><td>${num(a.d,1)}</td><td>${num(a.es,1)}</td><td>${num(a.ef,1)}</td><td>${num(a.ls,1)}</td><td>${num(a.lf,1)}</td><td><b>${num(a.h,1)}</b></td></tr>`).join("")}</table><p class="info">IT/FT = inicio y fin más tempranos · IL/FL = inicio y fin más tardíos · Holgura = IL − IT. ${D.pert?"Duración PERT = (a + 4m + b) ÷ 6.":""}</p>`;
+   const W=640,rh=26,H=A.length*rh+30,X=v=>120+(W-140)*v/(fin||1);
+   $("#g").innerHTML=`<h3>📊 Diagrama de Gantt</h3><svg viewBox="0 0 ${W} ${H}" width="100%">${[...Array(Math.ceil(fin)+1).keys()].map(d=>`<line x1="${X(d)}" y1="0" x2="${X(d)}" y2="${H-20}" stroke="#1d2a66"/><text x="${X(d)-3}" y="${H-5}">${d}</text>`).join("")}
+   ${A.map((a,i)=>`<text x="0" y="${i*rh+17}">${a.id} · ${esc(a.n).slice(0,14)}</text><rect x="${X(a.es)}" y="${i*rh+4}" width="${Math.max(2,X(a.ef)-X(a.es))}" height="${rh-8}" rx="5" fill="${a.h===0?"#f472b6":"#22d3ee"}"/>${a.h>0?`<rect x="${X(a.ef)}" y="${i*rh+10}" width="${X(a.ef+a.h)-X(a.ef)}" height="6" fill="#2c3c86"/>`:""}`).join("")}</svg><p class="info">🟪 Rosado = actividad crítica · barra delgada = holgura.</p>`;
+   if(A.length>=5)logro("proyecto",t.xp,"Insignia Gerente de proyecto")}else{$("#r").innerHTML=`<div class="msg bad">${esc(err)}</div>`;$("#g").innerHTML=""}guardar()};
+ const tb=()=>{$("#tb").innerHTML=`<table><tr><th>ID</th><th>Actividad</th>${D.pert?"<th>Más probable (m)</th><th>Predecesoras</th><th>Optimista (a)</th><th>Pesimista (b)</th>":"<th>Duración</th><th>Predecesoras</th>"}<th></th></tr>${D.a.map((r,i)=>`<tr>${(D.pert?[0,1,2,3,4,5]:[0,1,2,3]).map(k=>`<td><input value="${esc(r[k]??(k===4?Math.max(1,(+r[2]||1)-1):k===5?(+r[2]||1)+2:""))}" data-i="${i}" data-k="${k}" ${k===1?'style="min-width:160px"':""}></td>`).join("")}<td><button class="btn sec sm" data-x="${i}">✖</button></td></tr>`).join("")}</table>`;
+  $$("#tb input").forEach(e=>e.onchange=()=>{D.a[e.dataset.i][e.dataset.k]=e.value;f()});$$("#tb [data-x]").forEach(b=>b.onclick=()=>{D.a.splice(+b.dataset.x,1);tb();f()})};
+ $("#ad").onclick=()=>{D.a.push([String.fromCharCode(65+D.a.length),"Nueva actividad",1,""]);tb();f()};
+ $("#pe").onchange=e=>{D.pert=e.target.checked;D.a.forEach(r=>{if(r[4]==null)r[4]=Math.max(1,(+r[2]||1)-1);if(r[5]==null)r[5]=(+r[2]||1)+2});tb();f()};tb();f()}
+
+// ── 10. Auditor de energía ──
+function energia(t){const D=dat("ener",{tar:110,ap:[["Refrigeradora",150,24,30],["Luces (10 bombillos incandescentes)",600,8,26],["Computadora",120,8,26],["Aire acondicionado",1200,6,26],["Cafetera",900,1,26]]});
+ marco(t,`<div class="panel"><p class="sub">Consumo (kWh) = potencia (W) × horas al día × días ÷ 1 000. Costo = kWh × tarifa. La tarifa es un ejemplo: consulte la vigente de su distribuidora (ICE, CNFL u otra) aprobada por ARESEP.</p>
+ <label style="max-width:260px">Tarifa de ejemplo (₡ por kWh)<input id="tar" type="number" value="${D.tar}"></label><div style="overflow-x:auto" id="tb"></div><p><button class="btn sec sm" id="ad">➕ Aparato</button></p><div id="r"></div></div>
+ <div class="panel"><h2>💡 ¿Qué pasa si…?</h2><p>Cambio los bombillos incandescentes de 60 W por LED de 9 W (ahorran cerca del 85 %), apago el aire una hora antes y desconecto equipos en espera. Toque el botón para simular.</p><p><button class="btn" id="eco">🌱 Aplicar medidas de ahorro</button></p><div id="aho"></div></div>`);
+ const calc=ap=>ap.reduce((a,r)=>a+(+r[1]||0)*(+r[2]||0)*(+r[3]||0)/1000,0);
+ const f=()=>{D.tar=+$("#tar").value||0;const tot=calc(D.ap);
+  $("#tb").innerHTML=`<table><tr><th>Aparato</th><th>Potencia (W)</th><th>Horas/día</th><th>Días/mes</th><th>kWh/mes</th><th>₡/mes</th><th></th></tr>${D.ap.map((r,i)=>{const k=(+r[1]||0)*(+r[2]||0)*(+r[3]||0)/1000;return`<tr><td><input value="${esc(r[0])}" data-i="${i}" data-k="0"></td>${[1,2,3].map(j=>`<td><input type="number" value="${r[j]}" data-i="${i}" data-k="${j}"></td>`).join("")}<td>${num(k,1)}</td><td>${col(k*D.tar)}</td><td><button class="btn sec sm" data-x="${i}">✖</button></td></tr>`}).join("")}</table>`;
+  const mx=D.ap.reduce((a,r)=>{const k=(+r[1]||0)*(+r[2]||0)*(+r[3]||0);return k>a[1]?[r[0],k]:a},["",0]);
+  $("#r").innerHTML=`<div class="kpis"><div class="kpi"><span>Consumo mensual</span><b>${num(tot,1)} kWh</b></div><div class="kpi"><span>Costo mensual</span><b>${col(tot*D.tar)}</b></div><div class="kpi"><span>Costo anual</span><b>${col(tot*D.tar*12)}</b></div></div>${mx[1]?`<div class="msg med">🔍 El que más consume: <b>${esc(mx[0])}</b>. Empiece por ahí.</div>`:""}`;
+  $$("#tb input").forEach(e=>e.onchange=()=>{D.ap[e.dataset.i][e.dataset.k]=e.dataset.k==="0"?e.value:(+e.value||0);f()});$$("#tb [data-x]").forEach(b=>b.onclick=()=>{D.ap.splice(+b.dataset.x,1);f()});guardar()};
+ $("#tar").oninput=f;$("#ad").onclick=()=>{D.ap.push(["Nuevo aparato",100,1,26]);f()};
+ $("#eco").onclick=()=>{const nu=D.ap.map(r=>{const n=String(r[0]).toLowerCase();let w=+r[1]||0,h=+r[2]||0;if(n.includes("incandesc")||n.includes("bombill")||n.includes("luces"))w=w*0.15;if(n.includes("aire"))h=Math.max(0,h-1);return[r[0],w*0.97,h,r[3]]});const a=calc(D.ap),b=calc(nu);
+  $("#aho").innerHTML=`<div class="kpis"><div class="kpi"><span>Ahorro mensual</span><b>${num(a-b,1)} kWh</b></div><div class="kpi"><span>Ahorro en colones al año</span><b>${col((a-b)*D.tar*12)}</b></div><div class="kpi"><span>Reducción</span><b>${a?num(100*(a-b)/a,1):0} %</b></div></div>`;logro("energia",t.xp,"Insignia Eco-gestor")};f()}
+
+// ── 11. Rueda de la vida ──
+const AREAS=["Salud","Estudios","Familia","Amistades","Dinero","Diversión","Crecimiento personal","Propósito"];
+function vida(t){const D=dat("vida",{v:[7,6,8,7,5,6,6,7],metas:""});
+ marco(t,`<div class="panel"><div class="form">${AREAS.map((a,i)=>`<label>${a}: <b id="v${i}">${D.v[i]}</b><input type="range" min="1" max="10" value="${D.v[i]}" data-i="${i}"></label>`).join("")}</div><div id="rd" style="max-width:420px;margin:auto"></div><div id="an"></div></div>
+ <div class="panel"><h2>🎯 Mis metas SMART</h2><p class="sub">Específica, Medible, Alcanzable, Relevante y con Tiempo. Ej.: «Ahorrar ₡5 000 por semana durante 20 semanas para comprar mis herramientas de trabajo».</p><textarea id="mt" placeholder="Escriba 2 o 3 metas para las áreas más bajas…">${esc(D.metas)}</textarea></div>`);
+ const f=()=>{const R=150,C=180,n=AREAS.length,pt=(i,r)=>[C+r*Math.sin(2*Math.PI*i/n),C-r*Math.cos(2*Math.PI*i/n)];
+  $("#rd").innerHTML=`<svg viewBox="0 0 360 360" width="100%">${[2,4,6,8,10].map(k=>`<polygon points="${AREAS.map((a,i)=>pt(i,R*k/10).join(",")).join(" ")}" fill="none" stroke="#2c3c86"/>`).join("")}<polygon points="${D.v.map((v,i)=>pt(i,R*v/10).join(",")).join(" ")}" fill="rgba(167,139,250,.35)" stroke="#a78bfa" stroke-width="3"/>${AREAS.map((a,i)=>{const[x,y]=pt(i,R+16);return`<text x="${x}" y="${y}" text-anchor="middle" style="fill:#eef2ff;font-weight:700">${a}</text>`}).join("")}</svg>`;
+  const lo=AREAS.filter((a,i)=>D.v[i]===Math.min(...D.v)),prom=D.v.reduce((a,b)=>a+b,0)/n;
+  $("#an").innerHTML=`<div class="kpis"><div class="kpi"><span>Equilibrio promedio</span><b>${num(prom,1)} / 10</b></div><div class="kpi"><span>Área para mejorar</span><b>${lo.join(", ")}</b></div></div>`;guardar()};
+ $$("input[type=range]").forEach(e=>e.oninput=()=>{D.v[e.dataset.i]=+e.value;$("#v"+e.dataset.i).textContent=e.value;f()});
+ $("#mt").oninput=e=>{D.metas=e.target.value;guardar();if(D.metas.length>60)logro("vida",t.xp,"Insignia Visionario")};f()}
+
+// ── 12. Mini Big Data ──
+function datos(t){
+ let h=20261209;const r=()=>{h=(h*1103515245+12345)%2147483648;return h/2147483648};
+ const PR=[["Batido",1800],["Empanada",900],["Café",1200],["Combo desayuno",2500],["Galleta",600]],PV=["San José","Cartago","Heredia","Alajuela","Limón","Puntarenas","Guanacaste"],CN=["Tienda","WhatsApp","App","Feria"],MS=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Set","Oct","Nov","Dic"];
+ const V=[];for(let i=0;i<600;i++){const p=PR[r()*PR.length|0],m=r()*12|0,c=CN[r()<.35?0:r()<.55?1:r()<.8?2:3],pv=PV[Math.min(6,Math.floor(Math.pow(r(),1.6)*7))],q=1+(r()*4|0)+(m===10||m===11?2:0)+(c==="App"&&p[0]==="Combo desayuno"?2:0);V.push({p:p[0],m,c,pv,q,t:q*p[1]})}
+ const F={p:"",pv:"",c:""};
+ marco(t,`<div class="panel"><p class="sub">Datos simulados de 600 ventas de «DesayunaYa» en todo el país. Filtre y descubra patrones: ¿qué se vende más?, ¿cuándo?, ¿por cuál canal?</p>
+ <div class="form"><label>Producto<select data-f="p"><option value="">Todos</option>${PR.map(p=>`<option>${p[0]}</option>`).join("")}</select></label><label>Provincia<select data-f="pv"><option value="">Todas</option>${PV.map(p=>`<option>${p}</option>`).join("")}</select></label><label>Canal<select data-f="c"><option value="">Todos</option>${CN.map(p=>`<option>${p}</option>`).join("")}</select></label></div>
+ <div class="kpis" id="k"></div><div class="grid" id="gs"></div></div>
+ <div class="panel"><h2>🕵️ Retos de analista</h2><ol><li>¿En qué meses suben las ventas? ¿Por qué cree que pasa?</li><li>¿Qué canal vende más combos de desayuno?</li><li>¿En qué provincia conviene abrir el próximo punto de venta?</li><li>Con lo que descubrió, escriba una decisión de negocio.</li></ol><textarea id="dec" placeholder="Mi decisión de negocio basada en datos…">${esc(dat("datos",{d:""}).d)}</textarea></div>`);
+ const barras=(tit,obj,orden)=>{const ks=orden||Object.keys(obj).sort((a,b)=>obj[b]-obj[a]),mx=Math.max(1,...ks.map(k=>obj[k]||0)),W=320,rh=22;return`<div class="card"><h3>${tit}</h3><svg viewBox="0 0 ${W} ${ks.length*rh+6}" width="100%">${ks.map((k,i)=>{const w=(W-150)*(obj[k]||0)/mx;return`<text x="0" y="${i*rh+15}">${k}</text><rect x="95" y="${i*rh+3}" width="${w}" height="${rh-7}" rx="4" fill="#22d3ee"/><text x="${100+w}" y="${i*rh+15}" style="fill:#fff">${num((obj[k]||0)/1000)}k</text>`}).join("")}</svg></div>`};
+ const f=()=>{const S=V.filter(v=>(!F.p||v.p===F.p)&&(!F.pv||v.pv===F.pv)&&(!F.c||v.c===F.c));const sum=(k)=>S.reduce((a,v)=>(a[v[k]]=(a[v[k]]||0)+v.t,a),{});
+  const tot=S.reduce((a,v)=>a+v.t,0),u=S.reduce((a,v)=>a+v.q,0),pm=sum("m"),pmo={};MS.forEach((m,i)=>pmo[m]=pm[i]||0);
+  $("#k").innerHTML=`<div class="kpi"><span>Ventas</span><b>${col(tot)}</b></div><div class="kpi"><span>Unidades</span><b>${num(u)}</b></div><div class="kpi"><span>Transacciones</span><b>${S.length}</b></div><div class="kpi"><span>Ticket promedio</span><b>${col(S.length?tot/S.length:0)}</b></div>`;
+  $("#gs").innerHTML=barras("📅 Por mes",pmo,MS)+barras("🛒 Por producto",sum("p"))+barras("📍 Por provincia",sum("pv"))+barras("📲 Por canal",sum("c"))};
+ $$("[data-f]").forEach(s=>s.onchange=()=>{F[s.dataset.f]=s.value;f()});$("#dec").oninput=e=>{dat("datos",{d:""}).d=e.target.value;guardar();if(e.target.value.length>40)logro("datos",t.xp,"Insignia Analista de datos")};f()}
+
+const VISTAS={ideas,mercado,canvas,equilibrio,pitch,tramites,licitacion,caja,proyecto,energia,vida,datos};
+function ruta(){TOCO=false;const h=location.hash.replace(/^#\/?/,""),t=T.find(x=>x.id===h);if(t&&abierta(t))VISTAS[t.id](t);else inicio();scrollTo({top:0})}
+(async()=>{const AB=await abierto2027();
+ if(!SES||!(ES_DOCENTE||(AB&&SES.role==="estudiante"))){$("#app").innerHTML=`<div class="panel"><h2>🔒 EmprendeLab</h2><p class="sub">${SES?"Este laboratorio se abre en 2027. Tu profe te avisará.":"Entra desde la plataforma con tu usuario."}</p><a class="btn" href="index.html">Ir a la plataforma</a></div>`;return}
+ try{AP=await leerAperturas()}catch(e){}barra();addEventListener("hashchange",ruta);ruta()})();
+</script>
+<script src="js/volver-plataforma.js?v=20261202a"></script>
+</body>
+</html>

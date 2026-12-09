@@ -75,6 +75,7 @@ const HERRAMIENTAS_2027 = [
   ["tiradera.html", "🎤 La Tiradera", "Estrategia", ["Undécimo"]],
   ["seguros.html", "🛡️ Misión Seguros", "Estrategia", ["Undécimo"]],
   ["auditoria.html", "🔎 Auditoría (todo en uno: misión, clases, NIA, caso Valle Sereno, AuditPro)", "Simulador", ["Duodécimo"]],
+  ["gestion-empresarial-lab.html", "🚀 EmprendeLab: 12 herramientas de Gestión empresarial (ideas, Canvas, mercado, pitch, SICOP, Gantt, Big Data…)", "Simulador", ["Undécimo"]],
   ["memoria.html", "🧠 Memoria Contable", "Estrategia", []],
   ["simulador-b2b.html", "🤝 ContaRed · Simulador B2B", "Simulador", []],
   ["planeamiento.html", "📘 Planeamiento didáctico (del docente)", "Apoyo", []]
