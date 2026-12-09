@@ -49,7 +49,7 @@ table{border-collapse:collapse;width:100%;font-size:.86rem;margin:6px 0}th,td{bo
 </head>
 <body>
 <header><img src="img/logo-ctp-mercedes-norte.png" alt="Escudo del CTP Mercedes Norte" width="34" height="48">
-<div><h1>🔎 Auditoría <span class="pill">2027 · solo profe</span></h1><p>Todo en un solo lugar: plan del MEP, clases, las NIA, exposición, trabajos, caso Valle Sereno y AuditPro</p></div></header>
+<div><h1>🔎 Auditoría <span class="pill">2027 · solo profe</span></h1><p>Todo en un solo lugar: misión, clases, las NIA, exposición, trabajos, caso Valle Sereno y AuditPro</p></div></header>
 <nav class="sec" id="nav"></nav>
 <main id="app"><p class="muted">Cargando…</p></main>
 <div id="expo" role="dialog" aria-label="Modo exposición"><div class="bar"><i id="xbar"></i></div><div class="top"><b id="xtit"></b><span id="xnum"></span><button id="xfs">⛶ Pantalla completa</button><button id="xcer">✕ Cerrar</button></div><div class="slide" id="xsl"></div><div class="nav"><button id="xant">← Anterior</button><button id="xsig">Siguiente →</button></div></div>
@@ -64,7 +64,7 @@ var U=window.AUD_UNIDADES||[],L=[];U.forEach(function(u){u.lecciones.forEach(fun
 var esc=function(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var sinTag=function(t){var d=document.createElement("div");d.innerHTML=t;return d.textContent};
 var lec=function(id){return L.find(function(l){return l.id===id})};
-var SECC=[["inicio","🏠 Inicio"],["mision","🎮 Misión Auditoría"],["clases","📘 Clases"],["nia","📏 Las NIA"],["exponer","🎤 Exponer"],["trabajos","✍️ Trabajos"],["caso","🏛️ Caso Valle Sereno"],["lab","🧭 Brújula y Laboratorio"],["practicas","📝 Prácticas"],["prueba","🧪 Prueba escrita"],["plan","🗂️ Planeamiento"],["material","📚 Material"]];
+var SECC=[["inicio","🏠 Inicio"],["mision","🎮 Misión Auditoría"],["clases","📘 Clases"],["nia","📏 Las NIA"],["exponer","🎤 Exponer"],["trabajos","✍️ Trabajos"],["caso","🏛️ Caso Valle Sereno"],["lab","🧭 Brújula y Laboratorio"],["practicas","📝 Prácticas"],["material","📚 Material"]];
 function reparto(m){var c=m<=30?[8,7,12,3]:m<=35?[10,8,13,4]:m<=40?[12,8,15,5]:[12,10,18,5];var t=c.reduce(function(a,b){return a+b},0);c[2]+=m-t;return c}
 function horas(m){return String(Math.round(m/60*10)/10).replace(".",",")}
 
@@ -80,8 +80,6 @@ function inicio(){
    ["caso","🏛️","Caso Valle Sereno","Auditoría completa de una municipalidad ficticia: hallazgos, matriz de riesgos y papeles de trabajo."],
    ["lab","🧭","Brújula y Laboratorio","La Brújula (metodología paso a paso) y el Laboratorio AuditCity para practicar con datos."],
    ["practicas","📝","Prácticas de marque con X","4 prácticas de 25 preguntas (100 en total). Al responder se ve la respuesta, la explicación y la fuente."],
-   ["prueba","🧪","Prueba escrita","40 de selección, correspondencia de 5 y un caso de desarrollo con escala. Tabla de especificaciones, clave y fuente de cada ítem."],
-   ["plan","🗂️","Planeamiento didáctico","Plan de práctica pedagógica (formato MEP) de los 5 resultados de aprendizaje, con indicadores y escalas."],
    ["material","📚","Material de apoyo","Las fuentes con que se cotejó todo: NIA, Ley 8292, COSO, libros, circulares del Colegio y presentaciones."]]
   .map(function(t){return'<a class="tile" href="#'+t[0]+'"><span>'+t[1]+'</span><b>'+t[2]+'</b><p>'+t[3]+'</p></a>'}).join("")+'</div>';
 }
@@ -206,8 +204,6 @@ function ruta(){
   else if(sec==="lab")marco("auditpro.html","AuditPro CTP: La Brújula y el Laboratorio AuditCity.");
   else if(sec==="nia")marco("nia-auditoria.html"+(arg?"#/"+arg:""),"Las NIA del programa: 17 apartados de 20 minutos (vista del estudiante, también para proyectar).");
   else if(sec==="practicas")marco("practicas-auditoria.html","Prácticas de marque con X (vista del estudiante).");
-  else if(sec==="prueba")prueba();
-  else if(sec==="plan")plan(arg);
   else if(sec==="material")material();
   if(sec!=="exponer")document.getElementById("expo").classList.remove("on");
   if(!esL||sec!=="clases")scrollTo(0,0);
