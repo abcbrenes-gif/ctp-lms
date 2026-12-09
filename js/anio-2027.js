@@ -74,9 +74,7 @@ const HERRAMIENTAS_2027 = [
   ["iva-150.html", "🧾 Declaración del IVA · Formulario 150", "Simulador", ["Undécimo"]],
   ["tiradera.html", "🎤 La Tiradera", "Estrategia", ["Undécimo"]],
   ["seguros.html", "🛡️ Misión Seguros", "Estrategia", ["Undécimo"]],
-  ["auditoria.html", "🔎 Auditoría (misión, clases, exposición, trabajos)", "Estrategia", ["Duodécimo"]],
-  ["auditpro.html", "🔍 AuditPro CTP", "Simulador", ["Duodécimo"]],
-  ["auditoria-integral.html", "🗂️ Auditoría integral · caso simulado", "Simulador", ["Duodécimo"]],
+  ["auditoria.html", "🔎 Auditoría (todo en uno: misión, clases, NIA, caso Valle Sereno, AuditPro)", "Simulador", ["Duodécimo"]],
   ["memoria.html", "🧠 Memoria Contable", "Estrategia", []],
   ["simulador-b2b.html", "🤝 ContaRed · Simulador B2B", "Simulador", []],
   ["planeamiento.html", "📘 Planeamiento didáctico (del docente)", "Apoyo", []]

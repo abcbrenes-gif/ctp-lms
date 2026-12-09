@@ -49,7 +49,7 @@ table{border-collapse:collapse;width:100%;font-size:.86rem;margin:6px 0}th,td{bo
 </head>
 <body>
 <header><img src="img/logo-ctp-mercedes-norte.png" alt="Escudo del CTP Mercedes Norte" width="34" height="48">
-<div><h1>🔎 Auditoría <span class="pill">2027 · solo profe</span></h1><p>Todo en un solo lugar: plan del MEP, clases, exposición, trabajos, caso y laboratorio</p></div></header>
+<div><h1>🔎 Auditoría <span class="pill">2027 · solo profe</span></h1><p>Todo en un solo lugar: plan del MEP, clases, las NIA, exposición, trabajos, caso Valle Sereno y AuditPro</p></div></header>
 <nav class="sec" id="nav"></nav>
 <main id="app"><p class="muted">Cargando…</p></main>
 <div id="expo" role="dialog" aria-label="Modo exposición"><div class="bar"><i id="xbar"></i></div><div class="top"><b id="xtit"></b><span id="xnum"></span><button id="xfs">⛶ Pantalla completa</button><button id="xcer">✕ Cerrar</button></div><div class="slide" id="xsl"></div><div class="nav"><button id="xant">← Anterior</button><button id="xsig">Siguiente →</button></div></div>
@@ -64,7 +64,7 @@ var U=window.AUD_UNIDADES||[],L=[];U.forEach(function(u){u.lecciones.forEach(fun
 var esc=function(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
 var sinTag=function(t){var d=document.createElement("div");d.innerHTML=t;return d.textContent};
 var lec=function(id){return L.find(function(l){return l.id===id})};
-var SECC=[["inicio","🏠 Inicio"],["mision","🎮 Misión Auditoría"],["clases","📘 Clases"],["exponer","🎤 Exponer"],["trabajos","✍️ Trabajos"],["caso","🏛️ Caso Valle Sereno"],["lab","🧭 Brújula y Laboratorio"],["practicas","📝 Prácticas"],["prueba","🧪 Prueba escrita"],["plan","🗂️ Planeamiento"],["material","📚 Material"]];
+var SECC=[["inicio","🏠 Inicio"],["mision","🎮 Misión Auditoría"],["clases","📘 Clases"],["nia","📏 Las NIA"],["exponer","🎤 Exponer"],["trabajos","✍️ Trabajos"],["caso","🏛️ Caso Valle Sereno"],["lab","🧭 Brújula y Laboratorio"],["practicas","📝 Prácticas"],["prueba","🧪 Prueba escrita"],["plan","🗂️ Planeamiento"],["material","📚 Material"]];
 function reparto(m){var c=m<=30?[8,7,12,3]:m<=35?[10,8,13,4]:m<=40?[12,8,15,5]:[12,10,18,5];var t=c.reduce(function(a,b){return a+b},0);c[2]+=m-t;return c}
 function horas(m){return String(Math.round(m/60*10)/10).replace(".",",")}
 
@@ -73,6 +73,7 @@ function inicio(){
   var tot=L.reduce(function(a,l){return a+l.min},0);
   app.innerHTML='<section class="card"><h2>¿Qué quiere hacer?</h2><p class="muted">'+U.length+' unidades · '+L.length+' lecciones de 30 a 45 minutos · '+horas(tot)+' horas reloj. Todo sale del programa de estudio del MEP.</p></section><div class="grid">'+
   [["mision","🎮","Misión Auditoría (estudiantes)","Versión interactiva: 40 misiones con retos, XP, rachas, estrellas e insignias. Una misión por lección."],
+   ["nia","📏","Las NIA (17 × 20 min)","Un apartado por cada NIA del programa, actualizado a 2026: enganche, lo esencial, ejemplo tico, práctica y cierre, con reloj de 20 minutos."],
    ["clases","📘","Preparar la clase","Plan de cada lección: indicador, tiempos, explicación, práctica, cierre y escala de desempeño."],
    ["exponer","🎤","Exponer en el proyector","Diapositivas de cada lección, a pantalla completa, con las respuestas del cierre ocultas."],
    ["trabajos","✍️","Trabajos de los estudiantes","Hoja de trabajo de cada lección, lista para imprimir o proyectar, con su escala de desempeño."],
@@ -203,6 +204,7 @@ function ruta(){
   else if(sec==="trabajos"){if(esL)hoja(esL);else listaLecciones("trabajos",arg,"Escoja la lección para ver o imprimir la hoja de trabajo de los estudiantes.")}
   else if(sec==="caso")marco("auditoria-integral.html","Auditoría completa de la Municipalidad de Valle Sereno (entidad ficticia).");
   else if(sec==="lab")marco("auditpro.html","AuditPro CTP: La Brújula y el Laboratorio AuditCity.");
+  else if(sec==="nia")marco("nia-auditoria.html"+(arg?"#/"+arg:""),"Las NIA del programa: 17 apartados de 20 minutos (vista del estudiante, también para proyectar).");
   else if(sec==="practicas")marco("practicas-auditoria.html","Prácticas de marque con X (vista del estudiante).");
   else if(sec==="prueba")prueba();
   else if(sec==="plan")plan(arg);
