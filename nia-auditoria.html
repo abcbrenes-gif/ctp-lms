@@ -47,6 +47,11 @@ textarea{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--li
 .res p{border-radius:10px;padding:9px 12px;margin:8px 0}.res p.bien{background:var(--green-s)}.res p.mal{background:var(--red-s)}.res p.med{background:#4a3a10}
 .nums{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.nums span{background:var(--sf2);border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
 .tri{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.tri span{background:var(--sf2);border-radius:99px;padding:4px 12px;font-weight:700}
+.lect-cta{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(135deg,#3b2a85,#1b2655);border:1px solid var(--acc);border-radius:18px;padding:12px 16px;margin:10px 0}
+.lect{background:var(--sf);border:1px solid var(--line);border-radius:20px;padding:22px 26px;line-height:1.7}.lect h1{margin-top:4px}.lect .n{color:var(--acc);font-weight:800;font-size:.78rem;letter-spacing:.08em}
+.lect section{margin:18px 0}.lect h2{font-size:1.2rem;border-bottom:2px solid var(--acc);padding-bottom:4px}.lect h2 small{font-weight:500;color:var(--mut);font-size:.8rem}
+table.lt{width:100%;border-collapse:collapse;font-size:.93rem}table.lt th,table.lt td{border:1px solid var(--line);padding:7px 10px;vertical-align:top;text-align:left}table.lt th{background:var(--sf2);width:28%}table.lt.voc th{width:auto}
+.lect .caso{background:var(--bg2);border-left:5px solid var(--acc);border-radius:14px;padding:6px 16px}.rec li{margin:6px 0;font-weight:700}.linea{border-bottom:1px dashed var(--line);height:28px}
 table.cru{border-collapse:collapse;margin:8px auto}table.cru td{width:34px;height:34px;padding:0;position:relative;border:1px solid #5a6aa8;background:#fff}table.cru td.neg{background:transparent;border:0}
 table.cru td i{position:absolute;top:1px;left:2px;font-size:9px;font-style:normal;color:#334;font-weight:700;z-index:1}
 table.cru input{width:100%;height:100%;border:0;background:transparent;text-align:center;font:800 17px Inter,system-ui;color:#0d1430;text-transform:uppercase;padding-top:4px}table.cru input:focus{outline:3px solid var(--blue);background:#e8f0ff}
@@ -54,7 +59,7 @@ table.cru td.bien{background:#c9f7d6}table.cru td.mal{background:#ffd0d0}
 .pistas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.pistas h4{margin:8px 0 2px}.pistas ul{padding-left:18px}.pistas li{margin:4px 0;font-size:.93rem}
 .blk h3{margin:18px 0 4px;color:var(--acc)}
 .lema{font-size:1.15rem;font-weight:800;color:var(--acc)}
-@media print{.pasos .pz{display:block!important}.carta .re{display:block}.carta{background:#fff;color:#000}table.cru td{border-color:#000}table.cru input{color:#000}.top,.reloj,.navp,.noprint{display:none!important}body{background:#fff;color:#000}b{color:#000}.blk,.q,.vig{background:#fff;border-color:#999;color:#000}.opt{background:#fff;color:#000}.resp{display:block;background:#eee}.lema,.chip.t{color:#000}}
+@media print{.lect{border:0;padding:0;font-size:11.5pt;background:#fff;color:#000}.lect h2{border-color:#333;break-after:avoid}.lect section{break-inside:auto}table.lt th,table.lt td{border-color:#999;color:#000;background:#fff}.lect .caso{background:#f3f3f3}.lect .n{color:#333}.linea{border-color:#999}.pasos .pz{display:block!important}.carta .re{display:block}.carta{background:#fff;color:#000}table.cru td{border-color:#000}table.cru input{color:#000}.top,.reloj,.navp,.noprint{display:none!important}body{background:#fff;color:#000}b{color:#000}.blk,.q,.vig{background:#fff;border-color:#999;color:#000}.opt{background:#fff;color:#000}.resp{display:block;background:#eee}.lema,.chip.t{color:#000}}
 </style>
 <script src="js/ver-como.js?v=20261202a"></script>
 </head>
@@ -64,6 +69,9 @@ table.cru td.bien{background:#c9f7d6}table.cru td.mal{background:#ffd0d0}
 <script src="js/nia-datos.js?v=20261209b"></script>
 <script src="js/nia-practica.js?v=20261209b"></script>
 <script src="js/nia-ampliado.js?v=20261209a"></script>
+<script src="js/nia-lectura-1.js?v=20261211a"></script>
+<script src="js/nia-lectura-2.js?v=20261211a"></script>
+<script src="js/nia-lectura-3.js?v=20261211a"></script>
 <script src="js/abierto-2027.js?v=20261208g"></script>
 <script src="js/aperturas.js?v=20261209c"></script>
 <script>
@@ -76,7 +84,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const D=(window.NIA_DATOS||[]).map(n=>{const x=(window.NIA_PRAC||{})[n.id]||{};return{...n,
   prac:n.prac.concat((x.x||[]).map(a=>({q:a[0],o:a[1],c:a[2],fb:a[3]}))),vf:(x.vf||[]).map(a=>({q:a[0],v:a[1],fb:a[2]})),voc:(x.voc||[]).map(a=>({w:a[0],p:a[1]}))}});
 const T=window.NIA_TIEMPOS||[],L="abcd",COL=["#ffd43b","#4c8dff","#a78bfa","#22c55e","#fb923c"],ICO=["⚡","🧠","🇨🇷","✍️","🎯"];
-let AB=new Set();const abierta=n=>AB.has(n.id);
+let AB=new Set(),APC=[];const abierta=n=>AB.has(n.id);
 const CLAVE="ctp_nia_auditoria_v1_"+((SES&&SES.id)||"anon");
 let EST={};try{EST=JSON.parse(localStorage.getItem(CLAVE)||"{}")}catch(e){}
 const guardar=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(EST))}catch(e){}};
@@ -132,7 +140,7 @@ function lista(){
   ${ES_DOCENTE?`<p class="sub">👩‍🏫 Estudiantes: ${AB.size} de ${D.length} NIA abiertas. Se abren o cierran en Auditoría → 🔓 Abrir a estudiantes.</p>`:""}
   <div class="grid">${D.map(n=>{if(!ES_DOCENTE&&!abierta(n))return`<div class="card" style="opacity:.55"><div class="n">${esc(n.num)}</div><h3>🔒 ${esc(n.tit)}</h3><p>Se abre cuando tu profe lo indique.</p></div>`;const r=est(n.id),h=Object.keys(r.r).length+Object.keys(r.vf||{}).length,a=totalOk(n),tt=totalItems(n);return`<div class="card"><div class="n">${esc(n.num)} · ⏱️ ${T.reduce((a,b)=>a+b[1],0)} min${ES_DOCENTE?(abierta(n)?" · 🔓 abierta":" · 🔒 cerrada"):""}</div><h3>${esc(n.tit)}</h3><p>Programa: ${esc(n.prog)}</p>
   <div class="prog"><span style="width:${Math.round(100*a/tt)}%"></span></div><p>${a} de ${tt} logrados · ${n.prac.length} X · ${n.vf.length} V/F · crucigrama de ${n.voc.length}</p>
-  <a class="btn" href="#/${n.id}">${h?"Continuar":"Empezar"} ▶</a></div>`}).join("")}</div>`;
+  <span><a class="btn" href="#/${n.id}">${h?"Continuar":"Empezar"} ▶</a> ${(window.NIA_LECT||{})[n.id]?`<a class="btn sec" href="#/lectura/${n.id}">📖 Lectura</a>`:""}</span></div>`}).join("")}</div>`;
 }
 
 let reloj=null;
@@ -155,6 +163,7 @@ function detalle(n,i){
     `<p class="lema">«${esc(n.cierre)}»</p><div class="q"><div class="e">🎟️ Boleto de salida: ${esc(n.ticket)}</div><textarea id="ticket" placeholder="Respuesta corta…">${esc(r.ticket||"")}</textarea></div>`
   ];
   $("#app").innerHTML=`<a href="#/">◀ Todas las NIA</a><h1>${esc(n.num)}: ${esc(n.tit)}</h1><p class="sub">Programa: ${esc(n.prog)} · RA ${n.ra}</p>
+  ${(window.NIA_LECT||{})[n.id]?`<div class="lect-cta noprint"><div><b>📖 Lectura completa de la ${esc(n.num)}</b><br><span class="sub">De qué trata, características, caso detective, importancia para la auditoría y la contabilidad, vocabulario, mitos y preguntas (≈ 5 páginas para leer o imprimir).</span></div><a class="btn" href="#/lectura/${n.id}">Leer ▶</a></div>`:""}
   <div class="tiempo noprint">${T.map((t,k)=>`<span data-b="${k}" style="flex:${t[1]};background:${COL[k]}" title="${t[0]}">${t[0]} ${t[1]}′</span>`).join("")}</div>
   <div class="reloj noprint"><button class="btn sm" id="ini">▶ Iniciar ${tot} min</button><span class="chip t" id="tt">${tot}:00</span><span class="chip" id="tb">Listo para empezar</span><span class="chip" id="pun">✅ ${totalOk(n)} / ${totalItems(n)}</span>${ES_DOCENTE?'<button class="btn sec sm" onclick="print()">🖨️ Imprimir</button>':""}</div>
   ${T.map((t,k)=>`<section class="blk" id="b${k}"><h2>${ICO[k]} ${k+1}. ${t[0]}${k===2?" en Costa Rica":""}<span class="min">${k===3?"6 min en clase · completa ≈ 35 min":t[1]+" min"}</span></h2>${bloques[k]}</section>`).join("")}
@@ -268,11 +277,36 @@ const SIMS={
    el.innerHTML=`<p class="sub">Árbol de decisión del dictamen (NIA 700, 705 y 706): responda las preguntas.</p>${h}${res?`<div class="res"><p class="bien"><b>➡️ ${res[0]}</b><br>${res[1]}</p></div>`:""}<p class="noprint"><button class="btn sec sm" id="or">🔁 Empezar de nuevo</button></p>`;
    el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const k=b.dataset.k;P[k]=b.dataset.v;if(k==="p"){delete P.m;delete P.g}if(k==="m")delete P.g;f()});$("#or").onclick=()=>{delete P.p;delete P.m;delete P.g;f()}};f()}
 };
-function ruta(){if(reloj){clearInterval(reloj);reloj=null}const h=location.hash.replace(/^#\/?/,"");const i=D.findIndex(x=>x.id===h);if(i>=0&&(ES_DOCENTE||abierta(D[i])))detalle(D[i],i);else lista();scrollTo({top:0})}
+
+// ── Lectura completa (pedido del docente, 11-12-2026): combina la lectura nueva con todo lo ya hecho de la NIA ──
+function lectura(n,i){
+  const L=(window.NIA_LECT||{})[n.id],A=(window.NIA_AMP||{})[n.id]||{};if(!L){lista();return}
+  const voc=[...L.vocab];n.voc.forEach(v=>{const w=v.w.charAt(0)+v.w.slice(1).toLowerCase();if(!voc.some(x=>x[0].toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/\s/g,"")===v.w.toLowerCase()))voc.push([w,v.p])});
+  const vis=D.filter(x=>(ES_DOCENTE||abierta(x))&&(window.NIA_LECT||{})[x.id]),iv=vis.indexOf(n),ant=vis[iv-1],sig=vis[iv+1];
+  const pdf=L.rel&&(ES_DOCENTE||APC.includes(L.rel))?`<a class="btn sec sm" href="materia-pdf/${L.rel}-teoria.pdf" target="_blank" rel="noopener">📘 Clase ${L.rel} (PDF de teoría)</a>`:(L.rel?`<span class="chip">📘 Se relaciona con la clase ${L.rel}</span>`:"");
+  $("#app").innerHTML=`<div class="noprint"><a href="#/${n.id}">◀ Volver a la ${esc(n.num)}</a> · <a href="#/">📋 Todas las NIA</a></div>
+  <article class="lect">
+   <header class="lh"><div class="n">📖 LECTURA · AUDITORÍA · DUODÉCIMO</div><h1>${esc(n.num)}: ${esc(n.tit)}</h1><p class="sub">Programa del MEP: ${esc(n.prog)} · Resultado de aprendizaje ${n.ra}</p>
+    <p class="noprint"><button class="btn sm" onclick="print()">🖨️ Imprimir o guardar en PDF</button> ${pdf}</p></header>
+   <section><h2>1. ¿De qué trata? <small>(del idioma NIA al lenguaje real)</small></h2>${L.deque.map(p=>`<p>${p}</p>`).join("")}<p class="idea">${n.idea}</p><div class="vig">📅 ${n.vig}</div></section>
+   <section><h2>2. Características generales</h2><table class="lt">${L.caract.map(c=>`<tr><th>${esc(c[0])}</th><td>${c[1]}</td></tr>`).join("")}</table></section>
+   <section><h2>3. Lo que debe dominar</h2><ul>${n.claves.map(c=>`<li>${c}</li>`).join("")}</ul>${A.amp?`<ol>${A.amp.map(t=>`<li>${t}</li>`).join("")}</ol>`:""}</section>
+   <section class="caso"><h2>4. 🕵️ Caso detective: ${esc(L.caso.emp)}</h2>${L.caso.txt.map(p=>`<p>${p}</p>`).join("")}<p><b>Otro ejemplo en Costa Rica:</b> ${esc(n.ej)}</p></section>
+   <section><h2>5. Importancia de la ${esc(n.num.split(" (")[0])}</h2>${L.imp_nia.map(p=>`<p>${p}</p>`).join("")}</section>
+   <section><h2>6. Importancia para la contabilidad</h2>${L.imp_conta.map(p=>`<p>${p}</p>`).join("")}</section>
+   <section><h2>7. Vocabulario</h2><table class="lt voc"><tr><th>Término</th><th>Significado</th></tr>${voc.map(v=>`<tr><td><b>${esc(v[0])}</b></td><td>${esc(v[1])}</td></tr>`).join("")}</table></section>
+   <section><h2>8. Mitos y errores comunes</h2><table class="lt"><tr><th>❌ Mito</th><th>✅ Realidad</th></tr>${L.mitos.map(m=>`<tr><td>${esc(m[0])}</td><td>${esc(m[1])}</td></tr>`).join("")}</table></section>
+   <section><h2>9. Para recordar</h2><ul class="rec">${L.recordar.map(r=>`<li>${esc(r)}</li>`).join("")}</ul><p class="lema">«${esc(n.cierre)}»</p></section>
+   <section><h2>10. Preguntas de comprensión</h2><ol>${L.preguntas.map(q=>`<li>${esc(q)}<div class="linea"></div></li>`).join("")}</ol><p class="sub noprint">Después de leer, resuelva la práctica de la ${esc(n.num)}: 15 de marque con X, 10 de falso o verdadero, crucigrama y caso.</p></section>
+   <footer class="sub">CTP Mercedes Norte · Contabilidad · Duodécimo · Auditoría. Basado en las NIA del IAASB, versiones vigentes a diciembre de 2026.</footer>
+  </article>
+  <div class="navp noprint">${ant?`<a class="btn sec" href="#/lectura/${ant.id}">◀ Lectura ${esc(ant.num)}</a>`:"<span></span>"}<a class="btn" href="#/${n.id}">✍️ Ir a la práctica</a>${sig?`<a class="btn sec" href="#/lectura/${sig.id}">Lectura ${esc(sig.num)} ▶</a>`:"<span></span>"}</div>`;
+}
+function ruta(){if(reloj){clearInterval(reloj);reloj=null}const h=location.hash.replace(/^#\/?/,"");if(h.startsWith("lectura/")){const j=D.findIndex(x=>x.id===h.slice(8));if(j>=0&&(ES_DOCENTE||abierta(D[j]))){lectura(D[j],j);scrollTo({top:0});return}}const i=D.findIndex(x=>x.id===h);if(i>=0&&(ES_DOCENTE||abierta(D[i])))detalle(D[i],i);else lista();scrollTo({top:0})}
 (async()=>{const ABIERTO=ABIERTA_ESTUDIANTES||await abierto2027();
 if(!SES||!(ES_DOCENTE||(ABIERTO&&SES.role==="estudiante"))){
   $("#app").innerHTML=`<div class="card"><h3>🔒 Las NIA</h3><p class="sub">${SES?"Este material se abre en 2027. Tu profe te avisará.":"Entra desde la plataforma con tu usuario."}</p><a class="btn" href="index.html">Ir a la plataforma</a></div>`;
-}else{try{AB=new Set((await leerAperturas()).nia)}catch(e){}addEventListener("hashchange",ruta);ruta()}
+}else{try{const ap=await leerAperturas();AB=new Set(ap.nia);APC=ap.clases||[]}catch(e){}addEventListener("hashchange",ruta);ruta()}
 })();
 </script>
 <script src="js/volver-plataforma.js?v=20261202a"></script>
