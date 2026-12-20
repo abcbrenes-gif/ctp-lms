@@ -108,6 +108,24 @@ h1,h2,h3,p{margin:0}
 .insignia{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:10px 14px;box-shadow:var(--sombra)}
 .insignia.no{opacity:.4;filter:grayscale(1)}
 .cargando{text-align:center;padding:60px 0;font-size:20px}
+.memo{display:grid;gap:8px}
+.carta{aspect-ratio:3/4;border-radius:16px;background:var(--coral);color:#fff;font-size:26px;font-weight:700;box-shadow:0 4px 0 rgba(0,0,0,.15);transition:transform .3s;display:flex;align-items:center;justify-content:center;padding:4px;line-height:1.1}
+.carta.tapa::after{content:"?";font-size:34px}
+.carta.abierta{background:#fff;color:var(--txt);transform:rotateY(360deg)}
+.carta.lista{background:var(--verde);color:#17402A}
+.maze{display:grid;background:#fff;border-radius:18px;padding:6px;box-shadow:var(--sombra);margin:0 auto;width:100%;max-width:360px;aspect-ratio:1}
+.celda{border:0 solid #5B4636;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,5vw,24px)}
+.celda.camino{background:#FFF1C9}
+.flechas{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:8px;justify-content:center}
+.flechas button{border-radius:16px;background:var(--teal);color:#fff;font-size:26px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.modal{position:fixed;inset:0;background:rgba(59,42,30,.45);display:flex;align-items:center;justify-content:center;z-index:40;padding:18px}
+.modal>div{background:var(--fondo);border-radius:24px;padding:18px;width:100%;max-width:420px}
+.cielo{position:relative;height:420px;border-radius:22px;background:linear-gradient(#BFE3FF,#EAF6FF);overflow:hidden;box-shadow:var(--sombra)}
+.globo2{position:absolute;bottom:-110px;width:78px;height:92px;border-radius:50% 50% 46% 46%;color:#fff;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;animation:sube linear infinite;box-shadow:inset -8px -10px 0 rgba(0,0,0,.12)}
+.globo2::after{content:"";position:absolute;bottom:-26px;left:50%;width:2px;height:26px;background:#9B8B7A}
+.globo2.pum{animation:pum .3s forwards!important}
+@keyframes sube{to{transform:translateY(-560px)}}
+@keyframes pum{to{transform:scale(1.8);opacity:0}}
 .prueba{background:#2BA89A;color:#fff;border-radius:12px;padding:6px 10px;font-size:14px;text-align:center}
 </style>
 </head>
@@ -351,7 +369,7 @@ async function jugar(id, prueba){
     app.innerHTML = html;
     const vb = document.getElementById("voz"); if (vb) vb.onclick = () => hablar(vozTxt, lang);
     const Z = document.getElementById("zona");
-    ({elige, vf, escucha, escribe, ordena, pares}[it.t] || elige)(it, Z, lang);
+    ({elige, vf, escucha, escribe, ordena, pares, memoria, laberinto, globos}[it.t] || elige)(it, Z, lang);
   }
 
   // elige / vf / escucha: opciones
@@ -414,6 +432,87 @@ async function jugar(id, prueba){
         if (hechos===it.pares.length){ acierto(errores?2:1); siguiente(errores<=1); } }
       else { errores++; fallo(); [sel,b].forEach(x=>{x.classList.add("sacude"); setTimeout(()=>x.classList.remove("sacude","sel"),400);}); sel=null; }
     });
+  }
+
+  // memoria: voltear cartas y encontrar parejas
+  function memoria(it, Z, lang){
+    const cartas = azar(it.pares.flatMap((p,k)=>[{t:p[0],k},{t:p[1],k}]));
+    const cols = cartas.length <= 8 ? 4 : cartas.length <= 12 ? 4 : 5;
+    let abiertas = [], hechos = 0, intentos = 0, bloqueo = false;
+    Z.innerHTML = `<p style="text-align:center;margin-bottom:8px" id="int">Intentos: 0</p><div class="memo" style="grid-template-columns:repeat(${cols},1fr)">${cartas.map((c,n)=>`<button class="carta tapa" data-n="${n}" aria-label="Carta"></button>`).join("")}</div>`;
+    Z.querySelectorAll(".carta").forEach(b => b.onclick = () => {
+      if (bloqueo || !b.classList.contains("tapa")) return;
+      const c = cartas[+b.dataset.n]; b.classList.remove("tapa"); b.classList.add("abierta"); b.textContent = c.t; sonido.tecla();
+      if (/[a-z]/i.test(c.t) && (it.lang||lang).startsWith("en")) hablar(c.t, it.lang||lang);
+      abiertas.push([b,c]);
+      if (abiertas.length < 2) return;
+      intentos++; Z.querySelector("#int").textContent = "Intentos: " + intentos;
+      const [[b1,c1],[b2,c2]] = abiertas; abiertas = [];
+      if (c1.k === c2.k){ [b1,b2].forEach(x=>x.classList.add("lista")); sonido.bien(); hechos++;
+        if (hechos === it.pares.length){ const ok = intentos <= it.pares.length + 3; acierto(ok?1:2); siguiente(ok); } }
+      else { bloqueo = true; setTimeout(()=>{ [b1,b2].forEach(x=>{ x.classList.remove("abierta"); x.classList.add("tapa"); x.textContent=""; }); bloqueo=false; }, 900); }
+    });
+  }
+  // laberinto: llevar a Lulú a la meta, abriendo candados con preguntas
+  function laberinto(it, Z, lang){
+    const N = it.tam || 7, W = Array.from({length:N*N},()=>({n:1,s:1,e:1,o:1}));
+    const id = (x,y) => y*N+x, vis = new Set([0]), pila = [[0,0]];
+    while (pila.length){ const [x,y] = pila[pila.length-1];
+      const v = azar([[0,-1,"n","s"],[0,1,"s","n"],[1,0,"e","o"],[-1,0,"o","e"]]).filter(([dx,dy])=>{const a=x+dx,b=y+dy; return a>=0&&b>=0&&a<N&&b<N&&!vis.has(id(a,b));});
+      if (!v.length){ pila.pop(); continue; }
+      const [dx,dy,d,o] = v[0]; W[id(x,y)][d]=0; W[id(x+dx,y+dy)][o]=0; vis.add(id(x+dx,y+dy)); pila.push([x+dx,y+dy]); }
+    // camino de la entrada a la meta
+    const prev = {0:-1}, cola = [0];
+    while (cola.length){ const c = cola.shift(), x=c%N, y=Math.floor(c/N);
+      [[0,-1,"n"],[0,1,"s"],[1,0,"e"],[-1,0,"o"]].forEach(([dx,dy,d])=>{ const t=id(x+dx,y+dy); if(!W[c][d] && !(t in prev)){ prev[t]=c; cola.push(t);} }); }
+    const camino = []; for (let c=N*N-1; c!==-1; c=prev[c]) camino.unshift(c);
+    const qs = it.preguntas, candados = {};
+    qs.forEach((q,k) => { candados[camino[Math.round((k+1)*(camino.length-1)/(qs.length+1))]] = k; });
+    let pos = 0, errores = 0, fin = false;
+    function dibujar(){
+      Z.querySelector(".maze").innerHTML = W.map((w,c)=>`<div class="celda" style="border-top-width:${w.n?3:0}px;border-bottom-width:${w.s?3:0}px;border-right-width:${w.e?3:0}px;border-left-width:${w.o?3:0}px">${c===pos?"🦉":c in candados?"🔒":c===N*N-1?(it.meta||"🍓"):""}</div>`).join("");
+    }
+    Z.innerHTML = `<p style="text-align:center;margin-bottom:6px">Lleva a Lulú hasta ${esc(it.meta||"🍓")}. Abre los 🔒 respondiendo.</p><div class="maze" style="grid-template-columns:repeat(${N},1fr)"></div>
+      <div class="flechas" style="margin-top:12px"><span></span><button data-d="n" aria-label="Arriba">▲</button><span></span><button data-d="o" aria-label="Izquierda">◀</button><button data-d="s" aria-label="Abajo">▼</button><button data-d="e" aria-label="Derecha">▶</button></div>`;
+    dibujar();
+    function mover(d){
+      if (fin || document.querySelector(".modal")) return;
+      if (W[pos][d]){ tono(200,.08,0,"square"); return; }
+      const x=pos%N, y=Math.floor(pos/N), t = d==="n"?id(x,y-1):d==="s"?id(x,y+1):d==="e"?id(x+1,y):id(x-1,y);
+      if (t in candados){ return preguntar(candados[t], t); }
+      pos = t; tono(520,.05,0,"triangle"); dibujar();
+      if (pos === N*N-1){ fin = true; document.removeEventListener("keydown", tecla); acierto(errores?2:1); siguiente(errores<=1); }
+    }
+    function preguntar(k, t){
+      const q = qs[k], m = document.createElement("div"); m.className="modal";
+      const orden = azar(q.ops.map((_,n)=>n));
+      m.innerHTML = `<div class="col"><p class="pregunta">🔒 ${esc(q.p)}</p><div class="opciones">${orden.map(n=>`<button class="op" data-n="${n}">${esc(q.ops[n])}</button>`).join("")}</div></div>`;
+      document.body.appendChild(m);
+      m.querySelectorAll(".op").forEach(b => b.onclick = () => {
+        if (+b.dataset.n === q.ok){ b.classList.add("bien"); sonido.bien(); aviso("¡Candado abierto! 🔓"); delete candados[t]; setTimeout(()=>{ m.remove(); dibujar(); },600); }
+        else { b.classList.add("malo"); b.disabled = true; errores++; fallo(); }
+      });
+    }
+    Z.querySelectorAll(".flechas button").forEach(b => b.onclick = () => mover(b.dataset.d));
+    const tecla = e => { const d = {ArrowUp:"n",ArrowDown:"s",ArrowLeft:"o",ArrowRight:"e"}[e.key]; if (d){ e.preventDefault(); mover(d); } };
+    document.addEventListener("keydown", tecla);
+    let t0 = null; const mz = Z.querySelector(".maze");
+    mz.addEventListener("touchstart", e => { t0 = e.touches[0]; }, {passive:true});
+    mz.addEventListener("touchend", e => { if(!t0) return; const t=e.changedTouches[0], dx=t.clientX-t0.clientX, dy=t.clientY-t0.clientY; if (Math.max(Math.abs(dx),Math.abs(dy))>25) mover(Math.abs(dx)>Math.abs(dy)?(dx>0?"e":"o"):(dy>0?"s":"n")); t0=null; });
+  }
+  // globos: reventar el globo con la respuesta
+  function globos(it, Z, lang){
+    let r = 0, errores = 0; const colores = ["#F2705B","#2BA89A","#7C9CF2","#E0A82E","#B27BE8","#4CB86B"];
+    function ronda(){
+      if (r >= it.rondas.length){ acierto(errores?2:1); return siguiente(errores <= 1); }
+      const R = it.rondas[r], ops = azar(R.ops);
+      Z.innerHTML = `<div class="tarjeta" style="text-align:center;font-size:24px;font-weight:700;margin-bottom:10px">${esc(R.p)}</div><p style="text-align:center;margin-bottom:6px">Ronda ${r+1} de ${it.rondas.length}</p><div class="cielo">${ops.map((o,n)=>`<button class="globo2" data-v="${esc(o)}" style="left:${8+n*(84/ops.length)}%;background:${colores[n%colores.length]};animation-duration:${6+Math.random()*3}s;animation-delay:-${Math.random()*5}s">${esc(o)}</button>`).join("")}</div>`;
+      Z.querySelectorAll(".globo2").forEach(b => b.onclick = () => {
+        if (b.dataset.v === String(R.r)){ b.classList.add("pum"); sonido.bien(); confeti(15); aviso(uno(BIEN)); r++; Z.querySelectorAll(".globo2").forEach(x=>x.disabled=true); setTimeout(ronda, 900); }
+        else { b.classList.add("pum"); errores++; fallo(); aviso("¡Ese no! Busca otro"); }
+      });
+    }
+    ronda();
   }
 
   async function final(){
