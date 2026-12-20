@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel</title>
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#FFF7E8;color:#3B2A1E;font-family:Fredoka,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:20px;margin:22px 0 8px}
+.caja{overflow-x:auto;background:#fff;border-radius:18px;padding:16px;box-shadow:0 3px 0 rgba(59,42,30,.1);margin-bottom:12px}
+input{font-family:inherit;font-size:18px;padding:10px 12px;border:2px solid #E9DCC4;border-radius:12px;width:100%;box-sizing:border-box;margin:6px 0}
+button{font-family:inherit;font-size:16px;font-weight:600;border:0;border-radius:12px;padding:10px 14px;cursor:pointer;background:#2BA89A;color:#fff}
+button.sec{background:#fff;color:#3B2A1E;border:2px solid #E9DCC4}
+button.coral{background:#F2705B}
+.fila{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.msg{color:#B4432F;min-height:22px;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid #F1E4CC;text-align:left;vertical-align:middle}
+th{font-size:13px;color:#7A6550}
+.sw{position:relative;width:52px;height:30px;border-radius:99px;background:#D9C6A5;padding:0;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:#2BA89A}.sw.on::after{left:25px}
+.est{color:#E0B12A}.peq{font-size:13px;color:#7A6550}
+.mat{display:inline-block;border-radius:8px;padding:2px 8px;font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+<main id="m"><p>Cargando…</p></main>
+<script>
+const URL_BD = "https://ggtktdjqlfljztabrcia.supabase.co";
+const LLAVE = "sb_publishable_mugsdQLU9PlsUG0TLrXsCw_pXEXDFxI";
+async function rpc(fn,a){ const r=await fetch(URL_BD+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:LLAVE,Authorization:"Bearer "+LLAVE,"Content-Type":"application/json"},body:JSON.stringify(a||{})}); if(!r.ok) throw new Error("red"); return r.json(); }
+const MAT = {mat:["Matemáticas","#F2705B","#fff"],esp:["Español","#7C9CF2","#13224D"],cie:["Ciencias","#8FD3A0","#17402A"],soc:["Estudios Sociales","#F7C548","#3B2A1E"],ing:["Inglés","#C7A6F2","#2E1A4D"]};
+const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ss = { get(k){ try{return sessionStorage.getItem(k);}catch(e){return null;} }, set(k,v){ try{ v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v);}catch(e){} } };
+const M = document.getElementById("m");
+let T = ss.get("jl_p");
+const est = n => n==null ? '<span class="peq">—</span>' : '<span class="est">'+"★".repeat(n)+'</span><span style="color:#E9DCC4">'+"★".repeat(3-n)+"</span>";
+const fecha = f => f ? new Date(f).toLocaleString("es-CR",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}) : "";
+
+async function inicio(){
+  if (T){ try{ const r = await rpc("jp_papa_estado",{p_token:T}); if (r.ok) return panel(r); }catch(e){} T=null; ss.set("jl_p",null); }
+  let hay = true; try{ hay = await rpc("jp_papa_hay"); }catch(e){ M.innerHTML="<p>No pude conectarme.</p>"; return; }
+  if (!hay) return crear();
+  M.innerHTML = `<h1>Panel de papá</h1><div class="caja"><label>Clave de papá<input type="password" id="c" autocomplete="current-password"></label><div class="msg" id="msg"></div><button id="b">Entrar</button></div>`;
+  const go = async () => { const r = await rpc("jp_papa_entrar",{p_clave:document.getElementById("c").value}); if (r.ok){ T=r.token; ss.set("jl_p",T); inicio(); } else document.getElementById("msg").textContent=r.msg; };
+  document.getElementById("b").onclick = go; document.getElementById("c").onkeydown = e => { if (e.key==="Enter") go(); };
+}
+function crear(){
+  M.innerHTML = `<h1>Panel de papá</h1><div class="caja"><p><b>Primera vez:</b> crea tu clave de papá (mínimo 6 caracteres). Solo con ella se entra a este panel.</p>
+    <input type="password" id="c1" placeholder="Clave nueva" autocomplete="new-password"><input type="password" id="c2" placeholder="Repite la clave" autocomplete="new-password">
+    <div class="msg" id="msg"></div><button id="b">Crear clave</button></div>`;
+  document.getElementById("b").onclick = async () => {
+    const a=document.getElementById("c1").value, b=document.getElementById("c2").value;
+    if (a!==b) return document.getElementById("msg").textContent="Las claves no coinciden.";
+    const r = await rpc("jp_papa_crear",{p_clave:a}); if (!r.ok) return document.getElementById("msg").textContent=r.msg;
+    const e = await rpc("jp_papa_entrar",{p_clave:a}); if (e.ok){ T=e.token; ss.set("jl_p",T); } inicio();
+  };
+}
+function panel(E){
+  const grupos = Object.keys(MAT).map(k => [k, E.practicas.filter(p=>p.materia===k)]).filter(g=>g[1].length);
+  M.innerHTML = `<div class="fila" style="justify-content:space-between"><div><h1>Panel de papá</h1><span class="peq">Rincón de ${esc(E.apodo)} · ⭐ ${E.estrellas} estrellas · 🔥 racha ${E.racha}${E.ultimo_dia?" · última vez "+esc(E.ultimo_dia):""}</span></div>
+    <div class="fila"><a href="./" target="_blank"><button class="sec">Ver su Rincón</button></a><button class="sec" id="salir">Salir</button></div></div>
+    <h2>Datos de ella</h2>
+    <div class="caja"><div class="fila">
+      <label style="flex:1;min-width:180px">Nombre o apodo<input id="ap" value="${esc(E.apodo)}"></label>
+      <label style="flex:1;min-width:180px">${E.tiene_pin?"Cambiar su clave (4 números)":"Crear su clave (4 números)"}<input id="pin" inputmode="numeric" maxlength="4" type="password" autocomplete="new-password" placeholder="••••"></label></div>
+      <div class="msg" id="msg">${E.tiene_pin?"":"⚠️ Ella todavía no tiene clave: créala aquí."}</div><button id="gpin">Guardar</button></div>
+    <h2>Prácticas</h2>
+    <div class="fila" style="margin-bottom:8px"><button class="sec" id="todas1">Abrir todas</button><button class="sec" id="todas0">Cerrar todas</button></div>
+    ${grupos.map(([k,l]) => `<div class="caja"><span class="mat" style="background:${MAT[k][1]};color:${MAT[k][2]}">${MAT[k][0]}</span>
+      <table><tr><th>Abierta</th><th>Práctica</th><th>Veces</th><th>Mejor</th><th>Última</th><th></th></tr>
+      ${l.map(p => `<tr><td><button class="sw ${p.abierta?"on":""}" data-id="${p.id}" data-a="${p.abierta?1:0}" aria-label="${p.abierta?"Cerrar":"Abrir"} ${esc(p.titulo)}"></button></td>
+        <td>${esc(p.titulo)}<br><span class="peq">${p.n} retos</span></td><td>${p.veces}</td><td>${est(p.mejor)}</td>
+        <td class="peq">${p.ultimo?p.ultimo.aciertos+"/"+p.ultimo.total+"<br>"+fecha(p.ultimo.fecha):"—"}</td>
+        <td><a href="./#probar/${p.id}"><button class="sec">Probar</button></a></td></tr>`).join("")}</table></div>`).join("")}
+    <h2>Lo último que jugó</h2>
+    <div class="caja">${E.recientes.length ? `<table><tr><th>Fecha</th><th>Materia</th><th>Práctica</th><th>Aciertos</th><th>Estrellas</th></tr>
+      ${E.recientes.map(x=>`<tr><td class="peq">${fecha(x.creado)}</td><td>${MAT[x.materia]?.[0]||""}</td><td>${esc(x.titulo)}</td><td>${x.aciertos}/${x.total}</td><td>${est(x.estrellas)}</td></tr>`).join("")}</table>` : '<p class="peq">Todavía no ha jugado.</p>'}</div>`;
+  document.getElementById("salir").onclick = async () => { try{ await rpc("jp_salir",{p_token:T}); }catch(e){} T=null; ss.set("jl_p",null); inicio(); };
+  document.getElementById("gpin").onclick = async () => {
+    const pin = document.getElementById("pin").value.trim(), ap = document.getElementById("ap").value;
+    if (pin && !/^\d{4}$/.test(pin)) return document.getElementById("msg").textContent = "La clave de ella debe tener exactamente 4 números.";
+    const r = await rpc("jp_papa_pin",{p_token:T,p_pin:pin||null,p_apodo:ap});
+    document.getElementById("msg").textContent = r.ok ? "✅ Guardado." + (pin ? " Ella debe entrar con su clave nueva." : "") : (r.msg || "No se pudo guardar.");
+    if (r.ok) setTimeout(inicio, 900);
+  };
+  M.querySelectorAll(".sw").forEach(b => b.onclick = async () => { b.disabled=true; await rpc("jp_papa_abrir",{p_token:T,p_id:+b.dataset.id,p_abierta:b.dataset.a!=="1"}); inicio(); });
+  ["todas1","todas0"].forEach(id => document.getElementById(id).onclick = async () => { await rpc("jp_papa_abrir",{p_token:T,p_id:0,p_abierta:id==="todas1"}); inicio(); });
+}
+inicio();
+</script>
+</body>
+</html>
