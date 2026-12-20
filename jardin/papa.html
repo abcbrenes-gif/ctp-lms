@@ -34,7 +34,7 @@ th{font-size:13px;color:#7A6550}
 const URL_BD = "https://ggtktdjqlfljztabrcia.supabase.co";
 const LLAVE = "sb_publishable_mugsdQLU9PlsUG0TLrXsCw_pXEXDFxI";
 async function rpc(fn,a){ const r=await fetch(URL_BD+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:LLAVE,Authorization:"Bearer "+LLAVE,"Content-Type":"application/json"},body:JSON.stringify(a||{})}); if(!r.ok) throw new Error("red"); return r.json(); }
-const MAT = {mat:["Matemáticas","#F2705B","#fff"],esp:["Español","#7C9CF2","#13224D"],cie:["Ciencias","#8FD3A0","#17402A"],soc:["Estudios Sociales","#F7C548","#3B2A1E"],ing:["Inglés","#C7A6F2","#2E1A4D"]};
+const MAT = {mat:["Matemáticas","#F2705B","#fff"],esp:["Español","#7C9CF2","#13224D"],cie:["Ciencias","#8FD3A0","#17402A"],soc:["Estudios Sociales","#F7C548","#3B2A1E"],ing:["Inglés","#C7A6F2","#2E1A4D"],des:["Destrezas","#2BA89A","#fff"]};
 const esc = s => String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ss = { get(k){ try{return sessionStorage.getItem(k);}catch(e){return null;} }, set(k,v){ try{ v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v);}catch(e){} } };
 const M = document.getElementById("m");
