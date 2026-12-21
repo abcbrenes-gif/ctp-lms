@@ -77,14 +77,18 @@
 
   // ---------- revisión ----------
   const tieneF = (c) => c && c.f;
+  // una fórmula válida usa celdas, rangos o nombres (no solo números como =60000 o =1200*3)
+  const conRef = (f) => f === "(compartida)" || /\$?[A-Z]{1,3}\$?[0-9]+|\b(TODAY|NOW)\(/.test(String(f || "").replace(/"[^"]*"/g, ""));
   const num = (v) => (typeof v === "number" ? v : v === null || v === undefined || v === "" ? null : Number(String(v).replace(/[₡\s,]/g, "")));
   function revisarCeldas(lect, hoja, lista, notas) {
     let ok = 0;
     for (const it of lista) {
       const c = lect.celda(hoja, it.ref);
       const pedirF = it.formula !== false;
+      if ((c.v === null || c.v === undefined) && tieneF(c)) { notas.push(`${hoja}!${it.ref}: la fórmula no tiene valor guardado. Abrí el archivo en Excel, guardalo y volvé a subirlo.`); continue; }
       if (c.v === null || c.v === undefined || c.v === "") { notas.push(`${hoja}!${it.ref}: está vacía.`); continue; }
       if (pedirF && !tieneF(c)) { notas.push(`${hoja}!${it.ref}: tiene el resultado escrito a mano. Debe ser una fórmula.`); continue; }
+      if (pedirF && !conRef(c.f)) { notas.push(`${hoja}!${it.ref}: la fórmula solo tiene números (${c.f}). Debe usar las celdas de tus datos.`); continue; }
       let bien;
       if (it.texto) bien = String(c.v).trim().toLowerCase() === String(it.esperado).trim().toLowerCase();
       else { const v = num(c.v); bien = v !== null && !isNaN(v) && Math.abs(v - it.esperado) <= (it.tol ?? 0.5); }
@@ -473,5 +477,99 @@
     },
   });
 
-  G.EXCEL_CURSO = { misiones: M, empresa, codigo, col, NOTA_APROBAR: 70 };
-})(window);
+
+  // ======================= PRUEBA FINAL (estilo MOS) =======================
+  // Las tareas describen lo que hay que lograr sin decir qué función usar. Se califica con puntos reales (40).
+  const PRUEBA = {
+    n: 7, titulo: "Prueba final", minutos: 60, total: 40,
+    datos(est) {
+      const E = empresa(est), R = rng(est, "prueba");
+      const vend = R.mezcla(NOMBRES).slice(0, 3).map((n) => n.split(" ")[0]);
+      const comision = R.uno([0.03, 0.04, 0.05, 0.06, 0.07, 0.08]);
+      const lineas = []; for (let i = 0; i < 20; i++) { const p = R.uno(E.productos); lineas.push({ cod: p.codigo, vend: R.uno(vend), cant: R.ent(1, 9), precio: p.precio }); }
+      lineas.forEach((l) => (l.total = l.cant * l.precio));
+      const tg = lineas.reduce((s, l) => s + l.total, 0);
+      const umbral = red((tg / 20) * R.entre(0.9, 1.3), 1000);
+      lineas.forEach((l) => (l.clase = l.total > umbral ? "Alta" : "Normal"));
+      const porV = vend.map((v) => lineas.filter((l) => l.vend === v).reduce((s, l) => s + l.total, 0));
+      return { E, vend, comision, lineas, tg, iva: r2(tg * IVA), umbral, porV, com: porV.map((x) => r2(x * comision)), altas: lineas.filter((l) => l.clase === "Alta").length };
+    },
+    tareas: [
+      ["T1", "En «Ventas», columna E, traé el precio de cada línea desde «Catálogo» a partir del código del producto.", 6],
+      ["T2", "En la columna F, calculá el total de cada línea.", 4],
+      ["T3", "En «Resultados», C5, obtené el total vendido de todas las líneas.", 4],
+      ["T4", "En C6, calculá el IVA del total vendido usando la tasa de «Parámetros», de forma que se actualice si la tasa cambia.", 4],
+      ["T5", "En «Ventas», columna G, mostrá «Alta» cuando el total de la línea supere el umbral de «Parámetros» y «Normal» en los demás casos.", 6],
+      ["T6", "En «Resultados», C9 a C11, obtené cuánto vendió en total cada vendedor.", 6],
+      ["T7", "En D9 a D11, calculá la comisión de cada vendedor con el porcentaje de «Parámetros».", 6],
+      ["T8", "En C13, indicá cuántas líneas quedaron clasificadas como «Alta».", 4],
+    ],
+    generar(est) {
+      const D = this.datos(est);
+      const { E, L } = libroBase(est, 7, this.titulo, [`Tenés ${this.minutos} minutos. Valor total: ${this.total} puntos.`, ...this.tareas.map(([c, t, p]) => `${c} (${p} pts). ${t}`)]);
+      const c = L.hoja("Catálogo"); c.set("A1", "Catálogo de " + E.nombre, S.titulo); c.fila(4, "A", ["Código", "Producto", "Precio"], S.cabecera);
+      E.productos.forEach((p, i) => c.set("A" + (5 + i), p.codigo, S.dato).set("B" + (5 + i), p.nombre, S.dato).set("C" + (5 + i), p.precio, S.datoMon));
+      c.ancho("A", 10).ancho("B", 26).ancho("C", 14);
+      const pa = L.hoja("Parámetros"); pa.set("A1", "Parámetros", S.titulo).set("A3", "Tasa de IVA", S.negrita).set("B3", IVA, S.datoPct).set("A4", "Porcentaje de comisión", S.negrita).set("B4", D.comision, S.datoPct).set("A5", "Umbral de venta alta", S.negrita).set("B5", D.umbral, S.datoMon).ancho("A", 26).ancho("B", 16);
+      const v = L.hoja("Ventas"); v.set("A1", "Ventas del día · " + E.nombre, S.titulo); v.fila(4, "A", ["N.°", "Código", "Vendedor", "Cantidad", "Precio", "Total", "Clasificación"], S.cabecera);
+      D.lineas.forEach((l, i) => { const r = 5 + i; v.set("A" + r, i + 1, S.dato).set("B" + r, l.cod, S.dato).set("C" + r, l.vend, S.dato).set("D" + r, l.cant, S.dato).set("E" + r, null, S.entradaMon).set("F" + r, null, S.entradaMon).set("G" + r, null, S.entradaTxt); });
+      v.ancho("A", 6).ancho("B", 10).ancho("C", 14).ancho("D", 10).ancho("E", 14).ancho("F", 16).ancho("G", 14);
+      const rs = L.hoja("Resultados"); rs.set("A1", "Resultados", S.titulo);
+      rs.set("B5", "Total vendido", S.dato).set("C5", null, S.entradaMon).set("B6", "IVA del total vendido", S.dato).set("C6", null, S.entradaMon);
+      rs.fila(8, "B", ["Vendedor", "Total vendido", "Comisión"], S.cabecera);
+      D.vend.forEach((n, i) => rs.set("B" + (9 + i), n, S.dato).set("C" + (9 + i), null, S.entradaMon).set("D" + (9 + i), null, S.entradaMon));
+      rs.set("B13", "Líneas «Alta»", S.dato).set("C13", null, S.entrada).ancho("B", 24).ancho("C", 18).ancho("D", 16);
+      return { libro: cierre(L, est, 7), E };
+    },
+    revisar(lect, est) {
+      const D = this.datos(est), notas = [], tareas = [];
+      const pts = (r, max) => Math.round(((max * r.ok) / r.total) * 2) / 2;
+      const T = (k, r, extra) => { const [c, t, max] = this.tareas[k]; let p = pts(r, max); if (extra) p = Math.min(p, extra); tareas.push({ cod: c, texto: t, max, puntos: p, evidencia: `${r.ok} de ${r.total} correctos` }); };
+      T(0, revisarCeldas(lect, "Ventas", D.lineas.map((l, i) => ({ ref: "E" + (5 + i), esperado: l.precio })), notas));
+      T(1, revisarCeldas(lect, "Ventas", D.lineas.map((l, i) => ({ ref: "F" + (5 + i), esperado: l.total })), notas));
+      T(2, revisarCeldas(lect, "Resultados", [{ ref: "C5", esperado: D.tg }], notas));
+      const f6 = String(lect.celda("Resultados", "C6").f || ""), lit = /0[.,]13|13\s*%/.test(f6);
+      if (lit) notas.push("Resultados!C6: la tasa está escrita dentro de la fórmula; no se actualizaría si cambia la tasa.");
+      T(3, revisarCeldas(lect, "Resultados", [{ ref: "C6", esperado: D.iva, tol: 1 }], notas), lit ? 2 : null);
+      T(4, revisarCeldas(lect, "Ventas", D.lineas.map((l, i) => ({ ref: "G" + (5 + i), esperado: l.clase, texto: true })), notas));
+      T(5, revisarCeldas(lect, "Resultados", D.porV.map((x, i) => ({ ref: "C" + (9 + i), esperado: x })), notas));
+      const f7 = String(lect.celda("Resultados", "D9").f || ""), lit7 = /0[.,]0\d|\d\s*%/.test(f7);
+      if (lit7) notas.push("Resultados!D9: el porcentaje de comisión está escrito dentro de la fórmula.");
+      T(6, revisarCeldas(lect, "Resultados", D.com.map((x, i) => ({ ref: "D" + (9 + i), esperado: x, tol: 1 })), notas), lit7 ? 3 : null);
+      T(7, revisarCeldas(lect, "Resultados", [{ ref: "C13", esperado: D.altas }], notas));
+      const R = cerrarRevision(7, est, lect, [], notas);
+      const puntos = tareas.reduce((s, t) => s + t.puntos, 0);
+      return Object.assign(R, { prueba: true, tareas, indicadores: [], puntos, total: this.total, nota: Math.round((puntos * 100) / this.total * 100) / 100 });
+    },
+  };
+
+  // ======================= RETO DE BIENVENIDA (7 días) =======================
+  const RETOS7 = [
+    { t: "¿Dónde está la celda?", tabla: [["", "A", "B"], ["1", "Producto", "Precio"], ["2", "Café", "₡1 200"]], p: "¿En qué celda está el precio del café?", o: ["A2", "B2", "B1"], ok: 1, e: "Primero va la columna (B) y luego la fila (2)." },
+    { t: "Tu primera fórmula", tabla: [["", "A", "B", "C"], ["1", "Cantidad", "Precio", "Total"], ["2", "3", "₡500", "?"]], p: "¿Qué escribís en C2 para el total?", o: ["=3*500", "=A2*B2", "A2*B2"], ok: 1, e: "Con referencias (A2, B2) el total cambia solo si cambia un dato. Toda fórmula empieza con =." },
+    { t: "Sumar un rango", tabla: [["", "A"], ["1", "₡1 000"], ["2", "₡2 500"], ["3", "₡700"], ["4", "?"]], p: "¿Cuál fórmula suma A1 a A3?", o: ["=SUMA(A1:A3)", "=SUMA(A1;A3)", "=A1:A3"], ok: 0, e: "Los dos puntos (:) indican un rango: desde A1 hasta A3." },
+    { t: "El promedio", tabla: [["", "A"], ["1", "8"], ["2", "6"], ["3", "10"]], p: "¿Qué da =PROMEDIO(A1:A3)?", o: ["24", "8", "10"], ok: 1, e: "(8 + 6 + 10) ÷ 3 = 8." },
+    { t: "El signo $", tabla: [["", "A", "B"], ["1", "IVA", "13 %"], ["2", "Monto", "IVA"], ["3", "₡10 000", "=A3*$B$1"]], p: "Si copiás B3 hacia abajo, ¿qué pasa con $B$1?", o: ["Cambia a B2", "Se queda en B1", "Da error"], ok: 1, e: "El $ fija la celda: así todas las filas usan la misma tasa." },
+    { t: "Decidir con SI", tabla: [["", "A", "B"], ["1", "Saldo", "Estado"], ["2", "4", "?"]], p: "Con =SI(A2<5;\"Reponer\";\"OK\"), ¿qué aparece en B2?", o: ["OK", "Reponer", "4"], ok: 1, e: "4 es menor que 5, así que se cumple la condición." },
+    { t: "Contar con condición", tabla: [["", "A"], ["1", "Heredia"], ["2", "Cartago"], ["3", "Heredia"]], p: "¿Qué da =CONTAR.SI(A1:A3;\"Heredia\")?", o: ["1", "2", "3"], ok: 1, e: "Hay dos celdas que dicen Heredia." },
+  ];
+
+  // ======================= DEMOSTRACIONES ANIMADAS =======================
+  // Una por misión: se ve una hoja pequeña donde se escribe la fórmula y aparece el resultado.
+  const DEMOS = {
+    1: { cols: ["Producto", "Precio", "Existencias", "Valor"], filas: [["Cuaderno", 1500, 10, ""], ["Lapicero", 400, 25, ""], ["Goma", 300, 12, ""], ["", "", "Total", ""]],
+      pasos: [["D2", "=B2*C2", 15000, "Precio × existencias, usando las celdas."], ["D3", "=B3*C3", 10000, "Al arrastrar, la fila cambia sola."], ["D4", "=B4*C4", 3600, ""], ["D5", "=SUMA(D2:D4)", 28600, "SUMA de todo el rango."]] },
+    2: { cols: ["Código", "Cantidad", "Precio", "Importe"], filas: [["P03", 2, "", ""], ["P01", 3, "", ""], ["", "", "Subtotal", ""], ["", "", "IVA 13 %", ""]],
+      pasos: [["C2", "=BUSCARV(A2;Productos!$A$5:$C$12;3;FALSO)", 2500, "Busca el código P03 y trae su precio."], ["D2", "=B2*C2", 5000, ""], ["C3", "=BUSCARV(A3;Productos!$A$5:$C$12;3;FALSO)", 1200, ""], ["D3", "=B3*C3", 3600, ""], ["D4", "=SUMA(D2:D3)", 8600, ""], ["D5", "=D4*Parámetros!$B$3", 1118, "La tasa con $ para que no se corra."]] },
+    3: { cols: ["Detalle", "Entrada", "Salida", "Saldo", "Estado"], filas: [["Inicial", "", "", 12, ""], ["Venta", 0, 5, "", ""], ["Venta", 0, 4, "", ""], ["Compra", 15, 0, "", ""]],
+      pasos: [["D3", "=D2+B3-C3", 7, "Saldo anterior + entrada − salida."], ["E3", "=SI(D3<8;\"Reponer\";\"OK\")", "Reponer", "Mínimo de 8: hay que reponer."], ["D4", "=D3+B4-C4", 3, ""], ["E4", "=SI(D4<8;\"Reponer\";\"OK\")", "Reponer", ""], ["D5", "=D4+B5-C5", 18, ""], ["E5", "=SI(D5<8;\"Reponer\";\"OK\")", "OK", "Con la compra se recupera."]] },
+    4: { cols: ["Mes", "Tipo", "Monto", "", "Ingresos de enero"], filas: [[1, "Ingreso", 50000, "", ""], [1, "Gasto", 20000, "", ""], [2, "Ingreso", 40000, "", ""], [1, "Ingreso", 30000, "", ""]],
+      pasos: [["E2", "=SUMAR.SI.CONJUNTO(C2:C5;A2:A5;1;B2:B5;\"Ingreso\")", 80000, "Suma solo lo que es del mes 1 y es ingreso."]] },
+    5: { cols: ["Venta", "Producto", "Total", "", "Indicador"], filas: [[1, "Café", 3000, "", ""], [2, "Queque", 8000, "", ""], [3, "Café", 4500, "", ""], [4, "Té", 2000, "", ""]],
+      pasos: [["E2", "=PROMEDIO(C2:C5)", 4375, "Venta promedio."], ["E3", "=CONTAR.SI(C2:C5;\">3500\")", 2, "Ventas mayores a ₡3 500."], ["E4", "=SUMAR.SI(B2:B5;\"Café\";C2:C5)", 7500, "Total vendido de café."]] },
+    6: { cols: ["Mes", "Ventas", "Gastos", "", "Indicador"], filas: [["Enero", 900000, 600000, "", ""], ["Febrero", 1100000, 700000, "", ""], ["Marzo", 1000000, 650000, "", ""], ["", "", "", "", ""]],
+      pasos: [["E2", "=SUMA(B2:B4)-SUMA(C2:C4)", 1050000, "Utilidad del trimestre."], ["E3", "=E2/SUMA(B2:B4)", "35,0 %", "Margen: utilidad ÷ ventas."], ["E4", "=INDICE(A2:A4;COINCIDIR(MAX(B2:B4);B2:B4;0))", "Febrero", "El mes con más ventas."]] },
+  };
+
+  G.EXCEL_CURSO = { misiones: M, prueba: PRUEBA, retos: RETOS7, demos: DEMOS, empresa, codigo, col, NOTA_APROBAR: 70, PESO_MISIONES: 0.7, PESO_PRUEBA: 0.3 };
+})(typeof window !== "undefined" ? window : globalThis);

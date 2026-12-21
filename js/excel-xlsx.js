@@ -84,7 +84,7 @@
     constructor(autor) { this.hojas = []; this.autor = autor || "Aula Fácil"; this.activa = 0; }
     hoja(nombre, oculta) { const h = new Hoja(nombre, oculta); this.hojas.push(h); return h; }
     async blob() {
-      const z = new JSZip(), n = this.hojas.length;
+      const z = new (G.JSZip || JSZip)(), n = this.hojas.length;
       z.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>${this.hojas.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`);
       z.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -102,43 +102,46 @@
   }
   G.XLibro = Libro;
 
-  // ---------- lectura ----------
+  // ---------- lectura (sin DOMParser: sirve en el navegador y en el servidor) ----------
+  const dec = (t) => String(t).replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-f]+);/gi, (m, e) => ({ lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" }[e.toLowerCase()] || (e[1] === "x" || e[1] === "X" ? String.fromCharCode(parseInt(e.slice(2), 16)) : String.fromCharCode(+e.slice(1)))));
+  const attr = (s, n) => { const m = new RegExp("(?:^|\\s)" + n + '="([^"]*)"').exec(s); return m ? dec(m[1]) : null; };
+  const textos = (s) => { const out = []; const re = /<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g; let m; while ((m = re.exec(s))) out.push(dec(m[1])); return out.join(""); };
   async function leer(buffer) {
-    const z = await JSZip.loadAsync(buffer);
-    const P = new DOMParser(), txt = async (p) => (z.file(p) ? z.file(p).async("string") : null);
-    const xml = (s) => P.parseFromString(s, "application/xml");
-    const wb = xml(await txt("xl/workbook.xml"));
-    const rels = xml(await txt("xl/_rels/workbook.xml.rels"));
-    const relMap = {};
-    for (const r of rels.getElementsByTagName("Relationship")) relMap[r.getAttribute("Id")] = r.getAttribute("Target");
+    const JZ = G.JSZip || (typeof JSZip !== "undefined" ? JSZip : null);
+    const z = await JZ.loadAsync(buffer);
+    const txt = async (p) => (z.file(p) ? z.file(p).async("string") : null);
+    const wb = (await txt("xl/workbook.xml")) || "", rels = (await txt("xl/_rels/workbook.xml.rels")) || "";
+    const relMap = {}; let m;
+    const reR = /<Relationship\b([^>]*)\/?>/g; while ((m = reR.exec(rels))) relMap[attr(m[1], "Id")] = attr(m[1], "Target");
     const ssTxt = await txt("xl/sharedStrings.xml"), shared = [];
-    if (ssTxt) for (const si of xml(ssTxt).getElementsByTagName("si")) shared.push(Array.from(si.getElementsByTagName("t")).map((t) => t.textContent).join(""));
+    if (ssTxt) { const reS = /<si>([\s\S]*?)<\/si>|<si\/>/g; while ((m = reS.exec(ssTxt))) shared.push(m[1] ? textos(m[1]) : ""); }
     const hojas = {};
-    for (const sh of wb.getElementsByTagName("sheet")) {
-      const nombre = sh.getAttribute("name");
-      const rid = sh.getAttribute("r:id") || sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
-      let ruta = relMap[rid] || ""; ruta = ruta.replace(/^\/?xl\//, "").replace(/^\//, "");
+    const reH = /<sheet\b([^>]*)\/?>/g;
+    while ((m = reH.exec(wb))) {
+      const a = m[1], nombre = attr(a, "name"), rid = attr(a, "r:id") || attr(a, "[a-zA-Z0-9]+:id");
+      let ruta = (relMap[rid] || "").replace(/^\/?xl\//, "").replace(/^\//, "");
       const s = await txt("xl/" + ruta); if (!s) continue;
-      const d = xml(s), celdas = {};
-      for (const c of d.getElementsByTagName("c")) {
-        const ref = c.getAttribute("r"), t = c.getAttribute("t");
-        const fEl = c.getElementsByTagName("f")[0], vEl = c.getElementsByTagName("v")[0];
+      const celdas = {}; let c;
+      const reC = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+      while ((c = reC.exec(s))) {
+        const ca = c[1], cuerpo = c[2] || "", ref = attr(ca, "r"), t = attr(ca, "t");
+        const fm = /<f\b([^>]*?)(?:\/>|>([\s\S]*?)<\/f>)/.exec(cuerpo), vm = /<v>([\s\S]*?)<\/v>/.exec(cuerpo);
         let v = null;
-        if (t === "inlineStr") { const is = c.getElementsByTagName("is")[0]; v = is ? Array.from(is.getElementsByTagName("t")).map((x) => x.textContent).join("") : ""; }
-        else if (vEl) { v = vEl.textContent; if (t === "s") v = shared[+v]; else if (t === "str" || t === "e") v = String(v); else if (t === "b") v = v === "1"; else v = Number(v); }
-        celdas[ref] = { v, f: fEl ? (fEl.textContent || "(compartida)") : null };
+        if (t === "inlineStr") v = textos(cuerpo);
+        else if (vm && vm[1] !== "") { v = dec(vm[1]); if (t === "s") v = shared[+v]; else if (t === "str" || t === "e") v = String(v); else if (t === "b") v = v === "1"; else v = Number(v); }
+        celdas[ref] = { v, f: fm ? (fm[2] ? dec(fm[2]) : "(compartida)") : null };
       }
-      hojas[nombre] = { celdas, estado: sh.getAttribute("state") || "visible", hipervinculos: d.getElementsByTagName("hyperlink").length, protegida: d.getElementsByTagName("sheetProtection").length > 0 };
+      hojas[nombre] = { celdas, estado: attr(a, "state") || "visible", hipervinculos: (s.match(/<hyperlink\b/g) || []).length, protegida: /<sheetProtection\b[^>]*\bsheet="(1|true)"/.test(s) };
     }
     const archivos = Object.keys(z.files);
-    const core = await txt("docProps/core.xml");
+    const core = (await txt("docProps/core.xml")) || "";
     return {
       hojas,
       graficos: archivos.filter((p) => /^xl\/charts\/chart\d*\.xml$/.test(p)).length,
       dinamicas: archivos.filter((p) => /^xl\/pivotTables\/pivotTable\d*\.xml$/.test(p)).length,
-      autor: core ? ((/<dc:creator>([^<]*)</.exec(core) || [])[1] || "") : "",
+      autor: dec((/<dc:creator>([^<]*)</.exec(core) || [])[1] || ""),
       celda(hoja, ref) { const h = this.hojas[hoja]; return (h && h.celdas[ref]) || { v: null, f: null }; },
     };
   }
   G.XLeer = leer;
-})(window);
+})(typeof window !== "undefined" ? window : globalThis);

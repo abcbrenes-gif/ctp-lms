@@ -1,0 +1,64 @@
+// Curso libre de Excel: revisión de entregas EN EL SERVIDOR.
+//
+// El navegador del estudiante solo manda el archivo .xlsx. Aquí se lee el archivo,
+// se revisa con las mismas reglas del curso (js/excel-curso.js) y el resultado se
+// guarda en Supabase con la llave de servicio. Así nadie puede inventar su nota
+// desde el navegador.
+//
+// Necesita SUPABASE_SERVICE_ROLE_KEY en el .env del servidor (deploy/claves-correo.sh).
+// Si no está, responde { sinServidor: true } y la página usa la revisión del navegador.
+
+const path = require("path");
+const RAIZ = path.join(__dirname, "..");
+
+let CURSO = null;
+function curso() {
+  if (CURSO) return CURSO;
+  globalThis.JSZip = require(path.join(RAIZ, "js/vendor/jszip.min.js"));
+  require(path.join(RAIZ, "js/excel-xlsx.js"));
+  require(path.join(RAIZ, "js/excel-curso.js"));
+  CURSO = { leer: globalThis.XLeer, c: globalThis.EXCEL_CURSO };
+  return CURSO;
+}
+
+const URL_DB = process.env.SUPABASE_URL || "https://ggtktdjqlfljztabrcia.supabase.co";
+
+async function rpc(nombre, datos) {
+  const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+  const r = await fetch(URL_DB + "/rest/v1/rpc/" + nombre, {
+    method: "POST",
+    headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
+    body: JSON.stringify(datos),
+  });
+  const t = await r.text();
+  if (!r.ok) throw new Error("Base de datos " + r.status + ": " + t.slice(0, 200));
+  return t ? JSON.parse(t) : null;
+}
+
+module.exports = async (req, res) => {
+  if (req.method !== "POST") return res.status(405).json({ ok: false, msg: "Usá POST." });
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return res.status(200).json({ ok: false, sinServidor: true });
+  try {
+    const b = req.body || {};
+    const token = String(b.token || ""), mision = parseInt(b.mision, 10), archivo = String(b.archivo || ""), nombre = String(b.nombre || "").slice(0, 120);
+    if (!/^[0-9a-f-]{36}$/i.test(token)) return res.status(200).json({ ok: false, msg: "Tu sesión venció. Entrá de nuevo." });
+    if (!(mision >= 1 && mision <= 7)) return res.status(200).json({ ok: false, msg: "Misión inválida." });
+    if (!archivo || archivo.length > 4000000) return res.status(200).json({ ok: false, msg: "El archivo está vacío o pasa de 3 MB." });
+
+    const est = await rpc("ex_quien_srv", { p_token: token });
+    if (!est) return res.status(200).json({ ok: false, msg: "Tu sesión venció. Entrá de nuevo." });
+
+    const { leer, c } = curso();
+    let lect;
+    try { lect = await leer(Buffer.from(archivo, "base64")); }
+    catch (e) { return res.status(200).json({ ok: false, msg: "No se pudo abrir el archivo. ¿Es un .xlsx guardado en Excel?" }); }
+
+    const def = mision === 7 ? c.prueba : c.misiones[mision - 1];
+    const resultado = def.revisar(lect, String(est));
+    const r = await rpc("ex_entregar_srv", { p_token: token, p_mision: mision, p_archivo: archivo, p_nombre: nombre, p_resultado: resultado });
+    return res.status(200).json(Object.assign({ resultado }, r || {}));
+  } catch (e) {
+    console.error("excel-revisar:", e.message);
+    return res.status(200).json({ ok: false, errorServidor: true, msg: "La revisión del servidor falló. Probá de nuevo en un momento." });
+  }
+};

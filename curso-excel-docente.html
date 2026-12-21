@@ -53,20 +53,29 @@ function celda(x) {
   const cls = x.estado === "rechazada" ? "re" : x.aprobada ? "ap" : "";
   return `<td class="n ${cls} ${x.alerta ? "al" : ""}" title="${esc(ESTADOS[x.estado] || "")}">${x.nota ?? "—"}${x.estado === "aprobada_docente" ? " ✔" : ""}${x.alerta ? " ⚠" : ""}<br><small>${x.intentos} ent.</small></td>`;
 }
-function promedio(ms) { return ms.every((m) => m.aprobada) ? (ms.reduce((s, m) => s + Number(m.nota), 0) / 6).toFixed(2) : ""; }
+function promedio(s) { const F = s.final || {}; return F.nota != null ? F.nota + (F.completo ? "" : " *") : ""; }
 
 function resumen() {
   const E = DATOS.estudiantes;
   app.innerHTML = `<div class="caja"><b>${E.length}</b> estudiante(s) en el curso ·
       <button class="btn sec" id="csv">⬇ Notas en CSV</button> <button class="btn sec" id="zip">⬇ Entregas de los últimos 7 días (.zip para revisar con Claude)</button>
-      <p><small>Verde: aprobada (70 o más). ⚠: el archivo no es el del estudiante (posible copia). ✔: aprobada por el docente. Rojo: rechazada por el docente.</small></p></div>
-    <div class="caja"><table><tr><th>Estudiante</th>${[1, 2, 3, 4, 5, 6].map((n) => `<th>M${n}</th>`).join("")}<th>Nota final</th><th>Certificado</th><th></th></tr>
+      <div style="margin:10px 0;padding:10px;border-radius:10px;background:${DATOS.solo_servidor ? "#E3F2EF" : "#FFF2B3"}">
+        <b>Revisión de entregas:</b> ${DATOS.solo_servidor ? "solo en el servidor (segura: el estudiante no puede alterar su nota)." : "en el servidor cuando está disponible y, si no, en el navegador del estudiante."}
+        ${DATOS.servidor_ultima ? `<br><small>Última entrega revisada por el servidor: ${new Date(DATOS.servidor_ultima).toLocaleString("es-CR")}</small>` : `<br><small>El servidor todavía no ha revisado ninguna entrega.</small>`}
+        <br><button class="btn sec" id="modo" style="margin-top:6px">${DATOS.solo_servidor ? "Permitir también revisión en el navegador" : "Activar «solo servidor»"}</button></div>
+      <p><small>M1 a M6: misiones (escala 0-3). P: prueba final (puntos reales). Nota final = 70 % misiones + 30 % prueba; * = todavía no completa. Verde: aprobada (70 o más). ⚠: el archivo no es el del estudiante (posible copia). ✔: aprobada por el docente. Rojo: rechazada por el docente.</small></p></div>
+    <div class="caja"><table><tr><th>Estudiante</th>${[1, 2, 3, 4, 5, 6].map((n) => `<th>M${n}</th>`).join("")}<th>P</th><th>Nota final</th><th>Certificado</th><th></th></tr>
       ${E.map((s) => `<tr><td><b>${esc(s.nombre)}</b><br><small>${esc(s.est)}${s.ultima ? " · última entrega " + new Date(s.ultima).toLocaleDateString("es-CR") : ""}</small></td>${s.misiones.map(celda).join("")}
-        <td class="n">${promedio(s.misiones)}</td><td>${s.cert ? `<span class="chip">${esc(s.cert.codigo)}</span><br><small>${s.cert.nota}</small>` : "—"}</td>
-        <td><button class="btn sec" onclick="location.hash='#est/${encodeURIComponent(s.est)}'">Revisar</button></td></tr>`).join("") || `<tr><td colspan="10">Todavía no hay estudiantes inscritos.</td></tr>`}</table></div>`;
+        <td class="n">${promedio(s)}</td><td>${s.cert ? `<span class="chip">${esc(s.cert.codigo)}</span><br><small>${s.cert.nota}</small>` : "—"}</td>
+        <td><button class="btn sec" onclick="location.hash='#est/${encodeURIComponent(s.est)}'">Revisar</button></td></tr>`).join("") || `<tr><td colspan="11">Todavía no hay estudiantes inscritos.</td></tr>`}</table></div>`;
   document.getElementById("csv").onclick = () => {
-    const filas = [["Cédula", "Nombre", "M1", "M2", "M3", "M4", "M5", "M6", "Nota final", "Certificado"], ...E.map((s) => [s.est, s.nombre, ...s.misiones.map((m) => m.nota ?? ""), promedio(s.misiones), s.cert ? s.cert.codigo : ""])];
+    const filas = [["Cédula", "Nombre", "M1", "M2", "M3", "M4", "M5", "M6", "Prueba", "Nota final", "Certificado"], ...E.map((s) => [s.est, s.nombre, ...s.misiones.map((m) => m.nota ?? ""), promedio(s), s.cert ? s.cert.codigo : ""])];
     descargar(new Blob(["\ufeff" + filas.map((f) => f.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(";")).join("\n")], { type: "text/csv" }), "notas-curso-excel.csv");
+  };
+  document.getElementById("modo").onclick = async () => {
+    const nuevo = !DATOS.solo_servidor;
+    if (nuevo && !DATOS.servidor_ultima && !confirm("El servidor todavía no ha revisado ninguna entrega. Si su llave no está instalada, nadie podrá entregar. ¿Activar de todos modos?")) return;
+    await rpc("ex_doc_modo", { p_token: T, p_solo_servidor: nuevo }); inicio();
   };
   document.getElementById("zip").onclick = async () => {
     const r = await rpc("ex_doc_archivos", { p_token: T, p_desde: new Date(Date.now() - 7 * 864e5).toISOString(), p_ids: null });
@@ -84,14 +93,17 @@ async function detalle(est) {
   const s = DATOS.estudiantes.find((x) => x.est === est); if (!s) { location.hash = ""; return; }
   const r = await rpc("ex_doc_entregas", { p_token: T, p_est: est });
   app.innerHTML = `<p><a href="#">← Todos los estudiantes</a></p><div class="caja"><h2>${esc(s.nombre)} <small>${esc(est)}</small></h2>
+    ${s.intentos_prueba >= 2 ? `<p>Usó los 2 intentos de la prueba. <button class="btn sec" id="intento">Darle un intento más</button></p>` : ""}
     ${s.cert ? `<p>Certificado <b>${esc(s.cert.codigo)}</b> · nota ${s.cert.nota} <button class="btn rojo" id="anular">Anular certificado</button></p>` : ""}
     <p><small>Podés cambiar el nivel de cada indicador, dejar un comentario y aprobar o rechazar la entrega. Tu decisión reemplaza la revisión automática de esa misión.</small></p></div>
-    ${r.entregas.map((e) => `<div class="caja" data-id="${e.id}"><b>Misión ${e.mision}</b> · ${new Date(e.creado).toLocaleString("es-CR")} · nota <b>${e.nota}</b> · <span class="chip">${esc(ESTADOS[e.estado])}</span>${e.alerta ? ' · <span class="chip" style="background:#FBE3DE">⚠ posible copia</span>' : ""}
+    ${r.entregas.map((e) => `<div class="caja" data-id="${e.id}"><b>${e.mision === 7 ? "Prueba final" : "Misión " + e.mision}</b> ${e.resultado.revisado_en === "servidor" ? '<span class="chip">🔒 servidor</span>' : '<span class="chip">navegador</span>'} · ${new Date(e.creado).toLocaleString("es-CR")} · nota <b>${e.nota}</b> · <span class="chip">${esc(ESTADOS[e.estado])}</span>${e.alerta ? ' · <span class="chip" style="background:#FBE3DE">⚠ posible copia</span>' : ""}
       ${(e.resultado.alertas || []).map((a) => `<p class="msg">⚠ ${esc(a)}</p>`).join("")}
-      <table style="margin-top:8px"><tr><th>Indicador</th><th>Evidencia</th><th>Nivel</th></tr>${e.resultado.indicadores.map((i, k) => `<tr><td>${esc(i.cod)} ${esc(i.texto)}</td><td><small>${esc(i.evidencia || "")}</small></td><td><select data-k="${k}">${[0, 1, 2, 3].map((n) => `<option value="${n}" ${i.nivel === n ? "selected" : ""}>${n}</option>`).join("")}</select></td></tr>`).join("")}</table>
+      ${e.mision === 7 ? `<table style="margin-top:8px"><tr><th>Tarea</th><th>Evidencia</th><th>Puntos</th></tr>${e.resultado.tareas.map((t, k) => `<tr><td>${esc(t.cod)} ${esc(t.texto)}</td><td><small>${esc(t.evidencia || "")}</small></td><td><input type="number" data-t="${k}" min="0" max="${t.max}" step="0.5" value="${t.puntos}" style="width:80px"> / ${t.max}</td></tr>`).join("")}</table>` :
+      `<table style="margin-top:8px"><tr><th>Indicador</th><th>Evidencia</th><th>Nivel</th></tr>${e.resultado.indicadores.map((i, k) => `<tr><td>${esc(i.cod)} ${esc(i.texto)}</td><td><small>${esc(i.evidencia || "")}</small></td><td><select data-k="${k}">${[0, 1, 2, 3].map((n) => `<option value="${n}" ${i.nivel === n ? "selected" : ""}>${n}</option>`).join("")}</select></td></tr>`).join("")}</table>`}
       ${(e.resultado.notas || []).length ? `<details><summary>Observaciones automáticas (${e.resultado.notas.length})</summary><ul>${e.resultado.notas.map((x) => `<li><small>${esc(x)}</small></li>`).join("")}</ul></details>` : ""}
       <p><textarea rows="2" style="width:100%" placeholder="Comentario para el estudiante">${esc(e.comentario || "")}</textarea></p>
       <button class="btn" data-a="aprobada_docente">Aprobar con estos niveles</button> <button class="btn rojo" data-a="rechazada">Rechazar</button> <button class="btn sec" data-a="auto">Volver a automática</button> <button class="btn sec" data-a="bajar">⬇ Archivo</button></div>`).join("") || `<div class="caja">Sin entregas.</div>`}`;
+  const it = document.getElementById("intento"); if (it) it.onclick = async () => { await rpc("ex_doc_intento_prueba", { p_token: T, p_est: est }); DATOS = await rpc("ex_doc_resumen", { p_token: T }); detalle(est); };
   const an = document.getElementById("anular"); if (an) an.onclick = async () => { if (!confirm("¿Anular el certificado de " + s.nombre + "?")) return; await rpc("ex_doc_anular_cert", { p_token: T, p_est: est }); inicio(); };
   app.querySelectorAll(".caja[data-id]").forEach((c) => {
     const id = +c.dataset.id, e = r.entregas.find((x) => x.id === id);
@@ -99,6 +111,7 @@ async function detalle(est) {
       if (b.dataset.a === "bajar") { const f = await rpc("ex_doc_archivos", { p_token: T, p_desde: null, p_ids: [id] }); const a = f.archivos && f.archivos[0]; if (!a || !a.archivo) return alertaTxt("Sin archivo."); const bin = atob(a.archivo), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return descargar(new Blob([u]), `${est}_M${e.mision}_${id}.xlsx`); }
       const res = JSON.parse(JSON.stringify(e.resultado));
       c.querySelectorAll("select[data-k]").forEach((sel) => (res.indicadores[+sel.dataset.k].nivel = +sel.value));
+      c.querySelectorAll("input[data-t]").forEach((x) => (res.tareas[+x.dataset.t].puntos = Math.max(0, Math.min(res.tareas[+x.dataset.t].max, +x.value || 0))));
       const ok = await rpc("ex_doc_ajustar", { p_token: T, p_id: id, p_estado: b.dataset.a, p_resultado: res, p_comentario: c.querySelector("textarea").value });
       if (!ok.ok) return alertaTxt(ok.msg || "No se pudo guardar.");
       DATOS = await rpc("ex_doc_resumen", { p_token: T }); detalle(est);
