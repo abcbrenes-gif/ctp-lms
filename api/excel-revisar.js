@@ -27,7 +27,8 @@ async function rpc(nombre, datos) {
   const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
   const r = await fetch(URL_DB + "/rest/v1/rpc/" + nombre, {
     method: "POST",
-    headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" },
+    // las llaves nuevas (sb_secret_…) van solo en apikey; las antiguas (JWT eyJ…) también como Bearer
+    headers: Object.assign({ apikey: KEY, "Content-Type": "application/json" }, KEY.startsWith("eyJ") ? { Authorization: "Bearer " + KEY } : {}),
     body: JSON.stringify(datos),
   });
   const t = await r.text();
