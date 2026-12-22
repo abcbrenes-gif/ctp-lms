@@ -50,6 +50,7 @@ ul.notas li{margin:4px 0}
 .reloj{position:sticky;top:0;z-index:5;background:var(--am);border-radius:12px;padding:10px 14px;font-weight:700;font-size:18px;margin-bottom:12px}
 .dia{border:2px solid var(--borde);border-radius:12px;padding:10px;text-align:center;background:#fff;font:inherit;cursor:pointer}
 .dia.ok{background:var(--vc);border-color:var(--v2)}.dia:disabled{opacity:.5;cursor:not-allowed}
+ul.videos{padding-left:18px}ul.videos li{margin:5px 0}ul.videos a{color:var(--v);font-weight:600}
 .opc{display:block;width:100%;text-align:left;margin:6px 0;background:#fff;border:2px solid var(--borde);border-radius:10px;padding:10px;font:inherit;cursor:pointer}
 .opc.bien{border-color:var(--v2);background:var(--vc)}.opc.mal{border-color:var(--rojo);background:#FBE3DE}
 .firmas{display:flex;justify-content:space-around;margin-top:46px;gap:20px}
@@ -61,8 +62,8 @@ ul.notas li{margin:4px 0}
 <header class="noprint"><h1>📊 Curso libre de Excel</h1><span id="quien"></span><a href="index.html">← Aula Fácil</a><button id="salir" hidden>Salir</button></header>
 <main id="app"><p>Cargando…</p></main>
 <script src="js/vendor/jszip.min.js"></script>
-<script src="js/excel-xlsx.js?v=20261221b"></script>
-<script src="js/excel-curso.js?v=20261221b"></script>
+<script src="js/excel-xlsx.js?v=20261222a"></script>
+<script src="js/excel-curso.js?v=20261222a"></script>
 <script>
 {
 const URL_BD = "https://ggtktdjqlfljztabrcia.supabase.co", LLAVE = "sb_publishable_mugsdQLU9PlsUG0TLrXsCw_pXEXDFxI";
@@ -114,9 +115,9 @@ function inicio() {
   const aprob = ESTADO.misiones.filter((m) => m.aprobada).length, rh = Object.keys(retoHechos()).length;
   const P = ESTADO.prueba || {}, pm = P.mision || {}, F = ESTADO.final || {};
   app.innerHTML = `<div class="caja"><h2>Hola, ${esc(ESTADO.nombre.split(" ")[0])}</h2>
-    <p>Este curso tiene <b>6 misiones</b> de unas 3 horas cada una y una prueba final (20 horas en total). Avanzás a tu ritmo, con un mínimo de <b>2 horas por semana</b>. En cada misión trabajás con <b>tu propia empresa</b>: tus datos son únicos, así que el archivo de un compañero no te sirve.</p>
+    <p>Este curso tiene <b>${M.length} misiones</b> de unas 3 horas cada una y una prueba final (${M.length * 3 + 1} horas en total). Avanzás a tu ritmo, con un mínimo de <b>2 horas por semana</b>. En cada misión trabajás con <b>tu propia empresa</b>: tus datos son únicos, así que el archivo de un compañero no te sirve.</p>
     <p>Cada entrega se revisa al instante con una <b>escala de desempeño del MEP</b> (Inicial 1, Intermedio 2, Avanzado 3). Aprobás una misión con <b>70 o más</b>; si no, corregís y volvés a subirla. Al final hay una <b>prueba</b> de 60 minutos. Nota final = <b>70 % misiones + 30 % prueba</b>; con 70 o más recibís tu certificado.</p>
-    <div style="display:flex;align-items:center;gap:12px"><div class="barra" style="flex:1"><i style="width:${(aprob / 6) * 100}%"></i></div><b>${aprob} de 6</b></div></div>
+    <div style="display:flex;align-items:center;gap:12px"><div class="barra" style="flex:1"><i style="width:${(aprob / M.length) * 100}%"></i></div><b>${aprob} de ${M.length}</b></div></div>
     ${rh < 7 ? `<div class="caja" style="background:var(--am)"><b>🚀 Reto de bienvenida:</b> 7 días, 5 minutos por día, para calentar antes de la Misión 1. Llevás ${rh} de 7. <button class="btn" style="margin-left:8px" onclick="location.hash='#reto'">Hacer el reto de hoy</button></div>` : ""}
     <div class="grid">${M.map((m) => { const e = estadoMision(m.n), ab = abierta(m.n);
       return `<button class="mision ${e.aprobada ? "ok" : ab ? "" : "bloq"}" ${ab ? `onclick="location.hash='#mision/${m.n}'"` : "disabled"}>
@@ -124,12 +125,12 @@ function inicio() {
         <b style="font-size:18px">${m.n}. ${esc(m.titulo)}</b><span style="color:var(--gris)">${esc(m.objetivo)}</span>
         <span>${e.nota != null ? `Nota: <b>${e.nota}</b>` : "Sin entregas"}${e.intentos ? ` · ${e.intentos} entrega(s)` : ""}${e.alerta && !e.aprobada ? ' · <span class="chip no">Revisar</span>' : ""}</span></button>`; }).join("")}</div>
     <div class="caja" style="margin-top:14px"><h3>📝 Prueba final (60 minutos · ${C.prueba.total} puntos)</h3>
-      ${aprob < 6 ? `<p>Se habilita cuando apruebes las 6 misiones.</p>`
+      ${aprob < M.length ? `<p>Se habilita cuando apruebes las ${M.length} misiones.</p>`
         : pm.nota != null ? `<p>Tu nota de la prueba: <b>${pm.nota}</b>${P.intentos < 2 ? ` · Te queda ${2 - P.intentos} intento.` : ""}</p>${P.intentos < 2 && !(F.completo) ? `<button class="btn sec" onclick="location.hash='#prueba'">Repetir la prueba</button>` : ""}`
         : `<p>Tenés 2 intentos. Al iniciar empieza a correr el reloj.</p><button class="btn" onclick="location.hash='#prueba'">Ir a la prueba</button>`}</div>
     <div class="caja"><h3>🎓 Nota final y certificado</h3>
       <p>Misiones (70 %): <b>${F.misiones != null ? F.misiones : "—"}</b> · Prueba (30 %): <b>${F.prueba != null ? F.prueba : "—"}</b> · Nota final: <b>${F.nota != null ? F.nota : "—"}</b></p>
-      ${F.completo ? `<button class="btn" onclick="location.hash='#certificado'">Ver mi certificado</button>` : `<p>El certificado se habilita con las 6 misiones aprobadas, la prueba hecha y nota final de 70 o más.</p>`}</div>`;
+      ${F.completo ? `<button class="btn" onclick="location.hash='#certificado'">Ver mi certificado</button>` : `<p>El certificado se habilita con las ${M.length} misiones aprobadas, la prueba hecha y nota final de 70 o más.</p>`}</div>`;
 }
 
 function escala(R) {
@@ -150,10 +151,11 @@ function mision(n) {
     <div class="caja"><h3>1. Aprendé (unos 30 minutos)</h3>
       ${m.lecciones.map(([t, h], i) => `<div class="lecc"><b>${i + 1}. ${esc(t)}</b>${h}<br><label style="font-size:13px;color:var(--gris)"><input type="checkbox" data-l="${n}-${i}" ${leidas[n + "-" + i] ? "checked" : ""} style="width:auto"> Ya lo entendí</label></div>`).join("")}
       ${C.demos[n] ? `<h3>Mirá cómo se hace</h3><div class="demo" id="demo"></div>` : ""}
+      ${m.videos && m.videos.length ? `<h3>Videos recomendados</h3><ul class="videos">${m.videos.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">▶ ${esc(t)}</a></li>`).join("")}</ul><p style="font-size:13px;color:var(--gris)">Son videos de YouTube de otros canales. Las funciones pueden aparecer con su nombre en español o en inglés.</p>` : ""}
       <h3>Guía rápida</h3><table><tr><th>Función o herramienta</th><th>Para qué sirve</th></tr>${m.guia.map(([a, b]) => `<tr><td><code>${esc(a)}</code></td><td>${esc(b)}</td></tr>`).join("")}</table></div>
     <div class="caja"><h3>2. Descargá tu archivo</h3><p>Es solo tuyo: trae tu empresa, tus datos y tu reto. Las celdas amarillas las llenás con fórmulas.</p>
       <button class="btn" id="desc">⬇ Descargar Misión ${n} (Excel)</button> <span id="emp" style="color:var(--gris)"></span></div>
-    <div class="caja"><h3>3. Subí tu trabajo</h3><div class="subir"><p>Guardá en Excel (o en Google Sheets: Archivo → Descargar → .xlsx) y elegí el archivo</p><input type="file" id="arch" accept=".xlsx" style="max-width:340px"><div class="msg" id="msg"></div></div>
+    <div class="caja"><h3>3. Subí tu trabajo</h3><div class="subir"><p>${m.conMacros ? "Guardá en Excel como <b>Libro habilitado para macros (.xlsm)</b> y elegí el archivo. La plataforma revisa la macro y guarda una copia sin ella." : "Guardá en Excel (o en Google Sheets: Archivo → Descargar → .xlsx) y elegí el archivo"}</p><input type="file" id="arch" accept="${m.conMacros ? ".xlsx,.xlsm" : ".xlsx"}" style="max-width:340px"><div class="msg" id="msg"></div></div>
       <div id="res">${ult ? `<h3>Tu última revisión (${new Date(e.ultima.creado).toLocaleString("es-CR")})</h3>${resultadoHTML(ult)}` : ""}</div></div>`;
   if (C.demos[n]) demo(document.getElementById("demo"), C.demos[n]);
   app.querySelectorAll("input[data-l]").forEach((c) => (c.onchange = () => { leidas[c.dataset.l] = c.checked; try { localStorage.setItem("ex_leidas_" + EST, JSON.stringify(leidas)); } catch (x) {} }));
@@ -164,7 +166,7 @@ function mision(n) {
   };
   document.getElementById("arch").onchange = async (ev) => {
     const f = ev.target.files[0], msg = document.getElementById("msg"); if (!f) return;
-    if (!/\.xlsx$/i.test(f.name)) return (msg.textContent = "Tiene que ser un archivo .xlsx.");
+    if (!(m.conMacros ? /\.xls[xm]$/i : /\.xlsx$/i).test(f.name)) return (msg.textContent = m.conMacros ? "Tiene que ser un archivo .xlsm o .xlsx." : "Tiene que ser un archivo .xlsx.");
     if (f.size > 3 * 1024 * 1024) return (msg.textContent = "El archivo pasa de 3 MB.");
     msg.textContent = "Revisando…";
     const { R, r } = await entregar(n, f, m); if (!R) { msg.textContent = r.msg; return; }
@@ -185,7 +187,9 @@ async function entregar(n, f, def) {
   if (sv && !sv.sinServidor && !sv.errorServidor) return { r: sv };
   if (ESTADO.solo_servidor) return { r: { ok: false, msg: "La revisión del servidor no respondió. Probá de nuevo en un momento." } };
   let R; try { R = def.revisar(await XLeer(buf), EST); } catch (x) { return { r: { ok: false, msg: "No pude leer el archivo. Abrilo en Excel, guardalo como .xlsx y volvé a subirlo." } }; }
-  const r = await rpc("ex_entregar", { p_token: T, p_mision: n, p_archivo: b64, p_nombre: f.name, p_resultado: R }).catch(() => ({ ok: false, msg: "No se pudo guardar (sin conexión). Tu revisión se muestra abajo; volvé a subirlo luego." }));
+  let guardar = b64, nombre = f.name;
+  try { const sm = await XSinMacros(buf); if (sm.cambio) { guardar = aBase64(sm.datos); nombre = f.name.replace(/\.xlsm$/i, "") + " (sin macros).xlsx"; } } catch (x) {}
+  const r = await rpc("ex_entregar", { p_token: T, p_mision: n, p_archivo: guardar, p_nombre: nombre, p_resultado: R }).catch(() => ({ ok: false, msg: "No se pudo guardar (sin conexión). Tu revisión se muestra abajo; volvé a subirlo luego." }));
   return { R, r };
 }
 
@@ -268,7 +272,7 @@ async function prueba() {
     if (!/\.xlsx$/i.test(f.name)) return (msg.textContent = "Tiene que ser un archivo .xlsx.");
     if (!confirm("¿Entregar este archivo? Solo hay una entrega por intento.")) { ev.target.value = ""; return; }
     msg.textContent = "Revisando…";
-    const { R, r } = await entregar(7, f, P);
+    const { R, r } = await entregar(10, f, P);
     msg.textContent = r.ok ? "" : r.msg; if (!R || !r.ok) return;
     clearInterval(iv); reloj.textContent = "✔ Prueba entregada";
     document.getElementById("arch").disabled = true;
@@ -302,7 +306,7 @@ async function certificado() {
   app.innerHTML = `<p class="noprint"><a href="#/">← Volver</a> · <button class="btn" onclick="print()">🖨 Imprimir o guardar en PDF</button></p>
     <div class="cert"><div style="letter-spacing:2px;font-size:14px">COLEGIO TÉCNICO PROFESIONAL MERCEDES NORTE</div>
       <h1>Certificado de aprovechamiento</h1><p>Se otorga a</p><div class="nombre">${esc(r.nombre)}</div>
-      <p style="font-size:18px">por haber aprobado el<br><b style="font-size:22px">Curso libre de Excel aplicado a la gestión empresarial</b><br>con una duración de 20 horas: 6 misiones prácticas y una prueba final.</p>
+      <p style="font-size:18px">por haber aprobado el<br><b style="font-size:22px">Curso libre de Excel aplicado a la gestión empresarial</b><br>con una duración de ${M.length * 3 + 1} horas: ${M.length} misiones prácticas y una prueba final.</p>
       <p style="font-size:20px">Calificación final: <b>${r.nota}</b>${dist ? " · <b>Con distinción</b>" : ""}</p>
       <p>Emitido el ${fecha}</p>
       <div class="firmas"><div>Docente del curso</div><div>Dirección</div></div>

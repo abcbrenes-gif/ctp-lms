@@ -4,7 +4,7 @@
 (function (G) {
   "use strict";
   // Estilos disponibles (índice en cellXfs)
-  const S = { normal: 0, titulo: 1, cabecera: 2, dato: 3, entrada: 4, datoMon: 5, entradaMon: 6, datoPct: 7, nota: 8, negrita: 9, datoFecha: 10, entradaPct: 11, entradaTxt: 12 };
+  const S = { normal: 0, titulo: 1, cabecera: 2, dato: 3, entrada: 4, datoMon: 5, entradaMon: 6, datoPct: 7, nota: 8, negrita: 9, datoFecha: 10, entradaPct: 11, entradaTxt: 12, entradaFecha: 13 };
   G.XS = S;
 
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -35,7 +35,7 @@
 <border><left style="thin"><color rgb="FFBBBBBB"/></left><right style="thin"><color rgb="FFBBBBBB"/></right><top style="thin"><color rgb="FFBBBBBB"/></top><bottom style="thin"><color rgb="FFBBBBBB"/></bottom><diagonal/></border>
 </borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="13">
+<cellXfs count="14">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
 <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 <xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" wrapText="1"/></xf>
@@ -49,6 +49,7 @@
 <xf numFmtId="165" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1"/>
 <xf numFmtId="10" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1"/>
 <xf numFmtId="0" fontId="0" fillId="4" borderId="1" xfId="0" applyFill="1" applyBorder="1"/>
+<xf numFmtId="165" fontId="0" fillId="4" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1"/>
 </cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`;
@@ -116,8 +117,13 @@
     const ssTxt = await txt("xl/sharedStrings.xml"), shared = [];
     if (ssTxt) { const reS = /<si>([\s\S]*?)<\/si>|<si\/>/g; while ((m = reS.exec(ssTxt))) shared.push(m[1] ? textos(m[1]) : ""); }
     const hojas = {};
-    const reH = /<sheet\b([^>]*)\/?>/g;
-    while ((m = reH.exec(wb))) {
+    // áreas de impresión: <definedName name="_xlnm.Print_Area" localSheetId="0">
+    const areas = {}; const reD = /<definedName\b([^>]*)>([\s\S]*?)<\/definedName>/g;
+    while ((m = reD.exec(wb))) if (attr(m[1], "name") === "_xlnm.Print_Area") areas[attr(m[1], "localSheetId")] = dec(m[2]);
+    const relsDe = async (ruta) => { const d = ruta.lastIndexOf("/"), x = await txt(ruta.slice(0, d) + "/_rels/" + ruta.slice(d + 1) + ".rels"); const o = {}; let q; const re = /<Relationship\b([^>]*)\/?>/g; while (x && (q = re.exec(x))) o[attr(q[1], "Id")] = { t: attr(q[1], "Target"), tipo: attr(q[1], "Type") || "" }; return o; };
+    const resolver = (base, t) => { if (!t) return ""; if (t.startsWith("/")) return t.slice(1); const p = base.split("/").slice(0, -1); for (const s of t.split("/")) { if (s === "..") p.pop(); else if (s !== ".") p.push(s); } return p.join("/"); };
+    const reH = /<sheet\b([^>]*)\/?>/g; let idx = -1;
+    while ((m = reH.exec(wb))) { idx++;
       const a = m[1], nombre = attr(a, "name"), rid = attr(a, "r:id") || attr(a, "[a-zA-Z0-9]+:id");
       let ruta = (relMap[rid] || "").replace(/^\/?xl\//, "").replace(/^\//, "");
       const s = await txt("xl/" + ruta); if (!s) continue;
@@ -131,17 +137,65 @@
         else if (vm && vm[1] !== "") { v = dec(vm[1]); if (t === "s") v = shared[+v]; else if (t === "str" || t === "e") v = String(v); else if (t === "b") v = v === "1"; else v = Number(v); }
         celdas[ref] = { v, f: fm ? (fm[2] ? dec(fm[2]) : "(compartida)") : null };
       }
-      hojas[nombre] = { celdas, estado: attr(a, "state") || "visible", hipervinculos: (s.match(/<hyperlink\b/g) || []).length, protegida: /<sheetProtection\b[^>]*\bsheet="(1|true)"/.test(s) };
+      // lo que el estudiante hizo con herramientas (no con fórmulas)
+      const ps = (/<pageSetup\b([^>]*)\/?>/.exec(s) || [])[1] || "";
+      const hf = (/<headerFooter\b[^>]*>([\s\S]*?)<\/headerFooter>/.exec(s) || [])[1] || "";
+      const valid = []; const reV = /<(?:x14:)?dataValidation\b([^>]*)>/g; let q;
+      while ((q = reV.exec(s))) valid.push({ tipo: attr(q[1], "type") || "any", mensaje: !!(attr(q[1], "prompt") || attr(q[1], "promptTitle")) });
+      let dibujo = { imagenes: 0, formas: 0, smartart: 0, graficos: 0 };
+      const rels = await relsDe("xl/" + ruta);
+      for (const r of Object.values(rels)) if (/\/drawing$/.test(r.tipo)) {
+        const dp = resolver("xl/" + ruta, r.t), dx = (await txt(dp)) || "";
+        dibujo.imagenes += (dx.match(/<(?:\w+:)?pic\b/g) || []).length; dibujo.formas += (dx.match(/<(?:\w+:)?sp\b/g) || []).length;
+        dibujo.smartart += (dx.match(/drawingml\/2006\/diagram/g) || []).length; dibujo.graficos += (dx.match(/drawingml\/2006\/chart"/g) || []).length;
+      }
+      const filasEsquema = (s.match(/<row\b[^>]*\boutlineLevel="[1-9]"/g) || []).length;
+      hojas[nombre] = { celdas, estado: attr(a, "state") || "visible", hipervinculos: (s.match(/<hyperlink\b/g) || []).length, protegida: /<sheetProtection\b[^>]*\bsheet="(1|true)"/.test(s),
+        formatoCondicional: (s.match(/<(?:x14:)?conditionalFormatting\b/g) || []).length, validaciones: valid,
+        filtro: /<autoFilter\b/.test(s), tablas: (s.match(/<tablePart\b/g) || []).length, inmovilizada: /<pane\b[^>]*state="frozen(Split)?"/.test(s),
+        escenarios: (s.match(/<scenario\b/g) || []).length, esquema: filasEsquema,
+        impresion: { horizontal: attr(ps, "orientation") === "landscape", ajustada: /<pageSetUpPr\b[^>]*fitToPage="(1|true)"/.test(s) && (attr(ps, "fitToWidth") === null || attr(ps, "fitToWidth") === "1"),
+          encabezado: dec(((/<oddHeader>([\s\S]*?)<\/oddHeader>/.exec(hf) || [])[1]) || ""), pie: dec(((/<oddFooter>([\s\S]*?)<\/oddFooter>/.exec(hf) || [])[1]) || ""), area: areas[String(idx)] || null },
+        dibujo };
     }
     const archivos = Object.keys(z.files);
     const core = (await txt("docProps/core.xml")) || "";
+    // controles de formulario (Excel los guarda en ctrlProps y en VML) y macros asignadas a botones o formas
+    const controles = [], macrosAsignadas = new Set();
+    for (const p of archivos.filter((x) => /^xl\/ctrlProps\/.*\.xml$/.test(x))) { const x = (await txt(p)) || ""; const a = (/<formControlPr\b([^>]*)\/?>/.exec(x) || [])[1] || ""; controles.push({ tipo: attr(a, "objectType") || "", vinculo: attr(a, "fmlaLink") || "", origen: "ctrlProps" }); }
+    let vmlCtrl = [];
+    for (const p of archivos.filter((x) => /\.(vml|xml)$/i.test(x) && !/sharedStrings|styles|theme|ctrlProps/.test(x))) {
+      const x = (await txt(p)) || "";
+      let q; const reM = /\smacro="([^"]+)"/g; while ((q = reM.exec(x))) macrosAsignadas.add(dec(q[1]));
+      const reFM = /<x:FmlaMacro>([^<]+)<\/x:FmlaMacro>/g; while ((q = reFM.exec(x))) macrosAsignadas.add(dec(q[1]));
+      if (/\.vml$/i.test(p)) { const reCD = /<x:ClientData\b[^>]*ObjectType="(\w+)"[^>]*>([\s\S]*?)<\/x:ClientData>/g; while ((q = reCD.exec(x))) if (q[1] !== "Note") vmlCtrl.push({ tipo: q[1], vinculo: dec(((/<x:FmlaLink>([^<]*)</.exec(q[2])) || [])[1] || ""), origen: "vml" }); }
+    }
+    if (!controles.length) controles.push(...vmlCtrl);
+    const vbaArch = z.file("xl/vbaProject.bin");
+    let vba = null;
+    if (vbaArch) { const b = await vbaArch.async("uint8array"); let t = ""; for (let i = 0; i < b.length; i++) t += String.fromCharCode(b[i]); vba = { tam: b.length, modulos: (t.match(/Module=[^\r\n\x00]+/g) || []).map((x) => x.slice(7)), texto: t }; }
     return {
       hojas,
       graficos: archivos.filter((p) => /^xl\/charts\/chart\d*\.xml$/.test(p)).length,
       dinamicas: archivos.filter((p) => /^xl\/pivotTables\/pivotTable\d*\.xml$/.test(p)).length,
       autor: dec((/<dc:creator>([^<]*)</.exec(core) || [])[1] || ""),
+      controles, macrosAsignadas: [...macrosAsignadas].filter((x) => x.trim()), vba,
       celda(hoja, ref) { const h = this.hojas[hoja]; return (h && h.celdas[ref]) || { v: null, f: null }; },
     };
   }
   G.XLeer = leer;
+
+  // Devuelve una copia .xlsx sin macros (sin vbaProject.bin): es la que se guarda y la que baja el docente.
+  async function sinMacros(buffer) {
+    const JZ = G.JSZip || (typeof JSZip !== "undefined" ? JSZip : null);
+    const z = await JZ.loadAsync(buffer);
+    if (!z.file("xl/vbaProject.bin")) return { cambio: false };
+    Object.keys(z.files).filter((p) => /vbaProject|vbaData|vbaProjectSignature/i.test(p)).forEach((p) => z.remove(p));
+    const ct = await z.file("[Content_Types].xml").async("string");
+    z.file("[Content_Types].xml", ct.replace(/<Override\b[^>]*vba[^>]*\/>/gi, "").replace(/<Default\b[^>]*Extension="bin"[^>]*\/>/gi, "").replace(/application\/vnd\.ms-excel\.sheet\.macroEnabled\.main\+xml/g, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"));
+    const rr = z.file("xl/_rels/workbook.xml.rels");
+    if (rr) z.file("xl/_rels/workbook.xml.rels", (await rr.async("string")).replace(/<Relationship\b[^>]*vbaProject[^>]*\/>/gi, ""));
+    return { cambio: true, datos: await z.generateAsync({ type: "uint8array", compression: "DEFLATE" }) };
+  }
+  G.XSinMacros = sinMacros;
 })(typeof window !== "undefined" ? window : globalThis);

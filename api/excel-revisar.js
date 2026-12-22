@@ -17,7 +17,7 @@ function curso() {
   globalThis.JSZip = require(path.join(RAIZ, "js/vendor/jszip.min.js"));
   require(path.join(RAIZ, "js/excel-xlsx.js"));
   require(path.join(RAIZ, "js/excel-curso.js"));
-  CURSO = { leer: globalThis.XLeer, c: globalThis.EXCEL_CURSO };
+  CURSO = { leer: globalThis.XLeer, sinMacros: globalThis.XSinMacros, c: globalThis.EXCEL_CURSO };
   return CURSO;
 }
 
@@ -43,20 +43,24 @@ module.exports = async (req, res) => {
     const b = req.body || {};
     const token = String(b.token || ""), mision = parseInt(b.mision, 10), archivo = String(b.archivo || ""), nombre = String(b.nombre || "").slice(0, 120);
     if (!/^[0-9a-f-]{36}$/i.test(token)) return res.status(200).json({ ok: false, msg: "Tu sesión venció. Entrá de nuevo." });
-    if (!(mision >= 1 && mision <= 7)) return res.status(200).json({ ok: false, msg: "Misión inválida." });
+    if (!(mision >= 1 && mision <= 10)) return res.status(200).json({ ok: false, msg: "Misión inválida." });
     if (!archivo || archivo.length > 4000000) return res.status(200).json({ ok: false, msg: "El archivo está vacío o pasa de 3 MB." });
 
     const est = await rpc("ex_quien_srv", { p_token: token });
     if (!est) return res.status(200).json({ ok: false, msg: "Tu sesión venció. Entrá de nuevo." });
 
-    const { leer, c } = curso();
-    let lect;
-    try { lect = await leer(Buffer.from(archivo, "base64")); }
+    const { leer, sinMacros, c } = curso();
+    let lect; const bytes = Buffer.from(archivo, "base64");
+    try { lect = await leer(bytes); }
     catch (e) { return res.status(200).json({ ok: false, msg: "No se pudo abrir el archivo. ¿Es un .xlsx guardado en Excel?" }); }
 
-    const def = mision === 7 ? c.prueba : c.misiones[mision - 1];
+    const def = mision === 10 ? c.prueba : c.misiones[mision - 1];
     const resultado = def.revisar(lect, String(est));
-    const r = await rpc("ex_entregar_srv", { p_token: token, p_mision: mision, p_archivo: archivo, p_nombre: nombre, p_resultado: resultado });
+    // se guarda una copia sin macros: el docente nunca descarga código de un estudiante
+    let guardar = archivo, nombreG = nombre;
+    const sm = await sinMacros(bytes);
+    if (sm.cambio) { guardar = Buffer.from(sm.datos).toString("base64"); nombreG = nombre.replace(/\.xlsm$/i, "") + " (sin macros).xlsx"; }
+    const r = await rpc("ex_entregar_srv", { p_token: token, p_mision: mision, p_archivo: guardar, p_nombre: nombreG, p_resultado: resultado });
     return res.status(200).json(Object.assign({ resultado }, r || {}));
   } catch (e) {
     console.error("excel-revisar:", e.message);
