@@ -75,14 +75,25 @@ let T = ss.get("ex_t"), EST = null, ESTADO = null;
 const NIV = ["0 · Sin evidencia", "1 · Inicial", "2 · Intermedio", "3 · Avanzado"];
 
 window.addEventListener("hashchange", ruta);
-document.getElementById("salir").onclick = () => { ss.set("ex_t", null); T = null; location.hash = ""; ruta(); };
+document.getElementById("salir").onclick = () => { ss.set("ex_t", null); ss.set("ex_vista", null); T = null; VISTA = false; location.hash = ""; ruta(); };
+// Vista previa del profesor: todo abierto, se revisa en el navegador y no se guarda nada
+let VISTA = ss.get("ex_vista") === "1";
+function estadoVista() {
+  const vacia = { aprobada: false, intentos: 0, nota: null };
+  return { ok: true, est: "VISTA-PROFESOR", nombre: "Profesor (vista previa)", misiones: M.map(() => Object.assign({}, vacia)), prueba: { mision: {}, intentos: 0 }, final: {}, solo_servidor: false };
+}
 
 async function ruta() {
   const h = location.hash.replace(/^#\/?/, "");
   if (h.startsWith("verificar")) return verificar(h.split("/")[1] || "");
-  if (!T) return entrar();
-  try { ESTADO = await rpc("ex_estado", { p_token: T }); } catch (e) { app.innerHTML = `<div class="caja">No pude conectarme. Revisá el internet y recargá.</div>`; return; }
-  if (!ESTADO.ok) { ss.set("ex_t", null); T = null; return entrar(); }
+  if (h === "vista") { VISTA = true; ss.set("ex_vista", "1"); history.replaceState(null, "", "#/"); }
+  if (VISTA) { ESTADO = ESTADO && ESTADO.est === "VISTA-PROFESOR" ? ESTADO : estadoVista(); }
+  else {
+    if (!T) return entrar();
+    try { ESTADO = await rpc("ex_estado", { p_token: T }); } catch (e) { app.innerHTML = `<div class="caja">No pude conectarme. Revisá el internet y recargá.</div>`; return; }
+    if (!ESTADO.ok) { ss.set("ex_t", null); T = null; return entrar(); }
+  }
+  if (VISTA && !document.getElementById("avisoVista")) app.insertAdjacentHTML("beforebegin", `<div id="avisoVista" class="noprint" style="background:#FFF2B3;padding:10px 18px;text-align:center;font-weight:600">👁 Vista previa del profesor: todas las misiones están abiertas y nada se guarda. <button class="btn sec" style="padding:4px 10px;margin-left:8px" onclick="sessionStorage.removeItem('ex_vista');location.href='curso-excel-docente.html'">Salir de la vista previa</button></div>`);
   EST = ESTADO.est; document.getElementById("quien").textContent = ESTADO.nombre; document.getElementById("salir").hidden = false;
   if (h.startsWith("mision/")) return mision(+h.split("/")[1]);
   if (h === "certificado") return certificado();
@@ -108,7 +119,7 @@ function entrar() {
 }
 
 function estadoMision(n) { return ESTADO.misiones[n - 1]; }
-function abierta(n) { return n === 1 || estadoMision(n - 1).aprobada; }
+function abierta(n) { return VISTA || n === 1 || estadoMision(n - 1).aprobada; }
 
 function retoHechos() { try { return JSON.parse(localStorage.getItem("ex_reto_" + EST) || "{}"); } catch (e) { return {}; } }
 function inicio() {
@@ -125,7 +136,7 @@ function inicio() {
         <b style="font-size:18px">${m.n}. ${esc(m.titulo)}</b><span style="color:var(--gris)">${esc(m.objetivo)}</span>
         <span>${e.nota != null ? `Nota: <b>${e.nota}</b>` : "Sin entregas"}${e.intentos ? ` · ${e.intentos} entrega(s)` : ""}${e.alerta && !e.aprobada ? ' · <span class="chip no">Revisar</span>' : ""}</span></button>`; }).join("")}</div>
     <div class="caja" style="margin-top:14px"><h3>📝 Prueba final (60 minutos · ${C.prueba.total} puntos)</h3>
-      ${aprob < M.length ? `<p>Se habilita cuando apruebes las ${M.length} misiones.</p>`
+      ${VISTA ? `<p>En la vista previa la podés ver y probar; no se guarda nada.</p><button class="btn" onclick="location.hash='#prueba'">Ver la prueba</button>` : aprob < M.length ? `<p>Se habilita cuando apruebes las ${M.length} misiones.</p>`
         : pm.nota != null ? `<p>Tu nota de la prueba: <b>${pm.nota}</b>${P.intentos < 2 ? ` · Te queda ${2 - P.intentos} intento.` : ""}</p>${P.intentos < 2 && !(F.completo) ? `<button class="btn sec" onclick="location.hash='#prueba'">Repetir la prueba</button>` : ""}`
         : `<p>Tenés 2 intentos. Al iniciar empieza a correr el reloj.</p><button class="btn" onclick="location.hash='#prueba'">Ir a la prueba</button>`}</div>
     <div class="caja"><h3>🎓 Nota final y certificado</h3>
@@ -173,13 +184,14 @@ function mision(n) {
     msg.textContent = r.ok ? "" : r.msg;
     document.getElementById("res").innerHTML = `<h3>Resultado de esta entrega</h3>${resultadoHTML(R)}${r.ok && r.aprobada ? `<p><button class="btn" onclick="location.hash='#/'">Volver a las misiones</button></p>` : ""}`;
     ev.target.value = "";
-    if (r.ok) { ESTADO = await rpc("ex_estado", { p_token: T }).catch(() => ESTADO); }
+    if (r.ok && !VISTA) { ESTADO = await rpc("ex_estado", { p_token: T }).catch(() => ESTADO); }
   };
 }
 
 // Entrega: primero el servidor revisa (no se puede alterar); si el servidor todavía no tiene su llave, se revisa aquí.
 async function entregar(n, f, def) {
   let buf; try { buf = await f.arrayBuffer(); } catch (x) { return { r: { ok: false, msg: "No pude leer el archivo." } }; }
+  if (VISTA) { try { const R = def.revisar(await XLeer(buf), EST); return { R, r: { ok: true, aprobada: R.nota >= C.NOTA_APROBAR && !(R.alertas || []).length } }; } catch (x) { return { r: { ok: false, msg: "No pude leer el archivo." } }; } }
   const b64 = aBase64(buf);
   let sv = null;
   try { const q = await fetch("/api/excel-revisar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: T, mision: n, archivo: b64, nombre: f.name }) }); if (q.ok) sv = await q.json(); } catch (x) {}
@@ -241,7 +253,8 @@ function reto() {
 // Prueba final: tiempo controlado por el servidor, se califica con puntos reales
 async function prueba() {
   const P = C.prueba;
-  if (ESTADO.misiones.some((m) => !m.aprobada)) { location.hash = "#/"; return; }
+  if (!VISTA && ESTADO.misiones.some((m) => !m.aprobada)) { location.hash = "#/"; return; }
+  if (VISTA && !ESTADO.prueba.inicio) { ESTADO.prueba.inicio = ESTADO.prueba.ahora = new Date().toISOString(); }
   const pm = (ESTADO.prueba || {}).mision || {};
   const enCurso = ESTADO.prueba && ESTADO.prueba.inicio && (new Date(ESTADO.prueba.ahora) - new Date(ESTADO.prueba.inicio)) < 65 * 60000 && !(pm.ultima && new Date(pm.ultima.creado) >= new Date(ESTADO.prueba.inicio));
   if (!enCurso) {
@@ -298,6 +311,7 @@ function resultadoHTML(R) {
 function aBase64(buf) { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }
 
 async function certificado() {
+  if (VISTA) { app.innerHTML = `<div class="caja"><p>En la vista previa no se emite certificado. Así se ve uno real:</p><a href="#verificar">Verificar un certificado</a> · <a href="#/">← Volver</a></div>`; return; }
   const r = await rpc("ex_certificado", { p_token: T }).catch(() => ({ ok: false, msg: "Sin conexión." }));
   if (!r.ok) { app.innerHTML = `<div class="caja"><p>${esc(r.msg)}</p><a href="#/">← Volver</a></div>`; return; }
   const fecha = new Date(r.emitido).toLocaleDateString("es-CR", { day: "numeric", month: "long", year: "numeric" });
