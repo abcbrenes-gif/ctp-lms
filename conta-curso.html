@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El contador del barrio · Curso contable · Aula Fácil</title>
+<style>
+:root{--v:#24456E;--v2:#3C7DC4;--vc:#E6EEF8;--am:#FFF2B3;--txt:#1F2A33;--gris:#68768A;--borde:#DCE3EC;--rojo:#B4432F;--S:#7A4FB5;--C:#D2762B;--R:#2E8B57}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--txt);background:#F4F7FB}
+header{background:var(--v);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;flex:1}
+header a,header button{color:#fff;background:rgba(255,255,255,.15);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;text-decoration:none;cursor:pointer}
+main{max-width:1040px;margin:0 auto;padding:18px}
+.caja{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:18px;margin-bottom:14px}
+h2{font-size:22px;margin:0 0 8px}h3{font-size:18px;margin:16px 0 8px}p{line-height:1.5}
+.btn{background:var(--v);color:#fff;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.sec{background:#fff;color:var(--v);border:2px solid var(--v)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+input{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--borde);border-radius:10px;width:100%;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.emp{border-radius:16px;padding:14px;color:#fff}.emp b{font-size:17px;display:block}.emp small{opacity:.9}
+.emp.S{background:var(--S)}.emp.C{background:var(--C)}.emp.R{background:var(--R)}
+.mision{border:2px solid var(--borde);border-radius:16px;padding:14px;background:#fff;cursor:pointer;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;gap:6px}
+.mision:hover{border-color:var(--v2)}.mision.bloq{opacity:.55;cursor:not-allowed}.mision.ok{border-color:#2BA89A;background:#E3F2EF}
+.chip{display:inline-block;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;background:#EEF2F7}
+.chip.ok{background:#2BA89A;color:#fff}.chip.no{background:#FBE3DE;color:var(--rojo)}
+.chip.S{background:var(--S);color:#fff}.chip.C{background:var(--C);color:#fff}.chip.R{background:var(--R);color:#fff}
+.barra{height:12px;background:#E5EAF1;border-radius:99px;overflow:hidden}.barra i{display:block;height:100%;background:var(--v2)}
+.lecc{border-left:4px solid var(--v2);padding:8px 12px;margin:8px 0;background:#FAFCFE;border-radius:0 10px 10px 0}.lecc>b{display:block;margin-bottom:4px}
+code{background:#EEF2F7;border-radius:6px;padding:1px 5px;font-size:.92em}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--borde);padding:7px 8px;vertical-align:top;text-align:left}
+th{background:var(--v);color:#fff}
+td.n,th.n{text-align:right;white-space:nowrap}
+td.sel{background:var(--am);font-weight:600;outline:2px solid #E0B12A;outline-offset:-2px}
+.subir{border:3px dashed var(--v2);border-radius:16px;padding:22px;text-align:center;background:#FAFCFE}
+.msg{color:var(--rojo);min-height:20px}
+.alerta{background:#FBE3DE;border-radius:12px;padding:10px 12px;color:#7A2414;margin:8px 0}
+.nota{font-size:40px;font-weight:800;color:var(--v)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tabs button{border:2px solid var(--borde);background:#fff;border-radius:99px;padding:6px 12px;font:inherit;cursor:pointer}
+.tabs button.on{background:var(--v);color:#fff;border-color:var(--v)}
+.fila{cursor:pointer}.fila:hover td{background:#F2F6FC}
+.modal{position:fixed;inset:0;background:rgba(20,30,45,.55);display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:20}
+.comp{background:#fff;max-width:820px;width:100%;border-radius:10px;padding:22px 24px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.comp .enc{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid var(--v);padding-bottom:10px;margin-bottom:10px}
+.comp .tit{font-size:18px;font-weight:800;color:var(--v);letter-spacing:.5px}
+.comp .clave{font-family:Consolas,monospace;font-size:11px;word-break:break-all;color:var(--gris)}
+.comp .partes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.comp .partes div{background:#F5F8FC;border-radius:8px;padding:8px 10px}
+.comp .tot{margin-left:auto;width:300px;margin-top:8px}.comp .tot td{border:0;padding:3px 6px}
+.cert{background:#fff;border:10px double var(--v);border-radius:6px;padding:40px 30px;text-align:center;max-width:860px;margin:0 auto;font-family:Georgia,"Times New Roman",serif}
+.cert h1{font-size:32px;color:var(--v);margin:6px 0}.cert .nombre{font-size:30px;font-weight:700;border-bottom:2px solid var(--txt);display:inline-block;padding:0 30px 4px;margin:14px 0}
+.firmas{display:flex;justify-content:space-around;margin-top:46px;gap:20px}.firmas div{border-top:1px solid var(--txt);padding-top:6px;min-width:220px;font-size:14px}
+@media print{header,.noprint{display:none!important}body{background:#fff}main{padding:0}.modal{position:static;background:none;padding:0}.comp{box-shadow:none}}
+@media (max-width:600px){.comp .partes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="noprint"><h1>🏘️ El contador del barrio</h1><span id="quien"></span><a href="index.html">← Aula Fácil</a><button id="salir" hidden>Salir</button></header>
+<main id="app"><p>Cargando…</p></main>
+<script src="js/vendor/jszip.min.js"></script>
+<script src="js/excel-xlsx.js?v=20261222b"></script>
+<script src="js/conta-mundo.js?v=20261222a"></script>
+<script src="js/conta-curso.js?v=20261222a"></script>
+<script>
+{
+const URL_BD = "https://ggtktdjqlfljztabrcia.supabase.co", LLAVE = "sb_publishable_mugsdQLU9PlsUG0TLrXsCw_pXEXDFxI";
+async function rpc(fn, a) { const r = await fetch(URL_BD + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: LLAVE, Authorization: "Bearer " + LLAVE, "Content-Type": "application/json" }, body: JSON.stringify(a || {}) }); if (!r.ok) throw new Error("red " + r.status); return r.json(); }
+const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} } };
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const CC = CONTA_CURSO, MU = CONTA_MUNDO, M = CC.modulos, app = document.getElementById("app"), col = CC.col;
+const N = CC.NOMBRE, MES = MU.MESES;
+let T = ss.get("ex_t"), EST = null, ESTADO = null, VISTA = ss.get("cc_vista") === "1";
+
+window.addEventListener("hashchange", ruta);
+document.getElementById("salir").onclick = () => { ss.set("ex_t", null); ss.set("cc_vista", null); T = null; VISTA = false; location.hash = ""; ruta(); };
+const estadoVista = () => ({ ok: true, est: "VISTA-PROFESOR", nombre: "Profesor (vista previa)", misiones: M.map(() => ({ aprobada: false, intentos: 0, nota: null })), final: {}, solo_servidor: false });
+
+async function ruta() {
+  const h = location.hash.replace(/^#\/?/, "");
+  if (h.startsWith("verificar")) return verificar(h.split("/")[1] || "");
+  if (h === "vista") { VISTA = true; ss.set("cc_vista", "1"); history.replaceState(null, "", "#/"); }
+  if (VISTA) ESTADO = ESTADO && ESTADO.est === "VISTA-PROFESOR" ? ESTADO : estadoVista();
+  else {
+    if (!T) return entrar();
+    try { ESTADO = await rpc("cc_estado", { p_token: T }); } catch (e) { app.innerHTML = `<div class="caja">No pude conectarme. Revisá el internet y recargá.</div>`; return; }
+    if (!ESTADO.ok) { ss.set("ex_t", null); T = null; return entrar(); }
+  }
+  if (VISTA && !document.getElementById("avisoVista")) app.insertAdjacentHTML("beforebegin", `<div id="avisoVista" class="noprint" style="background:#FFF2B3;padding:10px 18px;text-align:center;font-weight:600">👁 Vista previa del profesor: todos los módulos están abiertos y nada se guarda. <button class="btn sec" style="padding:4px 10px;margin-left:8px" onclick="sessionStorage.removeItem('cc_vista');location.href='conta-curso-docente.html'">Salir de la vista previa</button></div>`);
+  EST = ESTADO.est; document.getElementById("quien").textContent = ESTADO.nombre; document.getElementById("salir").hidden = false;
+  if (h.startsWith("modulo/")) return modulo(+h.split("/")[1]);
+  if (h.startsWith("bandeja")) return bandeja(h.split("/")[1]);
+  if (h === "catalogo") return catalogo();
+  if (h === "certificado") return certificado();
+  inicio();
+}
+
+function entrar() {
+  let ced = ""; try { const s = JSON.parse(sessionStorage.getItem("ctp_lms_session_v2") || "null"); if (s && s.role === "estudiante") ced = s.id; } catch (e) {}
+  app.innerHTML = `<div class="caja" style="max-width:460px;margin:30px auto"><h2>Entrá al curso</h2><p>Usá la misma cédula y PIN de Aula Fácil.</p>
+    <label>Cédula<input id="ced" value="${esc(ced)}" inputmode="numeric"></label><label>PIN<input id="pin" type="password" autocomplete="current-password"></label>
+    <div class="msg" id="msg"></div><button class="btn" id="b">Entrar</button>
+    <p style="font-size:13px;color:var(--gris);margin-top:14px">¿Querés verificar un certificado? <a href="#verificar">Verificar certificado</a></p></div>`;
+  const go = async () => { const r = await rpc("ex_entrar", { p_est: document.getElementById("ced").value.trim(), p_pin: document.getElementById("pin").value.trim() }).catch(() => ({ ok: false, msg: "Sin conexión." }));
+    if (!r.ok) return (document.getElementById("msg").textContent = r.msg); T = r.token; ss.set("ex_t", T); location.hash = "#/"; ruta(); };
+  document.getElementById("b").onclick = go; document.getElementById("pin").onkeydown = (e) => { if (e.key === "Enter") go(); };
+}
+
+const estadoMod = (n) => ESTADO.misiones[n - 1];
+const abierto = (n) => VISTA || n === 1 || estadoMod(n - 1).aprobada;
+// meses visibles en la bandeja: los de los módulos ya abiertos
+const mesesVisibles = () => { const s = new Set(); M.forEach((m) => { if (abierto(m.n)) m.meses.forEach((x) => s.add(x)); }); return [...s].sort(); };
+const ajustesVisibles = () => { const s = new Set(); M.forEach((m) => { if (abierto(m.n)) m.ajustes.forEach((x) => s.add(x)); }); return s; };
+
+function inicio() {
+  const W = CC.mundo(EST), aprob = ESTADO.misiones.filter((m) => m.aprobada).length, F = ESTADO.final || {};
+  app.innerHTML = `<div class="caja"><h2>Hola, ${esc(ESTADO.nombre.split(" ")[0])}: bienvenidos al barrio</h2>
+      <p>Desde el 1 de enero de 2027 sos el <b>contador externo</b> de tres negocios vecinos que se compran y se venden entre ellos. Durante el primer trimestre vas a recibir sus comprobantes electrónicos en la bandeja, registrarlos, cerrar cada mes, declarar los impuestos, corregir lo que Hacienda detecte y presentar los estados financieros.</p>
+      <div class="grid">${["S", "C", "R"].map((e) => `<div class="emp ${e}"><b>${esc(W.E[e].nombre)}</b><small>${esc(W.E[e].giro)}<br>${esc(W.E[e].regimen)} · Céd. ${esc(W.E[e].cedula)}</small></div>`).join("")}</div>
+      <p style="margin-top:12px"><button class="btn" onclick="location.hash='#bandeja'">📥 Abrir la bandeja de comprobantes</button> <button class="btn sec" onclick="location.hash='#catalogo'">📒 Catálogo de cuentas</button></p>
+      <div style="display:flex;align-items:center;gap:12px"><div class="barra" style="flex:1"><i style="width:${(aprob / M.length) * 100}%"></i></div><b>${aprob} de ${M.length} módulos</b></div></div>
+    <div class="grid">${M.map((m) => { const e = estadoMod(m.n), ab = abierto(m.n);
+      return `<button class="mision ${e.aprobada ? "ok" : ab ? "" : "bloq"}" ${ab ? `onclick="location.hash='#modulo/${m.n}'"` : "disabled"}>
+        <span class="chip">${e.aprobada ? "✔ Aprobado" : ab ? "Módulo " + m.n + " · " + m.horas + " h" : "🔒 Bloqueado"}</span>
+        <b style="font-size:18px">${m.n}. ${esc(m.titulo)}</b><span style="color:var(--gris)">${esc(m.objetivo)}</span>
+        <span>${e.nota != null ? `Nota: <b>${e.nota}</b>` : "Sin entregas"}${e.intentos ? ` · ${e.intentos} entrega(s)` : ""}${e.alerta && !e.aprobada ? ' · <span class="chip no">Revisar</span>' : ""}</span></button>`; }).join("")}</div>
+    <div class="caja" style="margin-top:14px"><h3>🎓 Nota final y certificado</h3><p>Nota final = promedio de los 6 módulos: <b>${F.nota != null ? F.nota : "—"}</b>. Cada módulo se aprueba con 70.</p>
+      ${F.completo ? `<button class="btn" onclick="location.hash='#certificado'">Ver mi certificado</button>` : `<p>El certificado se habilita al aprobar los 6 módulos.</p>`}</div>`;
+}
+
+// ---------- bandeja ----------
+let filtroEmp = "S";
+function bandeja(mesTxt) {
+  const W = CC.mundo(EST), meses = mesesVisibles(), m = mesTxt !== undefined && meses.includes(+mesTxt) ? +mesTxt : meses[meses.length - 1], aj = ajustesVisibles();
+  const docs = W.docs.filter((d) => d.empresa === filtroEmp && d.mes === m).sort((a, b) => a.ref.localeCompare(b.ref));
+  const ajustes = aj.has(m) ? W.ajustes[filtroEmp][m] : [];
+  app.innerHTML = `<p class="noprint"><a href="#/">← Inicio</a></p><div class="caja"><h2>📥 Bandeja de comprobantes</h2>
+    <p style="color:var(--gris)">Hacé clic en un comprobante para verlo. Ojo: Hacienda puede encontrar comprobantes que no se deben registrar.</p>
+    <div class="tabs">${["S", "C", "R"].map((e) => `<button class="${e === filtroEmp ? "on" : ""}" data-e="${e}">${esc(W.E[e].nombre)}</button>`).join("")}</div>
+    <div class="tabs">${meses.map((x) => `<button class="${x === m ? "on" : ""}" data-m="${x}">${MES[x]}</button>`).join("")}</div>
+    <table><tr><th>Ref.</th><th>Fecha</th><th>Tipo</th><th>Emisor / detalle</th><th class="n">Total</th></tr>
+    ${docs.map((d, i) => `<tr class="fila" data-i="${W.docs.indexOf(d)}"><td><b>${esc(d.ref)}</b></td><td>${esc(d.fecha)}</td><td>${esc(d.tipo)}${d.sentido && d.sentido !== "Interno" ? ` <span class="chip">${d.sentido}</span>` : ""}</td><td>${esc(d.lineas ? (d.sentido === "Emitida" ? "Para: " + d.receptor[0] : d.emisor[0]) : d.titulo)}</td><td class="n">${d.total ? col(d.total) : ""}</td></tr>`).join("")}</table>
+    ${ajustes.length ? `<h3>🗒️ Notas del contador · ajustes de ${MES[m].toLowerCase()}</h3><table><tr><th>Ref.</th><th>Ajuste</th><th>Datos</th></tr>${ajustes.map((a) => `<tr><td><b>${esc(a.ref)}</b></td><td>${esc(a.titulo)}</td><td>${esc(a.detalle)}</td></tr>`).join("")}</table>` : ""}</div>`;
+  app.querySelectorAll("[data-e]").forEach((b) => (b.onclick = () => { filtroEmp = b.dataset.e; bandeja(m); }));
+  app.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => bandeja(+b.dataset.m)));
+  app.querySelectorAll(".fila").forEach((tr) => (tr.onclick = () => verDoc(W, W.docs[+tr.dataset.i])));
+}
+function verDoc(W, d) {
+  const md = document.createElement("div"); md.className = "modal"; md.onclick = (e) => { if (e.target === md) md.remove(); };
+  let cuerpo;
+  if (d.lineas) {
+    const costo = d.empresa === "C" && d.sentido === "Emitida" ? d.asiento.filter(([c]) => c === "5-1-01").reduce((s, [, a, b]) => s + a + b, 0) : 0;
+    cuerpo = `<div class="enc"><div><div class="tit">${esc(d.tipo.toUpperCase())}</div><div>Consecutivo ${esc(d.consecutivo)}</div><div class="clave">Clave ${esc(d.clave)}</div></div><div style="text-align:right">Fecha de emisión<br><b>${esc(d.fecha)}</b><br><span class="chip ${d.empresa}">${esc(d.ref)}</span></div></div>
+      <div class="partes"><div><small>EMISOR</small><br><b>${esc(d.emisor[0])}</b><br>Céd. ${esc(d.emisor[1])}</div><div><small>RECEPTOR</small><br><b>${esc(d.receptor[0])}</b><br>Céd. ${esc(d.receptor[1])}</div></div>
+      <p>Condición de venta: <b>${esc(d.condicion)}</b> · Medio de pago: <b>${esc(d.medio)}</b></p>
+      <table><tr><th class="n">Cant.</th><th>Detalle</th><th class="n">Precio unit.</th><th class="n">Subtotal</th><th class="n">IVA</th><th class="n">Monto IVA</th></tr>
+      ${d.lineas.map((l) => `<tr><td class="n">${l.cant}</td><td>${esc(l.desc)}</td><td class="n">${col(l.precio)}</td><td class="n">${col(l.base)}</td><td class="n">${Math.round(l.tasa * 100)} %</td><td class="n">${col(l.iva)}</td></tr>`).join("")}</table>
+      <table class="tot"><tr><td>Subtotal</td><td class="n">${col(d.sub)}</td></tr><tr><td>Total IVA</td><td class="n">${col(d.iva)}</td></tr><tr><td><b>Total del comprobante</b></td><td class="n"><b>${col(d.total)}</b></td></tr></table>
+      ${d.referencia ? `<p><b>Referencia:</b> ${esc(d.referencia)}</p>` : ""}${d.nota ? `<p><b>Observación:</b> ${esc(d.nota)}</p>` : ""}
+      ${costo ? `<div class="alerta" style="background:#FFF2B3;color:var(--txt)"><b>Salida de bodega (kárdex):</b> costo de la mercadería vendida ${col(costo)}.</div>` : ""}`;
+  } else {
+    const monto = /^(Cobro|Pago a|Depósito|Pago de saldo)/.test(d.titulo) ? d.asiento.reduce((s, [, a]) => s + a, 0) : 0;
+    cuerpo = `<div class="enc"><div><div class="tit">${esc(d.tipo.toUpperCase())}</div><div>${esc(MU.MESES[d.mes])} 2027</div></div><div style="text-align:right">Fecha<br><b>${esc(d.fecha)}</b><br><span class="chip ${d.empresa}">${esc(d.ref)}</span></div></div>
+      <p><b>${esc(W.E[d.empresa].nombre)}</b></p><h3>${esc(d.titulo)}</h3><p>${esc(d.detalle || "")}</p>
+      ${monto ? `<p>Monto: <b>${col(monto)}</b></p>` : ""}
+      ${d.apertura ? `<table><tr><th>Cuenta</th><th class="n">Saldo</th></tr>${d.asiento.map(([c, a, b]) => `<tr><td>${c} ${esc(MU.CUENTA[c].nombre)}</td><td class="n">${col(a || b)}</td></tr>`).join("")}</table>` : ""}`;
+  }
+  md.innerHTML = `<div class="comp">${cuerpo}<p class="noprint" style="text-align:right;margin-top:14px"><button class="btn sec" onclick="print()">🖨 Imprimir</button> <button class="btn" id="cerrarDoc">Cerrar</button></p></div>`;
+  document.body.appendChild(md); md.querySelector("#cerrarDoc").onclick = () => md.remove();
+}
+function catalogo() {
+  app.innerHTML = `<p><a href="#/">← Inicio</a></p><div class="caja"><h2>📒 Catálogo de cuentas</h2><p>Es el mismo para las tres empresas. Usá siempre el código.</p>
+    <table><tr><th>Código</th><th>Cuenta</th><th>Naturaleza</th></tr>${MU.CATALOGO.map(([c, n, , s]) => `<tr><td>${c}</td><td>${esc(n)}</td><td>${s === "D" ? "Deudora" : "Acreedora"}</td></tr>`).join("")}</table></div>`;
+}
+
+// ---------- módulo ----------
+function escala(R) {
+  return `<table><tr><th>Indicador de logro</th><th>Inicial (1)</th><th>Intermedio (2)</th><th>Avanzado (3)</th><th>Puntos</th></tr>
+    ${R.indicadores.map((i) => `<tr><td><b>${esc(i.cod)}</b> ${esc(i.texto)}<br><small style="color:var(--gris)">${esc(i.evidencia || "")}</small></td>${[1, 2, 3].map((n) => `<td class="${i.nivel === n ? "sel" : ""}">${esc(i.desc[n - 1])}</td>`).join("")}<td><b>${i.nivel}</b> / 3</td></tr>`).join("")}
+    <tr><td colspan="4" style="text-align:right"><b>Total</b></td><td><b>${R.puntos} / ${R.total}</b></td></tr></table><p>Calificación = puntos obtenidos × 100 ÷ total = <b>${R.nota}</b></p>`;
+}
+function resultadoHTML(R) {
+  const ok = R.nota >= CC.NOTA_APROBAR && !(R.alertas || []).length;
+  return `${(R.alertas || []).map((a) => `<div class="alerta">⚠ ${esc(a)}</div>`).join("")}<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><span class="nota">${R.nota}</span><span class="chip ${ok ? "ok" : "no"}">${ok ? "Módulo aprobado" : "Todavía no se aprueba: corregí y volvé a subir"}</span></div>
+    <h3>Escala de desempeño</h3>${escala(R)}${R.notas.length ? `<h3>Qué corregir</h3><ul>${R.notas.slice(0, 30).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>✔ Todo correcto. ¡Excelente trabajo!</p>"}`;
+}
+function modulo(n) {
+  const m = M[n - 1]; if (!m || !abierto(n)) { location.hash = "#/"; return; }
+  const e = estadoMod(n), ult = e.ultima && e.ultima.resultado;
+  app.innerHTML = `<p class="noprint"><a href="#/">← Inicio</a> · <a href="#bandeja">📥 Bandeja</a> · <a href="#catalogo">📒 Catálogo</a></p>
+    <div class="caja"><span class="chip">Módulo ${n} · unas ${m.horas} horas</span><h2>${esc(m.titulo)}</h2><p>${esc(m.objetivo)}</p>
+      ${e.comentario ? `<div class="alerta" style="background:var(--vc);color:var(--txt)"><b>Comentario del docente:</b> ${esc(e.comentario)}</div>` : ""}</div>
+    <div class="caja"><h3>1. Aprendé</h3>${m.lecciones.map(([t, h], i) => `<div class="lecc"><b>${i + 1}. ${esc(t)}</b>${h}</div>`).join("")}</div>
+    <div class="caja"><h3>2. Trabajá</h3><p>Abrí la bandeja, revisá cada comprobante y trabajá en tu archivo de Excel. El archivo es solo tuyo: tus empresas tienen montos únicos.</p>
+      <button class="btn" id="desc">⬇ Descargar el archivo del módulo ${n}</button> <button class="btn sec" onclick="location.hash='#bandeja'">📥 Abrir la bandeja</button></div>
+    <div class="caja"><h3>3. Entregá</h3><div class="subir"><p>Guardá en Excel y elegí el archivo .xlsx</p><input type="file" id="arch" accept=".xlsx" style="max-width:340px"><div class="msg" id="msg"></div></div>
+      <div id="res">${ult ? `<h3>Tu última revisión (${new Date(e.ultima.creado).toLocaleString("es-CR")})</h3>${resultadoHTML(ult)}` : ""}</div></div>`;
+  document.getElementById("desc").onclick = async () => { const { libro } = m.generar(EST); const blob = await libro.blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `Contador_Modulo${n}_${EST}.xlsx`; document.body.appendChild(a); a.click(); a.remove(); };
+  document.getElementById("arch").onchange = async (ev) => {
+    const f = ev.target.files[0], msg = document.getElementById("msg"); if (!f) return;
+    if (!/\.xlsx$/i.test(f.name)) return (msg.textContent = "Tiene que ser un archivo .xlsx.");
+    if (f.size > 3 * 1024 * 1024) return (msg.textContent = "El archivo pasa de 3 MB.");
+    msg.textContent = "Revisando…";
+    const { R, r } = await entregar(n, f, m); if (!R) { msg.textContent = r.msg; return; }
+    msg.textContent = r.ok ? "" : r.msg;
+    document.getElementById("res").innerHTML = `<h3>Resultado de esta entrega</h3>${resultadoHTML(R)}${r.ok && r.aprobada ? `<p><button class="btn" onclick="location.hash='#/'">Volver al inicio</button></p>` : ""}`;
+    ev.target.value = "";
+    if (r.ok && !VISTA) ESTADO = await rpc("cc_estado", { p_token: T }).catch(() => ESTADO);
+  };
+}
+function aBase64(buf) { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }
+async function entregar(n, f, def) {
+  let buf; try { buf = await f.arrayBuffer(); } catch (x) { return { r: { ok: false, msg: "No pude leer el archivo." } }; }
+  if (VISTA) { try { const R = def.revisar(await XLeer(buf), EST); return { R, r: { ok: true, aprobada: R.nota >= 70 && !R.alertas.length } }; } catch (x) { return { r: { ok: false, msg: "No pude leer el archivo." } }; } }
+  const b64 = aBase64(buf); let sv = null;
+  try { const q = await fetch("/api/conta-revisar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: T, mision: n, archivo: b64, nombre: f.name }) }); if (q.ok) sv = await q.json(); } catch (x) {}
+  if (sv && sv.resultado) return { R: sv.resultado, r: sv };
+  if (sv && !sv.sinServidor && !sv.errorServidor) return { r: sv };
+  if (ESTADO.solo_servidor) return { r: { ok: false, msg: "La revisión del servidor no respondió. Probá de nuevo en un momento." } };
+  let R; try { R = def.revisar(await XLeer(buf), EST); } catch (x) { return { r: { ok: false, msg: "No pude leer el archivo. Abrilo en Excel, guardalo como .xlsx y volvé a subirlo." } }; }
+  const r = await rpc("cc_entregar", { p_token: T, p_mision: n, p_archivo: b64, p_nombre: f.name, p_resultado: R }).catch(() => ({ ok: false, msg: "No se pudo guardar (sin conexión)." }));
+  return { R, r };
+}
+
+async function certificado() {
+  if (VISTA) { app.innerHTML = `<div class="caja"><p>En la vista previa no se emite certificado.</p><a href="#/">← Volver</a></div>`; return; }
+  const r = await rpc("cc_certificado", { p_token: T }).catch(() => ({ ok: false, msg: "Sin conexión." }));
+  if (!r.ok) { app.innerHTML = `<div class="caja"><p>${esc(r.msg)}</p><a href="#/">← Volver</a></div>`; return; }
+  const fecha = new Date(r.emitido).toLocaleDateString("es-CR", { day: "numeric", month: "long", year: "numeric" }), url = location.origin + location.pathname + "#verificar/" + r.codigo;
+  app.innerHTML = `<p class="noprint"><a href="#/">← Volver</a> · <button class="btn" onclick="print()">🖨 Imprimir o guardar en PDF</button></p>
+    <div class="cert"><div style="letter-spacing:2px;font-size:14px">COLEGIO TÉCNICO PROFESIONAL MERCEDES NORTE</div><h1>Certificado de aprovechamiento</h1><p>Se otorga a</p><div class="nombre">${esc(r.nombre)}</div>
+      <p style="font-size:18px">por haber aprobado el curso<br><b style="font-size:22px">El contador del barrio: ciclo contable, IVA y régimen simplificado</b><br>con una duración de ${M.reduce((s, m) => s + m.horas, 0)} horas, en 6 módulos prácticos.</p>
+      <p style="font-size:20px">Calificación final: <b>${r.nota}</b>${r.nota >= 90 ? " · <b>Con distinción</b>" : ""}</p><p>Emitido el ${fecha}</p>
+      <div class="firmas"><div>Docente del curso</div><div>Dirección</div></div><p style="font-size:12px;margin-top:26px;color:var(--gris)">Código de verificación: <b>${esc(r.codigo)}</b><br>${esc(url)}</p></div>`;
+}
+async function verificar(cod) {
+  app.innerHTML = `<div class="caja" style="max-width:520px;margin:30px auto"><h2>Verificar certificado</h2><label>Código<input id="c" value="${esc(cod)}"></label><button class="btn" id="b">Verificar</button><div id="r" style="margin-top:12px"></div></div>`;
+  const go = async () => { const r = await rpc("cc_verificar", { p_codigo: document.getElementById("c").value }).catch(() => ({ ok: false }));
+    document.getElementById("r").innerHTML = !r.ok ? `<div class="alerta">No existe un certificado con ese código.</div>` : r.anulado ? `<div class="alerta">Este certificado fue anulado.</div>` : `<div class="alerta" style="background:var(--vc);color:var(--txt)">✔ Certificado válido: <b>${esc(r.nombre)}</b>, nota <b>${r.nota}</b>, emitido el ${new Date(r.emitido).toLocaleDateString("es-CR")}.</div>`; };
+  document.getElementById("b").onclick = go; if (cod) go();
+}
+ruta();
+}
+</script>
+</body>
+</html>

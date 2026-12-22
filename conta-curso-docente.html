@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>El contador del barrio · Panel docente</title>
+<style>
+:root{--v:#24456E;--vc:#E6EEF8;--txt:#1F2A33;--gris:#68768A;--borde:#DCE3EC;--rojo:#B4432F}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--txt);background:#F4F7FB}
+header{background:var(--v);color:#fff;padding:14px 18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}header h1{margin:0;font-size:20px;flex:1}
+header button,header a{color:#fff;background:rgba(255,255,255,.15);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;text-decoration:none}
+main{max-width:1150px;margin:0 auto;padding:18px}
+.caja{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:16px;margin-bottom:14px;overflow-x:auto}
+.btn{background:var(--v);color:#fff;border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer}.btn.sec{background:#fff;color:var(--v);border:2px solid var(--v)}.btn.rojo{background:var(--rojo)}
+input,select,textarea{font:inherit;padding:8px 10px;border:2px solid var(--borde);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid var(--borde);padding:7px;text-align:left;vertical-align:top}th{background:var(--v);color:#fff}
+.n{font-weight:700;text-align:center}.ap{background:#E3F2EF}.re{background:#FBE3DE}.al{outline:2px solid var(--rojo);outline-offset:-2px}
+.chip{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:600;background:#EEF2F7}
+.msg{color:var(--rojo)}small{color:var(--gris)}
+</style>
+</head>
+<body>
+<header><h1>🏘️ El contador del barrio · Panel docente</h1><a href="conta-curso.html#vista">👁 Ver el curso como estudiante</a><a href="curso-excel-docente.html">📊 Panel del curso de Excel</a><button id="salir" hidden>Salir</button></header>
+<main id="app"><p>Cargando…</p></main>
+<script src="js/vendor/jszip.min.js"></script>
+<script src="js/excel-xlsx.js?v=20261222b"></script>
+<script src="js/conta-mundo.js?v=20261222a"></script>
+<script src="js/conta-curso.js?v=20261222a"></script>
+<script>
+{
+const URL_BD = "https://ggtktdjqlfljztabrcia.supabase.co", LLAVE = "sb_publishable_mugsdQLU9PlsUG0TLrXsCw_pXEXDFxI";
+async function rpc(fn, a) { const r = await fetch(URL_BD + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: LLAVE, Authorization: "Bearer " + LLAVE, "Content-Type": "application/json" }, body: JSON.stringify(a || {}) }); if (!r.ok) throw new Error("red"); return r.json(); }
+const ss = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} } };
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const app = document.getElementById("app"), CC = CONTA_CURSO; let T = ss.get("ex_d"), DATOS = null;
+const ESTADOS = { auto: "Automática", aprobada_docente: "Aprobada por el docente", rechazada: "Rechazada por el docente" };
+document.getElementById("salir").onclick = async () => { await rpc("ex_doc_salir", { p_token: T }).catch(() => {}); ss.set("ex_d", null); T = null; inicio(); };
+window.addEventListener("hashchange", inicio);
+const descargar = (blob, nombre) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); };
+const solucionario = async (est) => descargar(await CC.solucionario(est).blob(), `Solucionario_contador_${est}.xlsx`);
+
+async function inicio() {
+  if (T) { const r = await rpc("cc_doc_resumen", { p_token: T }).catch(() => ({ ok: false })); if (r.ok) { DATOS = r; document.getElementById("salir").hidden = false; const h = location.hash.replace(/^#\/?/, ""); return h.startsWith("est/") ? detalle(decodeURIComponent(h.slice(4))) : resumen(); } T = null; ss.set("ex_d", null); }
+  app.innerHTML = `<div class="caja" style="max-width:440px;margin:30px auto"><h2>Entrar</h2><p>Usá la misma clave del panel del curso de Excel.</p><input id="c" type="password" placeholder="Clave del docente" style="width:100%" autocomplete="current-password"><p class="msg" id="m"></p><button class="btn" id="b">Entrar</button></div>`;
+  document.getElementById("b").onclick = async () => { const r = await rpc("ex_doc_entrar", { p_clave: document.getElementById("c").value }).catch(() => ({ ok: false, msg: "Sin conexión." })); if (!r.ok) return (document.getElementById("m").textContent = r.msg || "Clave incorrecta."); T = r.token; ss.set("ex_d", T); inicio(); };
+}
+function celda(x) {
+  if (!x.intentos) return `<td class="n"><small>—</small></td>`;
+  return `<td class="n ${x.estado === "rechazada" ? "re" : x.aprobada ? "ap" : ""} ${x.alerta ? "al" : ""}" title="${esc(ESTADOS[x.estado] || "")}">${x.nota ?? "—"}${x.estado === "aprobada_docente" ? " ✔" : ""}${x.alerta ? " ⚠" : ""}<br><small>${x.intentos} ent.</small></td>`;
+}
+function resumen() {
+  const E = DATOS.estudiantes;
+  app.innerHTML = `<div class="caja"><b>${E.length}</b> estudiante(s) con entregas · <button class="btn sec" id="csv">⬇ Notas en CSV</button> <button class="btn sec" id="zip">⬇ Entregas de los últimos 7 días (.zip)</button>
+      <p>Solucionario del caso de un estudiante (asientos, ajustes, IVA, estados y cierre): <input id="ced" placeholder="Cédula" style="width:160px"> <button class="btn" id="sol">⬇ Solucionario</button></p>
+      <small>Cada estudiante tiene montos únicos: el solucionario sirve solo para su caso. Verde: aprobado (70 o más). ⚠: el archivo es de otro estudiante.</small></div>
+    <div class="caja"><table><tr><th>Estudiante</th>${CC.modulos.map((m) => `<th>M${m.n}</th>`).join("")}<th>Nota final</th><th>Certificado</th><th></th></tr>
+      ${E.map((s) => `<tr><td><b>${esc(s.nombre)}</b><br><small>${esc(s.est)}${s.ultima ? " · última " + new Date(s.ultima).toLocaleDateString("es-CR") : ""}</small></td>${s.misiones.map(celda).join("")}
+        <td class="n">${s.final && s.final.nota != null ? s.final.nota + (s.final.completo ? "" : " *") : ""}</td><td>${s.cert ? `<span class="chip">${esc(s.cert.codigo)}</span>` : "—"}</td>
+        <td><button class="btn sec" onclick="location.hash='#est/${encodeURIComponent(s.est)}'">Revisar</button></td></tr>`).join("") || `<tr><td colspan="11">Todavía no hay entregas.</td></tr>`}</table></div>`;
+  document.getElementById("sol").onclick = () => { const c = document.getElementById("ced").value.trim(); if (c) solucionario(c); };
+  document.getElementById("csv").onclick = () => { const filas = [["Cédula", "Nombre", "M1", "M2", "M3", "M4", "M5", "M6", "Nota final", "Certificado"], ...E.map((s) => [s.est, s.nombre, ...s.misiones.map((m) => m.nota ?? ""), s.final ? s.final.nota ?? "" : "", s.cert ? s.cert.codigo : ""])];
+    descargar(new Blob(["\ufeff" + filas.map((f) => f.map((x) => `"${String(x).replace(/"/g, '""')}"`).join(";")).join("\n")], { type: "text/csv" }), "notas-contador-del-barrio.csv"); };
+  document.getElementById("zip").onclick = async () => { const r = await rpc("cc_doc_archivos", { p_token: T, p_desde: new Date(Date.now() - 7 * 864e5).toISOString(), p_ids: null }); if (!r.ok || !r.archivos.length) return alert("No hay entregas en los últimos 7 días.");
+    const z = new JSZip(), res = []; r.archivos.forEach((a) => { if (a.archivo) z.file(`${a.est}_M${a.mision}_${a.id}.xlsx`, a.archivo, { base64: true }); res.push({ id: a.id, est: a.est, mision: a.mision, nota: a.nota, resultado: a.resultado }); });
+    z.file("resultados-automaticos.json", JSON.stringify(res, null, 1)); descargar(await z.generateAsync({ type: "blob" }), "entregas-contador-" + new Date().toISOString().slice(0, 10) + ".zip"); };
+}
+async function detalle(est) {
+  const s = DATOS.estudiantes.find((x) => x.est === est); if (!s) { location.hash = ""; return; }
+  const r = await rpc("cc_doc_entregas", { p_token: T, p_est: est });
+  app.innerHTML = `<p><a href="#">← Todos los estudiantes</a></p><div class="caja"><h2>${esc(s.nombre)} <small>${esc(est)}</small></h2>
+    <button class="btn sec" id="sol">⬇ Solucionario de su caso</button> ${s.cert ? `· Certificado <b>${esc(s.cert.codigo)}</b> <button class="btn rojo" id="anular">Anular certificado</button>` : ""}
+    <p><small>Podés cambiar el nivel de cada indicador, comentar y aprobar o rechazar. Tu decisión reemplaza la revisión automática.</small></p></div>
+    ${r.entregas.map((e) => `<div class="caja" data-id="${e.id}"><b>Módulo ${e.mision}</b> <span class="chip">${e.resultado.revisado_en === "servidor" ? "🔒 servidor" : "navegador"}</span> · ${new Date(e.creado).toLocaleString("es-CR")} · nota <b>${e.nota}</b> · <span class="chip">${esc(ESTADOS[e.estado])}</span>${e.alerta ? ' · <span class="chip" style="background:#FBE3DE">⚠ posible copia</span>' : ""}
+      ${(e.resultado.alertas || []).map((a) => `<p class="msg">⚠ ${esc(a)}</p>`).join("")}
+      <table style="margin-top:8px"><tr><th>Indicador</th><th>Evidencia</th><th>Nivel</th></tr>${e.resultado.indicadores.map((i, k) => `<tr><td>${esc(i.cod)} ${esc(i.texto)}</td><td><small>${esc(i.evidencia || "")}</small></td><td><select data-k="${k}">${[0, 1, 2, 3].map((n) => `<option value="${n}" ${i.nivel === n ? "selected" : ""}>${n}</option>`).join("")}</select></td></tr>`).join("")}</table>
+      ${(e.resultado.notas || []).length ? `<details><summary>Observaciones automáticas (${e.resultado.notas.length})</summary><ul>${e.resultado.notas.map((x) => `<li><small>${esc(x)}</small></li>`).join("")}</ul></details>` : ""}
+      <p><textarea rows="2" style="width:100%" placeholder="Comentario para el estudiante">${esc(e.comentario || "")}</textarea></p>
+      <button class="btn" data-a="aprobada_docente">Aprobar con estos niveles</button> <button class="btn rojo" data-a="rechazada">Rechazar</button> <button class="btn sec" data-a="auto">Volver a automática</button> <button class="btn sec" data-a="bajar">⬇ Archivo</button></div>`).join("") || `<div class="caja">Sin entregas.</div>`}`;
+  document.getElementById("sol").onclick = () => solucionario(est);
+  const an = document.getElementById("anular"); if (an) an.onclick = async () => { if (!confirm("¿Anular el certificado de " + s.nombre + "?")) return; await rpc("cc_doc_anular_cert", { p_token: T, p_est: est }); inicio(); };
+  app.querySelectorAll(".caja[data-id]").forEach((c) => { const id = +c.dataset.id, e = r.entregas.find((x) => x.id === id);
+    c.querySelectorAll("button[data-a]").forEach((b) => (b.onclick = async () => {
+      if (b.dataset.a === "bajar") { const f = await rpc("cc_doc_archivos", { p_token: T, p_desde: null, p_ids: [id] }); const a = f.archivos && f.archivos[0]; if (!a || !a.archivo) return alert("Sin archivo."); const bin = atob(a.archivo), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return descargar(new Blob([u]), `${est}_M${e.mision}_${id}.xlsx`); }
+      const res = JSON.parse(JSON.stringify(e.resultado)); c.querySelectorAll("select[data-k]").forEach((sel) => (res.indicadores[+sel.dataset.k].nivel = +sel.value));
+      const ok = await rpc("cc_doc_ajustar", { p_token: T, p_id: id, p_estado: b.dataset.a, p_resultado: res, p_comentario: c.querySelector("textarea").value });
+      if (!ok.ok) return alert(ok.msg || "No se pudo guardar."); DATOS = await rpc("cc_doc_resumen", { p_token: T }); detalle(est);
+    })); });
+}
+inicio();
+}
+</script>
+</body>
+</html>

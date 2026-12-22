@@ -75,14 +75,16 @@
         return `<row r="${r}">${cs}</row>`;
       }).join("");
       const cols = Object.keys(this.anchos).length ? `<cols>${Object.entries(this.anchos).sort((a, b) => a[0] - b[0]).map(([c, w]) => `<col min="${c}" max="${c}" width="${w}" customWidth="1"/>`).join("")}</cols>` : "";
-      const dv = this.validaciones.length ? `<dataValidations count="${this.validaciones.length}">${this.validaciones.map((d) => `<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="${d.rango}"><formula1>"${esc(d.opciones.join(","))}"</formula1></dataValidation>`).join("")}</dataValidations>` : "";
+      const dv = this.validaciones.length ? `<dataValidations count="${this.validaciones.length}">${this.validaciones.map((d) => `<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="${d.rango}"><formula1>${typeof d.opciones === "string" ? esc(d.opciones) : '"' + esc(d.opciones.join(",")) + '"'}</formula1></dataValidation>`).join("")}</dataValidations>` : "";
+      const vista = this.congelar ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="${this.congelar - 1}" topLeftCell="A${this.congelar}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` : "";
       return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${cols}<sheetData>${cuerpo}</sheetData>${dv}</worksheet>`;
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${vista}${cols}<sheetData>${cuerpo}</sheetData>${dv}</worksheet>`;
     }
   }
 
   class Libro {
-    constructor(autor) { this.hojas = []; this.autor = autor || "Aula Fácil"; this.activa = 0; }
+    constructor(autor) { this.hojas = []; this.autor = autor || "Aula Fácil"; this.activa = 0; this.nombres = []; }
+    nombre(n, ref) { this.nombres.push([n, ref]); return this; }
     hoja(nombre, oculta) { const h = new Hoja(nombre, oculta); this.hojas.push(h); return h; }
     async blob() {
       const z = new (G.JSZip || JSZip)(), n = this.hojas.length;
@@ -93,7 +95,7 @@
       z.file("docProps/core.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:creator>${esc(this.autor)}</dc:creator></cp:coreProperties>`);
       z.file("xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="${this.activa}"/></bookViews><sheets>${this.hojas.map((h, i) => `<sheet name="${esc(h.nombre)}" sheetId="${i + 1}"${h.oculta ? ' state="veryHidden"' : ""} r:id="rId${i + 1}"/>`).join("")}</sheets><calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`);
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="${this.activa}"/></bookViews><sheets>${this.hojas.map((h, i) => `<sheet name="${esc(h.nombre)}" sheetId="${i + 1}"${h.oculta ? ' state="veryHidden"' : ""} r:id="rId${i + 1}"/>`).join("")}</sheets>${this.nombres.length ? `<definedNames>${this.nombres.map(([n, r]) => `<definedName name="${esc(n)}">${esc(r)}</definedName>`).join("")}</definedNames>` : ""}<calcPr calcId="191029" fullCalcOnLoad="1"/></workbook>`);
       z.file("xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${this.hojas.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${n + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
       z.file("xl/styles.xml", STYLES);
